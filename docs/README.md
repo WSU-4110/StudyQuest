@@ -20,3 +20,15 @@ For what StudyQuest does and who built it, see the [project README](../README.md
 ## Sprint 2
 
 - [Tasks](sprint-2-tasks.md): each team member's requirements, tasks, and expected deliverable
+
+## Diagrams
+
+All UML diagrams are in [diagrams/](diagrams/), named `<feature>-<diagram type>-<author>`.
+
+- [StudyQuest activity diagram](diagrams/studyquest-activity-diagram-jordan.jpeg) (Jordan)
+- [Game modes class diagram](diagrams/game-modes-class-diagram-jordan.png) (Jordan)
+- [Practice quiz class diagram](diagrams/practice-quiz-class-diagram-alan.png) (Alan)
+- [XP and currency system class diagram](diagrams/xp-currency-system-class-diagram-justin.png) (Justin)
+- [AI study tips class diagram](diagrams/ai-study-tips-class-diagram-mason.png) (Mason)
+- [Generate questions from document class diagram](diagrams/generate-questions-from-document-class-diagram-salvador.png) (Salvador)
+- [Home page and search class diagram](diagrams/home-page-search-class-diagram-zlata.png) (Zlata)
