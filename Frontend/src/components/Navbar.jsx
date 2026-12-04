@@ -5,6 +5,8 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { getPlayerRewards } from '../services/rewards.js'
 import { XP_PER_LEVEL } from '../Game-Page/rewards.js'
 import coinIcon from '../assets/game-modes/coin.svg'
+import FriendNotifications from './FriendNotifications.jsx'
+import FriendsSearch from './FriendsSearch.jsx'
 
 function Navbar() {
   const { session, loading, signOut } = useAuth()
@@ -54,6 +56,8 @@ function Navbar() {
       </Link>
 
       <div className="app-nav-right">
+        <FriendNotifications />
+        <FriendsSearch />
         {session && rewards && (
           <div className="nav-rewards">
             <div className="nav-xp">
@@ -103,6 +107,7 @@ function Navbar() {
             Login
           </Link>
         )}
+
       </div>
     </nav>
   )
