@@ -5,7 +5,7 @@ import './results.css'
 
 const MAX_TIP_QUESTIONS = 10
 
-async function getTipsErrorMessage(error) {
+export async function getTipsErrorMessage(error) {
   if (error?.name === 'FunctionsFetchError') {
     const cause = error.context
     if (cause?.name === 'AbortError') {
@@ -25,14 +25,13 @@ async function getTipsErrorMessage(error) {
       }
       if (typeof body?.error === 'string') return body.error
     } catch {
-      // Fall back to the Supabase error when the response is not JSON.
     }
   }
 
   return error?.message ?? 'Could not generate study tips.'
 }
 
-function StudyTips({ attemptId, missedQuestions }) {
+export function StudyTips({ attemptId, missedQuestions }) {
   const [state, setState] = useState({ status: 'idle', tips: [] })
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
 
