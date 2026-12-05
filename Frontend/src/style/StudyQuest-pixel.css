@@ -1,0 +1,205 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap');
+
+/*
+  Our own digits, drawn on Pixelify Sans' grid. Its own 3, 8 and 5 are too
+  alike to read.
+*/
+@font-face {
+  font-family: 'StudyQuest Digits';
+  src: url('../assets/fonts/studyquest-digits.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+30-39;
+}
+
+/*
+  8-bit building blocks: square corners, hard borders, and blur-free
+  "stepped" shadows. Reuse these classes on any page to keep the
+  dungeon look consistent.
+*/
+
+:root {
+  /* The first font only has digits, so letters come from Pixelify Sans. */
+  --font-pixel: 'StudyQuest Digits', 'Pixelify Sans', 'Bungee', system-ui, sans-serif;
+
+  --px-bg: #1c173f;
+  --px-bg-deep: #130f2e;
+  --px-surface: #2a2152;
+  --px-surface-raised: #382b6e;
+  --px-border: #7555af;
+  --px-border-bright: #a68bdc;
+  --px-ink: #f4efff;
+  --px-muted: #c3b8e6;
+  --px-shadow: #0b0820;
+  --px-gold: #ffd23f;
+  --px-gold-hover: #ffe175;
+  --px-gold-ink: #2a1a00;
+  --px-mint: #6ee7a8;
+}
+
+body {
+  background: var(--px-bg);
+}
+
+/* Panels */
+
+.pixel-panel {
+  background: var(--px-surface);
+  border: 3px solid var(--px-border);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.04),
+    6px 6px 0 0 var(--px-shadow);
+  color: var(--px-ink);
+}
+
+/* Headings */
+
+.pixel-heading,
+.theme-purp .pixel-heading {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--px-ink);
+}
+
+/* Buttons: a raised block that presses down when clicked */
+
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 3px solid var(--px-shadow);
+  border-radius: 0;
+  background: var(--px-border);
+  color: var(--px-ink);
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset -3px -3px 0 0 rgba(0, 0, 0, 0.25),
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.22),
+    0 4px 0 0 var(--px-shadow);
+  transition:
+    transform 80ms steps(2),
+    box-shadow 80ms steps(2),
+    background-color 120ms steps(2);
+}
+
+.pixel-btn:hover {
+  background: #8a6bc6;
+}
+
+.pixel-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset -3px -3px 0 0 rgba(0, 0, 0, 0.25),
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.22),
+    0 0 0 0 var(--px-shadow);
+}
+
+.pixel-btn--gold {
+  background: var(--px-gold);
+  color: var(--px-gold-ink);
+}
+
+.pixel-btn--gold:hover {
+  background: var(--px-gold-hover);
+}
+
+.pixel-btn--ghost {
+  background: var(--px-surface);
+  border-color: var(--px-border);
+}
+
+.pixel-btn--ghost:hover {
+  background: var(--px-surface-raised);
+}
+
+.pixel-btn--icon {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.pixel-btn:focus-visible,
+.pixel-focus:focus-visible {
+  outline: 3px solid var(--px-gold);
+  outline-offset: 3px;
+}
+
+/* Segmented progress bar. Set the fill width on the inner span. */
+
+.pixel-progress {
+  --fill: var(--px-gold);
+  position: relative;
+  height: 14px;
+  background: var(--px-bg-deep);
+  border: 2px solid var(--px-shadow);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.pixel-progress > span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--fill) 0 6px,
+    transparent 6px 8px
+  );
+  transition: width 300ms steps(6);
+}
+
+.pixel-progress--score {
+  --fill: var(--px-mint);
+}
+
+/* Shown while the app checks whether you're signed in */
+
+.pixel-loader {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  color: var(--px-muted);
+}
+
+.pixel-loader-dots::after {
+  content: '';
+  animation: pixel-loader-dots 1.2s steps(4) infinite;
+}
+
+@keyframes pixel-loader-dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-btn,
+  .pixel-progress > span {
+    transition: none;
+  }
+
+  .pixel-loader-dots::after {
+    animation: none;
+    content: '...';
+  }
+}

@@ -4,6 +4,7 @@ import falseIcon from '../assets/game-modes/card-icon-false.svg'
 import questionIcon from '../assets/game-modes/card-icon-question.svg'
 import trueIcon from '../assets/game-modes/card-icon-true.svg'
 import sparkleSprite from '../assets/game-modes/dizzy-star.svg'
+import { playSound } from '../lib/sound.js'
 import {
   addSoftHyphens,
   dealPairs,
@@ -184,6 +185,8 @@ function MatchCard({ tile, index, status, pairNumbers, celebration, onPick }) {
       <button
         type="button"
         className={className}
+        // The game decides what a pick sounds like: select, match or miss.
+        data-sound="none"
         onClick={() => onPick(tile.id)}
         disabled={status === 'matched' || status === 'done'}
         aria-pressed={status === 'selected'}
@@ -258,7 +261,15 @@ function getStatusText(state) {
 function MemoryFlip({ questions, settings, onFinish }) {
   const [state, dispatch] = useReducer(reducer, { questions, settings }, init)
   const finishedRef = useRef(false)
-  const { phase, stats, last } = state
+  const { phase, stats, last, selected } = state
+
+  useEffect(() => {
+    if (selected) playSound('click')
+  }, [selected])
+
+  useEffect(() => {
+    if (last) playSound(last.kind === 'match' ? 'correct' : 'wrong')
+  }, [last])
 
   useEffect(() => {
     if (phase !== 'miss') return undefined
@@ -386,7 +397,12 @@ function MemoryFlip({ questions, settings, onFinish }) {
       </div>
 
       {phase !== 'cleared' ? (
-        <button type="button" className="quit-btn" onClick={handleQuit}>
+        <button
+          type="button"
+          className="quit-btn"
+          data-sound="none"
+          onClick={handleQuit}
+        >
           End game
         </button>
       ) : null}

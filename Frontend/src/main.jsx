@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './Auth-Page/AuthContext.jsx'
 import './style/StudyQuest-theme.css';
 import './style/StudyQuest-components.css';
+import './style/StudyQuest-pixel.css';
 import './Auth-Page/index.css'
 import './index.css'
 import App from './App.jsx'

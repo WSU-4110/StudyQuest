@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
+import { getResultSound, playSound } from '../lib/sound.js'
 import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import {
   formatCorrectAnswer,
@@ -14,6 +15,9 @@ import ResultsScreen from './ResultsScreen.jsx'
 import { calculateRewards, MAX_XP_PER_GAME, XP_PER_LEVEL } from './rewards.js'
 import './GamePage.css'
 import { supabase } from '../lib/supabaseClient.js'
+
+// Level-up and error sounds wait for the end-of-round jingle to finish.
+const REWARD_SOUND_DELAY_MS = 900
 
 function GamePage() {
   const { id, modeId } = useParams()
@@ -87,6 +91,7 @@ function GamePage() {
     if (awardedRoundRef.current === round) return
     awardedRoundRef.current = round
 
+    playSound(getResultSound(stats))
     void saveGameResult(stats)
 
     const earned = calculateRewards(mode, stats)
@@ -115,9 +120,13 @@ function GamePage() {
 
           leveledUp: totals.level > previousLevel,
         })
+        if (totals.level > previousLevel) {
+          playSound('level-up', { delayMs: REWARD_SOUND_DELAY_MS })
+        }
       })
       .catch((err) => {
         setReward({ status: 'error', earned, error: err.message })
+        playSound('error', { delayMs: REWARD_SOUND_DELAY_MS })
       })
   }
 
@@ -242,7 +251,12 @@ function GamePage() {
             has {questions.length}).
           </p>
         ) : ModeComponent ? (
-          <button type="button" className="start-btn" onClick={startRound}>
+          <button
+            type="button"
+            className="start-btn"
+            onClick={startRound}
+            data-sound="continue-quest"
+          >
             Start
           </button>
         ) : (

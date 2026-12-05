@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
+import { RedirectIfSignedIn, RequireAuth } from './components/RouteGuards.jsx'
+import UiSounds from './components/UiSounds.jsx'
 import AuthPage from './Auth-Page/App.jsx'
+import DashboardPage from './Dashboard-Page/DashboardPage.jsx'
 import GamePage from './Game-Page/GamePage.jsx'
 import HomePage from './Home-Page/HomePage.jsx'
 import { StudySetProvider } from './Study-Set-Page/StudySetContext.jsx'
@@ -20,10 +23,26 @@ function App() {
   return (
     <StudySetProvider>
       <div className="app-shell">
+        <UiSounds />
         <Navbar />
         <main className="theme-purp">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={
+              <RedirectIfSignedIn>
+                <HomePage />
+              </RedirectIfSignedIn>
+            }
+          />
+          <Route
+            path="/home"
+            element={
+              <RequireAuth>
+                <DashboardPage />
+              </RequireAuth>
+            }
+          />
           <Route path="/studysets" element={<StudySetLibraryPage />} />
           <Route path="/create" element={<CreateStudySetPage />} />
           <Route path="/studysets/:id/edit" element={<CreateStudySetPage />} />

@@ -148,7 +148,12 @@ function ResultsScreen({ result, mode, reward, resultSave, studySetId, onPlayAga
       <MissedList missed={result.missed} />
 
       <div className="summary-actions">
-        <button type="button" className="start-btn" onClick={onPlayAgain}>
+        <button
+          type="button"
+          className="start-btn"
+          onClick={onPlayAgain}
+          data-sound="continue-quest"
+        >
           Play again
         </button>
         <Link to={`/studysets/${studySetId}`}>Try another mode</Link>

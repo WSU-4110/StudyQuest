@@ -264,7 +264,13 @@ function PerkPicker({ perks, depth, onChoose }) {
       <p className="perk-title">Checkpoint B{depth}! Choose an upgrade:</p>
       <div className="perk-options">
         {perks.map((perk) => (
-          <button key={perk} type="button" className="perk-btn" onClick={() => onChoose(perk)}>
+          <button
+            key={perk}
+            type="button"
+            className="perk-btn"
+            data-sound="open-set"
+            onClick={() => onChoose(perk)}
+          >
             <img className="pixel-icon" src={PERK_ICONS[perk]} alt="" />
             <span className="perk-name">{PERKS[perk].name}</span>
             <span className="perk-desc">{PERKS[perk].description}</span>
@@ -397,6 +403,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
             <button
               type="button"
               className="item-btn"
+              data-sound="open-set"
               disabled={!canFifty}
               onClick={() =>
                 dispatch({ type: 'use-fifty', turn, indexes: pickEliminated(question) })
@@ -410,6 +417,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
             <button
               type="button"
               className="item-btn"
+              data-sound="open-set"
               disabled={!canHint}
               onClick={() => dispatch({ type: 'use-hint', turn })}
             >
@@ -453,7 +461,12 @@ function Survival({ questions, settings, onFinish, recordKey }) {
         {feedback ? state.message : state.notice}
       </div>
 
-      <button type="button" className="quit-btn" onClick={() => finish()}>
+      <button
+        type="button"
+        className="quit-btn"
+        data-sound="none"
+        onClick={() => finish()}
+      >
         End run
       </button>
     </section>

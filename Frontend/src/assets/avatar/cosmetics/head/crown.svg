@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- StudyQuest avatar, crown layer. Stack: back cosmetic > skin > pants > shirt > eyes > hair > face cosmetic > head cosmetic. -->
+  <g data-tone="outline" fill="#3a2a30">
+    <rect x="10" y="0" width="1" height="1"/>
+    <rect x="15" y="0" width="2" height="1"/>
+    <rect x="21" y="0" width="1" height="1"/>
+    <rect x="9" y="1" width="1" height="1"/>
+    <rect x="11" y="1" width="1" height="1"/>
+    <rect x="14" y="1" width="1" height="1"/>
+    <rect x="17" y="1" width="1" height="1"/>
+    <rect x="20" y="1" width="1" height="1"/>
+    <rect x="22" y="1" width="1" height="1"/>
+    <rect x="9" y="2" width="1" height="1"/>
+    <rect x="12" y="2" width="2" height="1"/>
+    <rect x="18" y="2" width="2" height="1"/>
+    <rect x="22" y="2" width="1" height="1"/>
+    <rect x="9" y="3" width="1" height="1"/>
+    <rect x="22" y="3" width="1" height="1"/>
+    <rect x="9" y="4" width="1" height="1"/>
+    <rect x="22" y="4" width="1" height="1"/>
+    <rect x="9" y="5" width="14" height="1"/>
+  </g>
+  <g data-tone="trim-highlight" fill="#fff0a0">
+    <rect x="10" y="1" width="1" height="1"/>
+    <rect x="15" y="1" width="2" height="1"/>
+    <rect x="21" y="1" width="1" height="1"/>
+    <rect x="10" y="3" width="1" height="1"/>
+    <rect x="21" y="3" width="1" height="1"/>
+  </g>
+  <g data-tone="trim" fill="#ffd23f">
+    <rect x="10" y="2" width="2" height="1"/>
+    <rect x="14" y="2" width="4" height="1"/>
+    <rect x="20" y="2" width="2" height="1"/>
+    <rect x="11" y="3" width="10" height="1"/>
+    <rect x="10" y="4" width="1" height="1"/>
+    <rect x="12" y="4" width="3" height="1"/>
+    <rect x="17" y="4" width="3" height="1"/>
+    <rect x="21" y="4" width="1" height="1"/>
+  </g>
+  <g data-tone="gem-blue" fill="#3d7fd6">
+    <rect x="11" y="4" width="1" height="1"/>
+    <rect x="20" y="4" width="1" height="1"/>
+  </g>
+  <g data-tone="gem" fill="#e0405a">
+    <rect x="15" y="4" width="2" height="1"/>
+  </g>
+</svg>

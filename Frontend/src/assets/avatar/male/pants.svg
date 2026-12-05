@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- StudyQuest avatar, men's pants layer. Stack: male skin > male pants > male shirt > male eyes > hair. -->
+  <g data-tone="base" fill="#3b4a7a">
+    <rect x="13" y="25" width="6" height="1"/>
+    <rect x="13" y="26" width="2" height="1"/>
+    <rect x="17" y="26" width="2" height="1"/>
+    <rect x="13" y="27" width="2" height="1"/>
+    <rect x="17" y="27" width="2" height="1"/>
+    <rect x="13" y="28" width="2" height="1"/>
+    <rect x="17" y="28" width="2" height="1"/>
+    <rect x="13" y="29" width="2" height="1"/>
+    <rect x="17" y="29" width="2" height="1"/>
+  </g>
+  <g data-tone="outline" fill="#3a2a30">
+    <rect x="12" y="26" width="1" height="1"/>
+    <rect x="15" y="26" width="2" height="1"/>
+    <rect x="19" y="26" width="1" height="1"/>
+    <rect x="12" y="27" width="1" height="1"/>
+    <rect x="15" y="27" width="2" height="1"/>
+    <rect x="19" y="27" width="1" height="1"/>
+    <rect x="12" y="28" width="1" height="1"/>
+    <rect x="15" y="28" width="2" height="1"/>
+    <rect x="19" y="28" width="1" height="1"/>
+    <rect x="12" y="29" width="1" height="1"/>
+    <rect x="15" y="29" width="2" height="1"/>
+    <rect x="19" y="29" width="1" height="1"/>
+    <rect x="11" y="30" width="1" height="1"/>
+    <rect x="15" y="30" width="2" height="1"/>
+    <rect x="20" y="30" width="1" height="1"/>
+    <rect x="12" y="31" width="3" height="1"/>
+    <rect x="17" y="31" width="3" height="1"/>
+  </g>
+  <g data-tone="boots" fill="#ae6a40">
+    <rect x="12" y="30" width="3" height="1"/>
+    <rect x="17" y="30" width="3" height="1"/>
+  </g>
+</svg>
