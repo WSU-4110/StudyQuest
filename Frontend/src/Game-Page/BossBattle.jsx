@@ -334,7 +334,12 @@ function BossBattle({ questions, settings, onFinish }) {
       ) : null}
 
       {state.phase !== 'over' ? (
-        <button type="button" className="quit-btn" onClick={handleFlee}>
+        <button
+          type="button"
+          className="quit-btn"
+          data-sound="none"
+          onClick={handleFlee}
+        >
           Flee
         </button>
       ) : null}

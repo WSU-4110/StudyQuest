@@ -378,6 +378,7 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
           <button
             type="button"
             className="item-btn"
+            data-sound="carousel-next"
             onClick={handleSkip}
             disabled={Boolean(feedback)}
           >
@@ -385,7 +386,12 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
             Skip card ({skips})
           </button>
         ) : null}
-        <button type="button" className="quit-btn" onClick={() => finish()}>
+        <button
+          type="button"
+          className="quit-btn"
+          data-sound="none"
+          onClick={() => finish()}
+        >
           End round
         </button>
       </div>
