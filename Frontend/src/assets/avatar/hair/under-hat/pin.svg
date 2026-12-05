@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- StudyQuest avatar, hair under a full hat (pin) layer. Stack: back cosmetic > skin > pants > shirt > eyes > hair > face cosmetic > head cosmetic. -->
+  <g data-tone="outline" fill="#3a2a30">
+    <rect x="7" y="8" width="5" height="1"/>
+    <rect x="13" y="8" width="12" height="1"/>
+    <rect x="7" y="9" width="1" height="1"/>
+    <rect x="11" y="9" width="1" height="1"/>
+    <rect x="15" y="9" width="5" height="1"/>
+    <rect x="24" y="9" width="1" height="1"/>
+    <rect x="7" y="10" width="1" height="1"/>
+    <rect x="11" y="10" width="1" height="1"/>
+    <rect x="20" y="10" width="1" height="1"/>
+    <rect x="24" y="10" width="1" height="1"/>
+    <rect x="7" y="11" width="1" height="1"/>
+    <rect x="10" y="11" width="1" height="1"/>
+    <rect x="21" y="11" width="1" height="1"/>
+    <rect x="24" y="11" width="1" height="1"/>
+    <rect x="7" y="12" width="1" height="1"/>
+    <rect x="10" y="12" width="1" height="1"/>
+    <rect x="21" y="12" width="1" height="1"/>
+    <rect x="24" y="12" width="1" height="1"/>
+    <rect x="7" y="13" width="1" height="1"/>
+    <rect x="24" y="13" width="1" height="1"/>
+    <rect x="7" y="14" width="1" height="1"/>
+    <rect x="10" y="14" width="1" height="1"/>
+    <rect x="21" y="14" width="1" height="1"/>
+    <rect x="25" y="14" width="1" height="1"/>
+    <rect x="7" y="15" width="1" height="1"/>
+    <rect x="10" y="15" width="1" height="1"/>
+    <rect x="21" y="15" width="1" height="1"/>
+    <rect x="25" y="15" width="1" height="1"/>
+    <rect x="7" y="16" width="1" height="1"/>
+    <rect x="11" y="16" width="1" height="1"/>
+    <rect x="20" y="16" width="1" height="1"/>
+    <rect x="25" y="16" width="1" height="1"/>
+    <rect x="8" y="17" width="1" height="1"/>
+    <rect x="12" y="17" width="1" height="1"/>
+    <rect x="19" y="17" width="1" height="1"/>
+    <rect x="24" y="17" width="1" height="1"/>
+    <rect x="9" y="18" width="1" height="1"/>
+    <rect x="13" y="18" width="1" height="1"/>
+    <rect x="18" y="18" width="1" height="1"/>
+    <rect x="22" y="18" width="2" height="1"/>
+    <rect x="10" y="19" width="3" height="1"/>
+    <rect x="19" y="19" width="3" height="1"/>
+  </g>
+  <g data-tone="base" fill="#7a4a2c">
+    <rect x="8" y="9" width="3" height="1"/>
+    <rect x="21" y="9" width="2" height="1"/>
+    <rect x="8" y="10" width="3" height="1"/>
+    <rect x="22" y="10" width="1" height="1"/>
+    <rect x="9" y="11" width="1" height="1"/>
+    <rect x="10" y="13" width="1" height="1"/>
+    <rect x="21" y="13" width="1" height="1"/>
+    <rect x="8" y="14" width="1" height="1"/>
+    <rect x="23" y="14" width="1" height="1"/>
+    <rect x="8" y="15" width="1" height="1"/>
+    <rect x="22" y="15" width="2" height="1"/>
+    <rect x="9" y="16" width="2" height="1"/>
+    <rect x="21" y="16" width="3" height="1"/>
+    <rect x="20" y="17" width="2" height="1"/>
+  </g>
+  <g data-tone="shade" fill="#55311d">
+    <rect x="20" y="9" width="1" height="1"/>
+    <rect x="23" y="9" width="1" height="1"/>
+    <rect x="21" y="10" width="1" height="1"/>
+    <rect x="23" y="10" width="1" height="1"/>
+    <rect x="22" y="11" width="2" height="1"/>
+    <rect x="9" y="12" width="1" height="1"/>
+    <rect x="22" y="12" width="2" height="1"/>
+    <rect x="9" y="13" width="1" height="1"/>
+    <rect x="22" y="13" width="2" height="1"/>
+    <rect x="9" y="14" width="1" height="1"/>
+    <rect x="22" y="14" width="1" height="1"/>
+    <rect x="24" y="14" width="1" height="1"/>
+    <rect x="9" y="15" width="1" height="1"/>
+    <rect x="24" y="15" width="1" height="1"/>
+    <rect x="8" y="16" width="1" height="1"/>
+    <rect x="24" y="16" width="1" height="1"/>
+    <rect x="9" y="17" width="3" height="1"/>
+    <rect x="22" y="17" width="2" height="1"/>
+    <rect x="10" y="18" width="3" height="1"/>
+    <rect x="19" y="18" width="3" height="1"/>
+  </g>
+  <g data-tone="highlight" fill="#a06a42">
+    <rect x="8" y="11" width="1" height="1"/>
+    <rect x="8" y="12" width="1" height="1"/>
+    <rect x="8" y="13" width="1" height="1"/>
+  </g>
+</svg>

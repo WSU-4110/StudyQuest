@@ -1630,7 +1630,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-family: 'Pixelify Sans', monospace;
+  font-family: var(--font-pixel);
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.2;
