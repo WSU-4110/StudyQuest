@@ -45,23 +45,28 @@
   </g>
   <g data-tone="base" fill="#7a4a2c">
     <rect x="12" y="2" width="8" height="1"/>
-    <rect x="10" y="3" width="11" height="1"/>
+    <rect x="10" y="3" width="4" height="1"/>
+    <rect x="16" y="3" width="1" height="1"/>
+    <rect x="18" y="3" width="3" height="1"/>
     <rect x="9" y="4" width="3" height="1"/>
-    <rect x="15" y="4" width="4" height="1"/>
+    <rect x="15" y="4" width="1" height="1"/>
+    <rect x="17" y="4" width="2" height="1"/>
     <rect x="21" y="4" width="1" height="1"/>
     <rect x="8" y="5" width="2" height="1"/>
-    <rect x="12" y="5" width="5" height="1"/>
-    <rect x="18" y="5" width="5" height="1"/>
+    <rect x="12" y="5" width="3" height="1"/>
+    <rect x="16" y="5" width="1" height="1"/>
+    <rect x="18" y="5" width="3" height="1"/>
+    <rect x="22" y="5" width="1" height="1"/>
     <rect x="8" y="6" width="1" height="1"/>
     <rect x="10" y="6" width="3" height="1"/>
-    <rect x="14" y="6" width="3" height="1"/>
+    <rect x="14" y="6" width="1" height="1"/>
+    <rect x="16" y="6" width="1" height="1"/>
     <rect x="19" y="6" width="2" height="1"/>
-    <rect x="22" y="6" width="1" height="1"/>
     <rect x="7" y="7" width="2" height="1"/>
     <rect x="10" y="7" width="3" height="1"/>
     <rect x="14" y="7" width="2" height="1"/>
     <rect x="19" y="7" width="2" height="1"/>
-    <rect x="22" y="7" width="2" height="1"/>
+    <rect x="23" y="7" width="1" height="1"/>
     <rect x="7" y="8" width="1" height="1"/>
     <rect x="9" y="8" width="3" height="1"/>
     <rect x="13" y="8" width="3" height="1"/>
@@ -78,11 +83,15 @@
     <rect x="23" y="11" width="1" height="1"/>
   </g>
   <g data-tone="shade" fill="#55311d">
+    <rect x="17" y="3" width="1" height="1"/>
     <rect x="21" y="3" width="1" height="1"/>
+    <rect x="16" y="4" width="1" height="1"/>
     <rect x="22" y="4" width="1" height="1"/>
+    <rect x="15" y="5" width="1" height="1"/>
     <rect x="17" y="5" width="1" height="1"/>
     <rect x="23" y="5" width="1" height="1"/>
     <rect x="13" y="6" width="1" height="1"/>
+    <rect x="15" y="6" width="1" height="1"/>
     <rect x="17" y="6" width="2" height="1"/>
     <rect x="21" y="6" width="1" height="1"/>
     <rect x="23" y="6" width="1" height="1"/>
@@ -111,11 +120,15 @@
     <rect x="23" y="13" width="1" height="1"/>
   </g>
   <g data-tone="highlight" fill="#a06a42">
+    <rect x="14" y="3" width="2" height="1"/>
     <rect x="12" y="4" width="3" height="1"/>
     <rect x="19" y="4" width="2" height="1"/>
     <rect x="10" y="5" width="2" height="1"/>
+    <rect x="21" y="5" width="1" height="1"/>
     <rect x="9" y="6" width="1" height="1"/>
+    <rect x="22" y="6" width="1" height="1"/>
     <rect x="9" y="7" width="1" height="1"/>
+    <rect x="22" y="7" width="1" height="1"/>
     <rect x="8" y="8" width="1" height="1"/>
     <rect x="8" y="9" width="1" height="1"/>
   </g>
