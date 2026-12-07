@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
@@ -9,6 +8,7 @@ import {
 } from '../services/profiles.js'
 import { getLevelProgress } from '../lib/levelProgress.js'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import ProfileFriendActions from '../components/ProfileFriendActions.jsx'
 
 import quizIcon from '../assets/game-modes/race-book.svg'
 import scoreIcon from '../assets/game-modes/dizzy-star.svg'
@@ -28,6 +28,7 @@ export default function ProfilePage() {
 
   const [profile, setProfile] = useState(null)
   const [isOwnProfile, setIsOwnProfile] = useState(false)
+  const [ownUserdataId, setOwnUserdataId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -42,6 +43,8 @@ export default function ProfilePage() {
       setLoading(true)
       setError('')
       setProfile(null)
+      setOwnUserdataId(null)
+      setIsOwnProfile(false)
       setPublicStudySets([])
       setStudySetsLoading(true)
       setStudySetsError('')
@@ -56,6 +59,7 @@ export default function ProfilePage() {
         if (!active) return
 
         setProfile(data)
+        setOwnUserdataId(myProfile.userdata_id)
         setIsOwnProfile(data.user_id === myProfile.user_id)
         setLoading(false)
 
@@ -182,13 +186,19 @@ export default function ProfilePage() {
             {profile.bio || 'No bio yet.'}
           </p>
 
-          {isOwnProfile && (
+          {isOwnProfile ? (
             <Link
               to="/profile/edit"
               className="pixel-btn pixel-btn--gold"
             >
               Edit Profile
             </Link>
+          ) : (
+            <ProfileFriendActions
+              key={`${ownUserdataId}-${profile.userdata_id}`}
+              ownUserdataId={ownUserdataId}
+              otherUserdataId={profile.userdata_id}
+            />
           )}
         </div>
       </section>
@@ -305,7 +315,7 @@ export default function ProfilePage() {
 
                   <p className="profile-study-set-meta">
                     {formatCount(set.questionCount, 'question')}
-                    {' · '}
+                    {' \u00B7 '}
                     {formatCount(set.playCount, 'play')}
                   </p>
 

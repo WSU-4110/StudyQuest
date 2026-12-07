@@ -441,3 +441,82 @@
     font-size: 16px;
   }
 }
+
+/* Profile friendship actions */
+
+.profile-friend-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.profile-friend-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.profile-friend-status {
+  color: #d1c4e9;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.profile-friend-buttons .pixel-btn {
+  min-height: 40px;
+}
+
+.profile-friend-buttons .pixel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-friend-buttons .profile-friend-remove {
+  background: #3b1928;
+  border-color: #b85c70;
+  color: #ffcdd2;
+}
+
+.profile-friend-buttons .profile-friend-remove:hover:not(:disabled) {
+  background: #592638;
+  border-color: #e57373;
+}
+
+.profile-friend-error {
+  margin: 0;
+  padding: 12px;
+  background: #3b1928;
+  border: 2px solid #e57373;
+  color: #ffcdd2;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive friendship actions */
+
+@media (max-width: 600px) {
+  .profile-friend-actions {
+    width: 100%;
+  }
+
+  .profile-friend-buttons {
+    justify-content: center;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .profile-friend-status {
+    width: 100%;
+    text-align: center;
+  }
+
+  .profile-friend-buttons .pixel-btn {
+    max-width: 100%;
+  }
+
+  .profile-friend-error {
+    text-align: center;
+  }
+}
