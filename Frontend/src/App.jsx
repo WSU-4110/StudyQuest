@@ -3,6 +3,9 @@ import Navbar from './components/Navbar.jsx'
 import { RedirectIfSignedIn, RequireAuth } from './components/RouteGuards.jsx'
 import UiSounds from './components/UiSounds.jsx'
 import AuthPage from './Auth-Page/App.jsx'
+import ConfirmEmailPage from './Auth-Page/ConfirmEmailPage.jsx'
+import ResetPasswordPage from './Auth-Page/ResetPasswordPage.jsx'
+import { CONFIRM_EMAIL_PATH, RESET_PASSWORD_PATH } from './Auth-Page/authLinks.js'
 import DashboardPage from './Dashboard-Page/DashboardPage.jsx'
 import GamePage from './Game-Page/GamePage.jsx'
 import HomePage from './Home-Page/HomePage.jsx'
@@ -55,6 +58,8 @@ function App() {
             element={<GamePage />}
           />
           <Route path="/login" element={<AuthPage />} />
+          <Route path={CONFIRM_EMAIL_PATH} element={<ConfirmEmailPage />} />
+          <Route path={RESET_PASSWORD_PATH} element={<ResetPasswordPage />} />
         </Routes>
         </main>
       </div>

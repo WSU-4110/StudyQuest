@@ -76,6 +76,8 @@ Pick the case that fits your Supabase project.
 
 **Existing project that already has the tables:** only run the migrations in `Backend/migrations/` that haven't been applied yet. For example, `20261112_add_missed_questions_to_game_attempts.sql` adds the `missed_questions` column to `game_attempts`. Migrations use `if not exists`, so running one twice is safe.
 
+**Email links (every project):** the confirmation and password reset emails send people to `/confirm-email` and `/reset-password`. In the Supabase Dashboard, open **Authentication → URL Configuration** and add both addresses to **Redirect URLs**, for local development and for your deployed site, for example `http://localhost:5173/confirm-email` and `http://localhost:5173/reset-password`. Until you do, Supabase sends people to the Site URL instead and the links do not work.
+
 ## 5. Set up study tips (optional)
 
 The Quiz Results page can generate study tips with Gemini for each saved attempt, on demand. The Gemini API key stays in Supabase and is never added to the frontend `.env`.
