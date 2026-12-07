@@ -1,8 +1,10 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { getMyProfile, getPublicProfile } from '../services/profiles.js'
 import { getLevelProgress } from '../lib/levelProgress.js'
+import PixelAvatar from '../components/PixelAvatar.jsx'
 
 import quizIcon from '../assets/game-modes/race-book.svg'
 import scoreIcon from '../assets/game-modes/dizzy-star.svg'
@@ -123,7 +125,10 @@ export default function ProfilePage() {
 
       <section className="profile-header">
         <div className="profile-avatar">
-          {profile.username.charAt(0).toUpperCase()}
+          <PixelAvatar
+            equipped={profile.equipped ?? {}}
+            size={128}
+          />
         </div>
 
         <div className="profile-information">

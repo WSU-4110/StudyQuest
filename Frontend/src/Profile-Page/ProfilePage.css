@@ -1,3 +1,4 @@
+
 .profile-page {
   max-width: 1000px;
   margin: 0 auto;
@@ -26,17 +27,23 @@
 }
 
 .profile-avatar {
-  width: 120px;
-  height: 120px;
+  width: 160px;
+  height: 160px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #39265c;
   border: 3px solid #a78bfa;
-  color: #f5f0ff;
-  font-size: 48px;
-  font-weight: bold;
+  box-shadow: 4px 4px 0 #120d20;
+  overflow: hidden;
+}
+
+.profile-avatar .avatar {
+  display: block;
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
 }
 
 .profile-information {
@@ -102,6 +109,8 @@
   color: #b8a9d1;
 }
 
+/* Mobile Profile Layout */
+
 @media (max-width: 600px) {
   .profile-page {
     padding: 20px 16px;
@@ -113,9 +122,13 @@
   }
 
   .profile-avatar {
+    width: 128px;
+    height: 128px;
+  }
+
+  .profile-avatar .avatar {
     width: 96px;
     height: 96px;
-    font-size: 36px;
   }
 
   .profile-information {
@@ -226,6 +239,7 @@
 }
 
 /* Player Statistics */
+
 .profile-statistics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -274,6 +288,7 @@
 }
 
 /* Responsive statistics layout */
+
 @media (max-width: 768px) {
   .profile-statistics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
