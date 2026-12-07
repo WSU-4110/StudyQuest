@@ -12,6 +12,7 @@ import StudySetDetailPage from './Study-Set-Page/StudySetDetailPage.jsx'
 import StudySetLibraryPage from './Study-Set-Page/StudySetLibraryPage.jsx'
 import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
 import QuizResultsPage from './QuizResults-Page/results.jsx'
+import ShopPage from './Shop-Page/ShopPage.jsx'
 import './App.css'
 
 function RedirectToStudySet() {
@@ -50,6 +51,14 @@ function App() {
           <Route path="/studysets/:id/play" element={<RedirectToStudySet />} />
           <Route path="/studysets/:id/quiz" element={<PracticeQuizPage />} />
           <Route path="/quiz-results" element={<QuizResultsPage />} />
+          <Route
+            path="/shop"
+            element={
+              <RequireAuth>
+                <ShopPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/studysets/:id/play/:modeId"
             element={<GamePage />}

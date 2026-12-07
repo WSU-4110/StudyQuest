@@ -101,6 +101,7 @@ function Navbar() {
     { to: '/studysets', label: 'Library', end: true },
     { to: '/create', label: 'Create' },
     { to: '/quiz-results', label: 'Results' },
+    { to: '/shop', label: 'Shop' },
   ]
 
   const level = rewards?.level ?? 1
