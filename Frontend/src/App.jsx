@@ -10,6 +10,8 @@ import { StudySetProvider } from './Study-Set-Page/StudySetContext.jsx'
 import CreateStudySetPage from './Study-Set-Page/CreateStudySetPage.jsx'
 import StudySetDetailPage from './Study-Set-Page/StudySetDetailPage.jsx'
 import StudySetLibraryPage from './Study-Set-Page/StudySetLibraryPage.jsx'
+import DiscoverPage from './Discover-Page/DiscoverPage.jsx'
+import StudySetPreviewPage from './Discover-Page/StudySetPreviewPage.jsx'
 import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
 import QuizResultsPage from './QuizResults-Page/results.jsx'
 import './App.css'
@@ -44,6 +46,22 @@ function App() {
             }
           />
           <Route path="/studysets" element={<StudySetLibraryPage />} />
+          <Route
+            path="/discover"
+            element={
+              <RequireAuth>
+                <DiscoverPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/discover/:id"
+            element={
+              <RequireAuth>
+                <StudySetPreviewPage />
+              </RequireAuth>
+            }
+          />
           <Route path="/create" element={<CreateStudySetPage />} />
           <Route path="/studysets/:id/edit" element={<CreateStudySetPage />} />
           <Route path="/studysets/:id" element={<StudySetDetailPage />} />
