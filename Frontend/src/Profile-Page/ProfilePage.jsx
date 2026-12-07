@@ -2,7 +2,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
-import { getMyProfile, getPublicProfile } from '../services/profiles.js'
+import {
+  getMyProfile,
+  getPublicProfile,
+  getProfilePublicStudySets,
+} from '../services/profiles.js'
 import { getLevelProgress } from '../lib/levelProgress.js'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 
@@ -12,6 +16,10 @@ import streakIcon from '../assets/game-modes/rule-flame.svg'
 import gamesIcon from '../assets/game-modes/rule-stairs.svg'
 
 import './ProfilePage.css'
+
+function formatCount(count, singular) {
+  return `${count} ${count === 1 ? singular : `${singular}s`}`
+}
 
 export default function ProfilePage() {
   const { username } = useParams()
@@ -23,6 +31,10 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const [publicStudySets, setPublicStudySets] = useState([])
+  const [studySetsLoading, setStudySetsLoading] = useState(true)
+  const [studySetsError, setStudySetsError] = useState('')
+
   useEffect(() => {
     let active = true
 
@@ -30,6 +42,9 @@ export default function ProfilePage() {
       setLoading(true)
       setError('')
       setProfile(null)
+      setPublicStudySets([])
+      setStudySetsLoading(true)
+      setStudySetsError('')
 
       try {
         const myProfile = await getMyProfile()
@@ -38,9 +53,30 @@ export default function ProfilePage() {
           ? await getPublicProfile(username)
           : myProfile
 
-        if (active) {
-          setProfile(data)
-          setIsOwnProfile(data.user_id === myProfile.user_id)
+        if (!active) return
+
+        setProfile(data)
+        setIsOwnProfile(data.user_id === myProfile.user_id)
+        setLoading(false)
+
+        try {
+          const sets = await getProfilePublicStudySets(
+            data.user_id,
+          )
+
+          if (active) {
+            setPublicStudySets(sets)
+          }
+        } catch (err) {
+          if (active) {
+            setStudySetsError(
+              err.message || 'Failed to load public study sets.',
+            )
+          }
+        } finally {
+          if (active) {
+            setStudySetsLoading(false)
+          }
         }
       } catch (err) {
         if (active) {
@@ -211,6 +247,85 @@ export default function ProfilePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section
+        className="profile-section"
+        aria-labelledby="profile-study-sets-heading"
+        aria-busy={studySetsLoading}
+      >
+        <h2 id="profile-study-sets-heading">
+          Public Study Sets
+        </h2>
+
+        {studySetsLoading ? (
+          <p className="profile-study-sets-message" role="status">
+            Loading public study sets...
+          </p>
+        ) : studySetsError ? (
+          <p className="profile-study-sets-error" role="alert">
+            {studySetsError}
+          </p>
+        ) : publicStudySets.length === 0 ? (
+          <div className="profile-study-sets-empty">
+            <p>
+              {isOwnProfile
+                ? 'You have no public study sets yet.'
+                : 'This player has no public study sets yet.'}
+            </p>
+
+            {isOwnProfile && (
+              <Link
+                to="/studysets"
+                className="pixel-btn"
+              >
+                My Study Sets
+              </Link>
+            )}
+          </div>
+        ) : (
+          <>
+            <p className="profile-study-sets-count">
+              {formatCount(publicStudySets.length, 'public study set')}
+            </p>
+
+            <ul className="profile-study-sets-grid">
+              {publicStudySets.map((set) => (
+                <li
+                  key={set.id}
+                  className="profile-study-set-card"
+                >
+                  <h3>{set.title}</h3>
+
+                  {set.subject && (
+                    <p className="profile-study-set-subject">
+                      {set.subject}
+                    </p>
+                  )}
+
+                  <p className="profile-study-set-meta">
+                    {formatCount(set.questionCount, 'question')}
+                    {' · '}
+                    {formatCount(set.playCount, 'play')}
+                  </p>
+
+                  {set.tags.length > 0 && (
+                    <ul
+                      className="profile-study-set-tags"
+                      aria-label="Tags"
+                    >
+                      {set.tags.map((tag, index) => (
+                        <li key={`${tag}-${index}`}>
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </div>
   )

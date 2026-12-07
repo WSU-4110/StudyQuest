@@ -111,3 +111,36 @@ export async function updateProfile(username, bio) {
     throw new Error(error.message)
   }
 }
+
+// Retrieve only the public study sets belonging to a player.
+export async function getProfilePublicStudySets(userId) {
+  if (!supabase) {
+    throw new Error('Supabase is not configured.')
+  }
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    throw new Error('A valid player ID is required.')
+  }
+
+  const { data, error } = await supabase.rpc(
+    'get_profile_public_study_sets',
+    {
+      p_user_id: userId,
+    },
+  )
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    subject: row.subject ?? '',
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    creator: row.creator ?? 'Unknown player',
+    questionCount: row.question_count ?? 0,
+    playCount: row.play_count ?? 0,
+    createdAt: row.created_at,
+  }))
+}
