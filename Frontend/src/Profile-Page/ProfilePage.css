@@ -224,3 +224,81 @@
     text-align: center;
   }
 }
+
+/* Player Statistics */
+.profile-statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+
+.profile-stat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 12px;
+  min-width: 0;
+  background: #171023;
+  border: 2px solid #67499b;
+  box-shadow: 3px 3px 0 #120d20;
+  text-align: center;
+}
+
+.profile-stat-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.profile-stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #f5d76e;
+}
+
+.profile-stat-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d1c4e9;
+}
+
+.profile-stat-tile:hover {
+  border-color: #a78bfa;
+}
+
+/* Responsive statistics layout */
+@media (max-width: 768px) {
+  .profile-statistics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 400px) {
+  .profile-statistics-grid {
+    gap: 10px;
+  }
+
+  .profile-stat-tile {
+    padding: 16px 8px;
+  }
+
+  .profile-stat-value {
+    font-size: 24px;
+  }
+
+  .profile-stat-label {
+    font-size: 12px;
+  }
+
+  .profile-stat-icon {
+    width: 32px;
+    height: 32px;
+  }
+}

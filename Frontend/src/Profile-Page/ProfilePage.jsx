@@ -3,6 +3,12 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { getMyProfile, getPublicProfile } from '../services/profiles.js'
 import { getLevelProgress } from '../lib/levelProgress.js'
+
+import quizIcon from '../assets/game-modes/race-book.svg'
+import scoreIcon from '../assets/game-modes/dizzy-star.svg'
+import streakIcon from '../assets/game-modes/rule-flame.svg'
+import gamesIcon from '../assets/game-modes/rule-stairs.svg'
+
 import './ProfilePage.css'
 
 export default function ProfilePage() {
@@ -81,6 +87,36 @@ export default function ProfilePage() {
     },
   )
 
+  const statistics = [
+    {
+      key: 'quizzes',
+      label: 'Quizzes Taken',
+      value: profile.quizzes_taken ?? 0,
+      icon: quizIcon,
+    },
+    {
+      key: 'average',
+      label: 'Average Score',
+      value:
+        profile.average_score == null
+          ? 'N/A'
+          : `${profile.average_score}%`,
+      icon: scoreIcon,
+    },
+    {
+      key: 'streak',
+      label: 'Best Streak',
+      value: profile.best_streak ?? 'N/A',
+      icon: streakIcon,
+    },
+    {
+      key: 'games',
+      label: 'Games Played',
+      value: profile.games_played ?? 0,
+      icon: gamesIcon,
+    },
+  ]
+
   return (
     <div className="profile-page">
       <h1>{isOwnProfile ? 'My Profile' : 'Player Profile'}</h1>
@@ -138,6 +174,38 @@ export default function ProfilePage() {
         </div>
 
         <p>Total XP: {profile.xp.toLocaleString()}</p>
+      </section>
+
+      <section
+        className="profile-section"
+        aria-labelledby="profile-statistics-heading"
+      >
+        <h2 id="profile-statistics-heading">
+          Player Statistics
+        </h2>
+
+        <ul className="profile-statistics-grid">
+          {statistics.map((stat) => (
+            <li
+              key={stat.key}
+              className={`profile-stat-tile profile-stat-tile--${stat.key}`}
+            >
+              <img
+                className="profile-stat-icon pixel-art"
+                src={stat.icon}
+                alt=""
+              />
+
+              <span className="profile-stat-value">
+                {stat.value}
+              </span>
+
+              <span className="profile-stat-label">
+                {stat.label}
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )
