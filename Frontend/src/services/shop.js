@@ -59,3 +59,13 @@ export async function equipItem(itemId) {
 export async function unequipSlot(slot) {
   unwrap(await db().rpc('unequip_slot', { p_slot: slot }))
 }
+
+export async function loadInventory(userId) {
+  return unwrap(
+    await db()
+      .from('inventory')
+      .select('item_id, acquired_at, shop_items(*)')
+      .eq('user_id', userId)
+      .order('acquired_at', { ascending: false }),
+  )
+}

@@ -13,6 +13,7 @@ import StudySetLibraryPage from './Study-Set-Page/StudySetLibraryPage.jsx'
 import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
 import QuizResultsPage from './QuizResults-Page/results.jsx'
 import ShopPage from './Shop-Page/ShopPage.jsx'
+import InventoryPage from './Inventory-Page/InventoryPage.jsx'
 import './App.css'
 
 function RedirectToStudySet() {
@@ -56,6 +57,14 @@ function App() {
             element={
               <RequireAuth>
                 <ShopPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/inventory"
+            element={
+              <RequireAuth>
+                <InventoryPage />
               </RequireAuth>
             }
           />

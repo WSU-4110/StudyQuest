@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
@@ -74,6 +75,9 @@ export default function ShopPage() {
           <span className="sr-only"> coins</span>
           <span>LV {wallet.level}</span>
         </p>
+        <Link className="pixel-btn pixel-btn--ghost" to="/inventory">
+          Inventory
+        </Link>
       </header>
 
       <p className="shop-message" role="status">
