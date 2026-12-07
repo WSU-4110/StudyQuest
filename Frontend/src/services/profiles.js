@@ -75,3 +75,39 @@ export async function getPublicProfile(username) {
 
   return data
 }
+
+// Check whether a username is available.
+export async function isUsernameAvailable(username) {
+  if (!supabase) {
+    throw new Error('Supabase is not configured.')
+  }
+
+  const { data, error } = await supabase.rpc(
+    'is_username_available',
+    {
+      p_username: username.trim(),
+    }
+  )
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data === true
+}
+
+// Update the authenticated user's profile.
+export async function updateProfile(username, bio) {
+  if (!supabase) {
+    throw new Error('Supabase is not configured.')
+  }
+
+  const { error } = await supabase.rpc('update_profile', {
+    p_username: username.trim(),
+    p_bio: bio.trim(),
+  })
+
+  if (error) {
+    throw new Error(error.message)
+  }
+}

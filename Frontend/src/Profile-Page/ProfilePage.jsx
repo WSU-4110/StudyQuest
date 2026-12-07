@@ -104,6 +104,15 @@ export default function ProfilePage() {
           <p className="profile-bio">
             {profile.bio || 'No bio yet.'}
           </p>
+
+          {isOwnProfile && (
+            <Link
+              to="/profile/edit"
+              className="pixel-btn pixel-btn--gold"
+            >
+              Edit Profile
+            </Link>
+          )}
         </div>
       </section>
 

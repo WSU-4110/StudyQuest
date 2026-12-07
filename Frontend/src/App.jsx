@@ -13,6 +13,8 @@ import StudySetLibraryPage from './Study-Set-Page/StudySetLibraryPage.jsx'
 import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
 import QuizResultsPage from './QuizResults-Page/results.jsx'
 import ProfilePage from './Profile-Page/ProfilePage.jsx'
+import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
+
 import './App.css'
 
 function RedirectToStudySet() {
@@ -60,6 +62,14 @@ function App() {
               element={
                 <RequireAuth>
                   <ProfilePage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/profile/edit"
+              element={
+                <RequireAuth>
+                  <EditProfilePage />
                 </RequireAuth>
               }
             />
