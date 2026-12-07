@@ -54,10 +54,12 @@ export async function purchaseItem(itemId) {
 
 export async function equipItem(itemId) {
   unwrap(await db().rpc('equip_item', { p_item_id: itemId }))
+  window.dispatchEvent(new Event('studyquest:avatar-updated'))
 }
 
 export async function unequipSlot(slot) {
   unwrap(await db().rpc('unequip_slot', { p_slot: slot }))
+  window.dispatchEvent(new Event('studyquest:avatar-updated'))
 }
 
 export async function loadInventory(userId) {
