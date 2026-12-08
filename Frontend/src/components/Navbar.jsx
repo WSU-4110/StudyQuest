@@ -183,7 +183,7 @@ function Navbar() {
               aria-label="Open your profile"
               title="Your profile"
             >
-              <PixelAvatar avatar={avatar} equipped={equipped} size={64} />
+              <PixelAvatar avatar={avatar} equipped={equipped} size={32} />
             </Link>
           )}
 
