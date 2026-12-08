@@ -5,14 +5,28 @@ import {
   isUsernameAvailable,
   updateProfile,
 } from '../services/profiles.js'
+import {
+  DEFAULT_TITLE,
+  refreshMyAchievements,
+  getMyEarnedTitles,
+  setProfileTitle,
+} from '../services/achievements.js'
 import './ProfilePage.css'
 
 export default function EditProfilePage() {
   const navigate = useNavigate()
 
   const [originalUsername, setOriginalUsername] = useState('')
+  const [originalBio, setOriginalBio] = useState('')
   const [username, setUsername] = useState('')
   const [bio, setBio] = useState('')
+
+  const [earnedTitles, setEarnedTitles] = useState([])
+  const [selectedTitle, setSelectedTitle] = useState('')
+  const [originalTitle, setOriginalTitle] = useState('')
+  const [titlesLoading, setTitlesLoading] = useState(true)
+  const [titlesError, setTitlesError] = useState('')
+
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -25,10 +39,43 @@ export default function EditProfilePage() {
       try {
         const profile = await getMyProfile()
 
-        if (active) {
-          setOriginalUsername(profile.username)
-          setUsername(profile.username)
-          setBio(profile.bio || '')
+        if (!active) return
+
+        setOriginalUsername(profile.username)
+        setOriginalBio(profile.bio || '')
+        setUsername(profile.username)
+        setBio(profile.bio || '')
+        setLoading(false)
+
+        try {
+          // Unlock achievements based on current player statistics.
+          await refreshMyAchievements()
+
+          // Retrieve all titles the player has earned.
+          const titles = await getMyEarnedTitles()
+
+          if (!active) return
+
+          const currentTitle = titles.find(
+            (title) => title.is_selected
+          )
+
+          const currentTitleId =
+            currentTitle?.achievement_id ?? ''
+
+          setEarnedTitles(titles)
+          setSelectedTitle(currentTitleId)
+          setOriginalTitle(currentTitleId)
+        } catch (err) {
+          if (active) {
+            setTitlesError(
+              err.message || 'Failed to load earned titles.'
+            )
+          }
+        } finally {
+          if (active) {
+            setTitlesLoading(false)
+          }
         }
       } catch (err) {
         if (active) {
@@ -72,7 +119,25 @@ export default function EditProfilePage() {
       return
     }
 
+    const titleChanged =
+      !titlesLoading &&
+      !titlesError &&
+      selectedTitle !== originalTitle
+
+    if (
+      titleChanged &&
+      selectedTitle !== '' &&
+      !earnedTitles.some(
+        (title) => title.achievement_id === selectedTitle
+      )
+    ) {
+      setError('You have not earned this title.')
+      return
+    }
+
     setSaving(true)
+
+    let profileSaved = false
 
     try {
       // Only check availability if the username has changed.
@@ -91,12 +156,37 @@ export default function EditProfilePage() {
         }
       }
 
-      await updateProfile(trimmedUsername, trimmedBio)
+      // Only update profile information when it has changed.
+      if (
+        trimmedUsername !== originalUsername ||
+        trimmedBio !== originalBio
+      ) {
+        await updateProfile(trimmedUsername, trimmedBio)
+
+        setOriginalUsername(trimmedUsername)
+        setOriginalBio(trimmedBio)
+
+        profileSaved = true
+      }
+
+      // Only update the selected title when it has changed.
+      if (titleChanged) {
+        await setProfileTitle(
+          selectedTitle === '' ? null : selectedTitle
+        )
+
+        setOriginalTitle(selectedTitle)
+      }
 
       navigate('/profile', { replace: true })
     } catch (err) {
-      setError(
+      const message =
         err.message || 'Failed to update profile.'
+
+      setError(
+        profileSaved
+          ? `Your username and bio were saved, but your title could not be updated. ${message}`
+          : message
       )
     } finally {
       setSaving(false)
@@ -120,6 +210,11 @@ export default function EditProfilePage() {
       </div>
     )
   }
+
+  const titlePreview =
+    earnedTitles.find(
+      (title) => title.achievement_id === selectedTitle
+    )?.title ?? DEFAULT_TITLE
 
   return (
     <div className="profile-page">
@@ -173,6 +268,74 @@ export default function EditProfilePage() {
             <small>{bio.length}/250 characters</small>
           </div>
 
+          <div className="profile-form-group">
+            <label htmlFor="profile-title">
+              Player Title
+            </label>
+
+            {titlesLoading ? (
+              <p role="status">
+                Loading earned titles...
+              </p>
+            ) : titlesError ? (
+              <p
+                className="profile-form-error"
+                role="alert"
+              >
+                {titlesError}
+              </p>
+            ) : (
+              <>
+                <select
+                  id="profile-title"
+                  className="profile-title-select"
+                  value={selectedTitle}
+                  onChange={(event) =>
+                    setSelectedTitle(event.target.value)
+                  }
+                  disabled={saving}
+                >
+                  <option value="">
+                    {DEFAULT_TITLE} (Default)
+                  </option>
+
+                  {earnedTitles.map((title) => (
+                    <option
+                      key={title.achievement_id}
+                      value={title.achievement_id}
+                    >
+                      {title.title}
+                    </option>
+                  ))}
+                </select>
+
+                <small>
+                  Earn achievements to unlock more titles.
+                  You can restore the default title at any time.
+                </small>
+
+                <div className="profile-title-preview">
+                  <small>Title Preview</small>
+
+                  <span className="profile-title-preview-name">
+                    {username.trim() || originalUsername}
+                  </span>
+
+                  <span className="profile-title-preview-value">
+                    {titlePreview}
+                  </span>
+                </div>
+
+                <small>
+                  {earnedTitles.length}{' '}
+                  {earnedTitles.length === 1
+                    ? 'title'
+                    : 'titles'} earned
+                </small>
+              </>
+            )}
+          </div>
+
           {error && (
             <p className="profile-form-error" role="alert">
               {error}
@@ -183,7 +346,7 @@ export default function EditProfilePage() {
             <button
               type="submit"
               className="pixel-btn pixel-btn--gold"
-              disabled={saving}
+              disabled={saving || titlesLoading}
             >
               {saving ? 'Saving...' : 'Save Changes'}
             </button>

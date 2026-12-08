@@ -6,6 +6,12 @@ import {
   getPublicProfile,
   getProfilePublicStudySets,
 } from '../services/profiles.js'
+import {
+  DEFAULT_TITLE,
+  TOTAL_ACHIEVEMENTS,
+  refreshMyAchievements,
+  getProfileAchievements,
+} from '../services/achievements.js'
 import { getLevelProgress } from '../lib/levelProgress.js'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import ProfileFriendActions from '../components/ProfileFriendActions.jsx'
@@ -16,6 +22,19 @@ import streakIcon from '../assets/game-modes/rule-flame.svg'
 import gamesIcon from '../assets/game-modes/rule-stairs.svg'
 
 import './ProfilePage.css'
+
+const ACHIEVEMENT_ICONS = {
+  first_steps: quizIcon,
+  quiz_enthusiast: quizIcon,
+  quiz_master: quizIcon,
+  game_beginner: gamesIcon,
+  game_veteran: gamesIcon,
+  on_a_roll: streakIcon,
+  unstoppable: streakIcon,
+  rising_star: scoreIcon,
+  study_legend: scoreIcon,
+  study_creator: quizIcon,
+}
 
 function formatCount(count, singular) {
   return `${count} ${count === 1 ? singular : `${singular}s`}`
@@ -36,8 +55,73 @@ export default function ProfilePage() {
   const [studySetsLoading, setStudySetsLoading] = useState(true)
   const [studySetsError, setStudySetsError] = useState('')
 
+  const [achievements, setAchievements] = useState([])
+  const [achievementsLoading, setAchievementsLoading] =
+    useState(true)
+  const [achievementsError, setAchievementsError] =
+    useState('')
+  const [achievementRefreshError, setAchievementRefreshError] =
+    useState('')
+
   useEffect(() => {
     let active = true
+
+    async function loadStudySets(playerId) {
+      try {
+        const sets = await getProfilePublicStudySets(playerId)
+
+        if (active) {
+          setPublicStudySets(sets)
+        }
+      } catch (err) {
+        if (active) {
+          setStudySetsError(
+            err.message || 'Failed to load public study sets.',
+          )
+        }
+      } finally {
+        if (active) {
+          setStudySetsLoading(false)
+        }
+      }
+    }
+
+    async function loadAchievements(playerId, ownProfile) {
+      try {
+        // Only refresh achievements for the signed-in player.
+        if (ownProfile) {
+          try {
+            await refreshMyAchievements()
+          } catch (err) {
+            if (active) {
+              setAchievementRefreshError(
+                err.message ||
+                  'Failed to refresh achievements.',
+              )
+            }
+          }
+        }
+
+        if (!active) return
+
+        // Retrieve previously unlocked achievements.
+        const earned = await getProfileAchievements(playerId)
+
+        if (active) {
+          setAchievements(earned)
+        }
+      } catch (err) {
+        if (active) {
+          setAchievementsError(
+            err.message || 'Failed to load achievements.',
+          )
+        }
+      } finally {
+        if (active) {
+          setAchievementsLoading(false)
+        }
+      }
+    }
 
     async function loadProfile() {
       setLoading(true)
@@ -45,9 +129,15 @@ export default function ProfilePage() {
       setProfile(null)
       setOwnUserdataId(null)
       setIsOwnProfile(false)
+
       setPublicStudySets([])
       setStudySetsLoading(true)
       setStudySetsError('')
+
+      setAchievements([])
+      setAchievementsLoading(true)
+      setAchievementsError('')
+      setAchievementRefreshError('')
 
       try {
         const myProfile = await getMyProfile()
@@ -58,30 +148,19 @@ export default function ProfilePage() {
 
         if (!active) return
 
+        const ownProfile =
+          data.user_id === myProfile.user_id
+
         setProfile(data)
         setOwnUserdataId(myProfile.userdata_id)
-        setIsOwnProfile(data.user_id === myProfile.user_id)
+        setIsOwnProfile(ownProfile)
         setLoading(false)
 
-        try {
-          const sets = await getProfilePublicStudySets(
-            data.user_id,
-          )
-
-          if (active) {
-            setPublicStudySets(sets)
-          }
-        } catch (err) {
-          if (active) {
-            setStudySetsError(
-              err.message || 'Failed to load public study sets.',
-            )
-          }
-        } finally {
-          if (active) {
-            setStudySetsLoading(false)
-          }
-        }
+        // Load independent profile sections concurrently.
+        await Promise.all([
+          loadStudySets(data.user_id),
+          loadAchievements(data.user_id, ownProfile),
+        ])
       } catch (err) {
         if (active) {
           setError(err.message || 'Failed to load profile.')
@@ -119,6 +198,13 @@ export default function ProfilePage() {
   }
 
   const xpProgress = getLevelProgress(profile.xp)
+
+  const achievementPercent = Math.min(
+    100,
+    Math.round(
+      (achievements.length / TOTAL_ACHIEVEMENTS) * 100
+    )
+  )
 
   const joinDate = new Date(profile.joined_at).toLocaleDateString(
     'en-US',
@@ -173,6 +259,10 @@ export default function ProfilePage() {
 
         <div className="profile-information">
           <h2>{profile.username}</h2>
+
+          <p className="profile-title">
+            {profile.title || DEFAULT_TITLE}
+          </p>
 
           <p className="profile-level">
             Level {profile.level}
@@ -257,6 +347,131 @@ export default function ProfilePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section
+        className="profile-section"
+        aria-labelledby="profile-achievements-heading"
+        aria-busy={achievementsLoading}
+      >
+        <h2 id="profile-achievements-heading">
+          Achievement Showcase
+        </h2>
+
+        {achievementRefreshError && (
+          <p
+            className="profile-achievements-error"
+            role="alert"
+          >
+            Achievement progress could not be refreshed.
+            Previously unlocked achievements may still be shown.
+            {' '}
+            {achievementRefreshError}
+          </p>
+        )}
+
+        {achievementsLoading ? (
+          <p
+            className="profile-achievements-message"
+            role="status"
+          >
+            Loading achievements...
+          </p>
+        ) : achievementsError ? (
+          <p
+            className="profile-achievements-error"
+            role="alert"
+          >
+            {achievementsError}
+          </p>
+        ) : (
+          <>
+            <div className="profile-achievements-progress">
+              <div className="profile-achievements-details">
+                <span>
+                  {achievements.length} of {TOTAL_ACHIEVEMENTS}
+                  {' '}achievements unlocked
+                </span>
+
+                <span>{achievementPercent}%</span>
+              </div>
+
+              <div
+                className="pixel-progress profile-achievements-bar"
+                role="progressbar"
+                aria-label="Achievement completion"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={achievementPercent}
+              >
+                <span
+                  style={{
+                    width: `${achievementPercent}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            {achievements.length === 0 ? (
+              <div className="profile-achievements-empty">
+                <p>
+                  {isOwnProfile
+                    ? 'You have not unlocked any achievements yet.'
+                    : 'This player has not unlocked any achievements yet.'}
+                </p>
+
+                {isOwnProfile && (
+                  <p>
+                    Complete quizzes, play games, level up,
+                    and create study sets to earn achievements.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <ul className="profile-achievements-grid">
+                {achievements.map((achievement) => (
+                  <li
+                    key={achievement.achievement_id}
+                    className="profile-achievement-card"
+                  >
+                    <img
+                      className="profile-achievement-icon pixel-art"
+                      src={
+                        ACHIEVEMENT_ICONS[
+                          achievement.achievement_id
+                        ] ?? scoreIcon
+                      }
+                      alt=""
+                    />
+
+                    <h3>{achievement.name}</h3>
+
+                    <p className="profile-achievement-description">
+                      {achievement.description}
+                    </p>
+
+                    <div className="profile-achievement-title">
+                      <small>Title unlocked</small>
+
+                      <span>{achievement.title}</span>
+                    </div>
+
+                    <small className="profile-achievement-date">
+                      Unlocked{' '}
+                      {new Date(
+                        achievement.unlocked_at
+                      ).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
       </section>
 
       <section
