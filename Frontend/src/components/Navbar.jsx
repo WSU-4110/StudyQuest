@@ -102,9 +102,11 @@ function Navbar() {
   const links = [
     { to: homePath, label: 'Home', end: true },
     { to: '/studysets', label: 'Library', end: true },
+    { to: '/discover', label: 'Discover' },
     { to: '/create', label: 'Create' },
     { to: '/quiz-results', label: 'Results' },
     { to: '/shop', label: 'Shop' },
+    ...(session ? [{ to: '/profile', label: 'Profile' }] : []),
   ]
 
   const level = rewards?.level ?? 1
@@ -177,9 +179,9 @@ function Navbar() {
           {session && (
             <Link
               className="sq-nav-avatar"
-              to="/inventory"
-              aria-label="Open your inventory"
-              title="Your inventory"
+              to="/profile"
+              aria-label="Open your profile"
+              title="Your profile"
             >
               <PixelAvatar avatar={avatar} equipped={equipped} size={64} />
             </Link>
@@ -255,6 +257,8 @@ function Navbar() {
           <button
             type="button"
             className="pixel-btn pixel-btn--ghost sq-nav-menu-sound"
+            aria-label="Mute sounds"
+            aria-pressed={muted}
             data-sound="none"
             onClick={toggleSound}
           >

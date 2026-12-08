@@ -158,3 +158,32 @@
 .searchbar-button:hover {
     background-color: rgba(116, 85, 175, 0.45);
 }
+.library-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.discover-link {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--text-h);
+  text-decoration: none;
+  font: inherit;
+}
+
+.visibility-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  vertical-align: 1px;
+}
+
+.visibility-badge.visibility-public {
+  border-color: var(--accent);
+}
