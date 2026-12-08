@@ -61,6 +61,7 @@ function GamePage() {
       score: stats.score,
       correct: stats.correct,
       total: stats.answered,
+      best_streak: stats.bestStreak ?? null,
       // Match Up records the card picked as responseText; other modes keep
       // the raw response.
       missed_questions: stats.missed.map(
