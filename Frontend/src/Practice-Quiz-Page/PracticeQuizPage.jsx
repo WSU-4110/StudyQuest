@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
-import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
+import { useStudySet } from '../Study-Set-Page/StudySetContext.jsx'
 import {
   formatCorrectAnswer,
   formatResponse,
@@ -85,8 +85,7 @@ function QuestionField({ question, value, onChange }) {
 function PracticeQuizPage() {
   const { id } = useParams()
   const { session } = useAuth()
-  const { getStudySet, loading } = useStudySets()
-  const studySet = getStudySet(id)
+  const { studySet, loading } = useStudySet(id)
   const [completionId, setCompletionId] = useState(() => crypto.randomUUID())
 
   const [attempt, setAttempt] = useState(0)

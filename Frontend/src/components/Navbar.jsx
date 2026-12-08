@@ -99,8 +99,10 @@ function Navbar() {
   const links = [
     { to: homePath, label: 'Home', end: true },
     { to: '/studysets', label: 'Library', end: true },
+    { to: '/discover', label: 'Discover' },
     { to: '/create', label: 'Create' },
     { to: '/quiz-results', label: 'Results' },
+    ...(session ? [{ to: '/profile', label: 'Profile' }] : []),
   ]
 
   const level = rewards?.level ?? 1
@@ -240,6 +242,8 @@ function Navbar() {
           <button
             type="button"
             className="pixel-btn pixel-btn--ghost sq-nav-menu-sound"
+            aria-label="Mute sounds"
+            aria-pressed={muted}
             data-sound="none"
             onClick={toggleSound}
           >

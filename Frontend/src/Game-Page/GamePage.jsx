@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
 import { getResultSound, playSound } from '../lib/sound.js'
-import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
+import { useStudySet } from '../Study-Set-Page/StudySetContext.jsx'
 import {
   formatCorrectAnswer,
   formatResponse,
@@ -22,8 +22,7 @@ const REWARD_SOUND_DELAY_MS = 900
 function GamePage() {
   const { id, modeId } = useParams()
   const { session, loading: authLoading } = useAuth()
-  const { getStudySet, loading: setsLoading } = useStudySets()
-  const studySet = getStudySet(id)
+  const { studySet, loading: setsLoading } = useStudySet(id)
   const mode = getGameMode(modeId)
   const [phase, setPhase] = useState('start')
   const [round, setRound] = useState(0)
@@ -62,6 +61,7 @@ function GamePage() {
       score: stats.score,
       correct: stats.correct,
       total: stats.answered,
+      best_streak: stats.bestStreak ?? null,
       // Match Up records the card picked as responseText; other modes keep
       // the raw response.
       missed_questions: stats.missed.map(

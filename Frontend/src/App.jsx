@@ -13,8 +13,13 @@ import { StudySetProvider } from './Study-Set-Page/StudySetContext.jsx'
 import CreateStudySetPage from './Study-Set-Page/CreateStudySetPage.jsx'
 import StudySetDetailPage from './Study-Set-Page/StudySetDetailPage.jsx'
 import StudySetLibraryPage from './Study-Set-Page/StudySetLibraryPage.jsx'
+import DiscoverPage from './Discover-Page/DiscoverPage.jsx'
+import StudySetPreviewPage from './Discover-Page/StudySetPreviewPage.jsx'
 import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
 import QuizResultsPage from './QuizResults-Page/results.jsx'
+import ProfilePage from './Profile-Page/ProfilePage.jsx'
+import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
+
 import './App.css'
 
 function RedirectToStudySet() {
@@ -29,38 +34,84 @@ function App() {
         <UiSounds />
         <Navbar />
         <main className="theme-purp">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <RedirectIfSignedIn>
-                <HomePage />
-              </RedirectIfSignedIn>
-            }
-          />
-          <Route
-            path="/home"
-            element={
-              <RequireAuth>
-                <DashboardPage />
-              </RequireAuth>
-            }
-          />
-          <Route path="/studysets" element={<StudySetLibraryPage />} />
-          <Route path="/create" element={<CreateStudySetPage />} />
-          <Route path="/studysets/:id/edit" element={<CreateStudySetPage />} />
-          <Route path="/studysets/:id" element={<StudySetDetailPage />} />
-          <Route path="/studysets/:id/play" element={<RedirectToStudySet />} />
-          <Route path="/studysets/:id/quiz" element={<PracticeQuizPage />} />
-          <Route path="/quiz-results" element={<QuizResultsPage />} />
-          <Route
-            path="/studysets/:id/play/:modeId"
-            element={<GamePage />}
-          />
-          <Route path="/login" element={<AuthPage />} />
-          <Route path={CONFIRM_EMAIL_PATH} element={<ConfirmEmailPage />} />
-          <Route path={RESET_PASSWORD_PATH} element={<ResetPasswordPage />} />
-        </Routes>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <RedirectIfSignedIn>
+                  <HomePage />
+                </RedirectIfSignedIn>
+              }
+            />
+            <Route
+              path="/home"
+              element={
+                <RequireAuth>
+                  <DashboardPage />
+                </RequireAuth>
+              }
+            />
+
+            <Route path="/studysets" element={<StudySetLibraryPage />} />
+
+            <Route
+              path="/discover"
+              element={
+                <RequireAuth>
+                  <DiscoverPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/discover/:id"
+              element={
+                <RequireAuth>
+                  <StudySetPreviewPage />
+                </RequireAuth>
+              }
+            />
+
+            <Route path="/create" element={<CreateStudySetPage />} />
+            <Route path="/studysets/:id/edit" element={<CreateStudySetPage />} />
+            <Route path="/studysets/:id" element={<StudySetDetailPage />} />
+            <Route path="/studysets/:id/play" element={<RedirectToStudySet />} />
+            <Route path="/studysets/:id/quiz" element={<PracticeQuizPage />} />
+            <Route path="/quiz-results" element={<QuizResultsPage />} />
+
+            <Route
+              path="/studysets/:id/play/:modeId"
+              element={<GamePage />}
+            />
+
+            <Route
+              path="/profile"
+              element={
+                <RequireAuth>
+                  <ProfilePage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/profile/edit"
+              element={
+                <RequireAuth>
+                  <EditProfilePage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/u/:username"
+              element={
+                <RequireAuth>
+                  <ProfilePage />
+                </RequireAuth>
+              }
+            />
+
+            <Route path="/login" element={<AuthPage />} />
+            <Route path={CONFIRM_EMAIL_PATH} element={<ConfirmEmailPage />} />
+            <Route path={RESET_PASSWORD_PATH} element={<ResetPasswordPage />} />
+          </Routes>
         </main>
       </div>
     </StudySetProvider>
