@@ -99,6 +99,7 @@ function Navbar() {
   const links = [
     { to: homePath, label: 'Home', end: true },
     { to: '/studysets', label: 'Library', end: true },
+    { to: '/discover', label: 'Discover' },
     { to: '/create', label: 'Create' },
     { to: '/quiz-results', label: 'Results' },
     ...(session ? [{ to: '/profile', label: 'Profile' }] : []),

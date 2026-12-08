@@ -301,3 +301,71 @@
   align-items: center;
   gap: 6px;
 }
+
+/* Subject, tags and who can see the set */
+.set-details-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.set-details-row .field {
+  flex: 1 1 220px;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text);
+}
+
+.visibility-toggle {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.visibility-toggle legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  color: var(--text-h);
+}
+
+.visibility-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.visibility-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.visibility-option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.visibility-option.active {
+  border-color: var(--text-h);
+  color: var(--text-h);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--text-h) 6%, transparent);
+}
+
+.visibility-toggle:disabled .visibility-option {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
