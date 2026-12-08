@@ -6,6 +6,8 @@ import { getLevelProgress } from '../lib/levelProgress.js'
 import { isMuted, isSoundPage, playSound, setMuted } from '../lib/sound.js'
 import { SIGNED_IN_HOME, SIGNED_OUT_HOME } from './RouteGuards.jsx'
 import coinIcon from '../assets/game-modes/coin.svg'
+import PixelAvatar from './PixelAvatar.jsx'
+import useMyAvatar from '../lib/useMyAvatar.js'
 import './Navbar.css'
 
 const MENU_ID = 'sq-nav-menu'
@@ -37,6 +39,7 @@ function SpeakerIcon({ muted }) {
 function Navbar() {
   const { session, loading, signOut } = useAuth()
   const { pathname } = useLocation()
+  const { avatar, equipped } = useMyAvatar()
   const userId = session?.user?.id ?? null
 
   // Rewards are stored with the user they belong to, so another account's
@@ -102,6 +105,7 @@ function Navbar() {
     { to: '/discover', label: 'Discover' },
     { to: '/create', label: 'Create' },
     { to: '/quiz-results', label: 'Results' },
+    { to: '/shop', label: 'Shop' },
     ...(session ? [{ to: '/profile', label: 'Profile' }] : []),
   ]
 
@@ -172,6 +176,17 @@ function Navbar() {
         {renderLinks('sq-nav-links')}
 
         <div className="sq-nav-right">
+          {session && (
+            <Link
+              className="sq-nav-avatar"
+              to="/profile"
+              aria-label="Open your profile"
+              title="Your profile"
+            >
+              <PixelAvatar avatar={avatar} equipped={equipped} size={32} />
+            </Link>
+          )}
+
           {showStats && (
             <div className="sq-nav-stats">
               <div

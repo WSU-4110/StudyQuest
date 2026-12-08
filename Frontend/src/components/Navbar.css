@@ -287,3 +287,14 @@
     transition: none;
   }
 }
+
+.sq-nav-avatar {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: 2px solid transparent;
+}
+.sq-nav-avatar:hover,
+.sq-nav-avatar:focus-visible {
+  border-color: #f5b301;
+}
