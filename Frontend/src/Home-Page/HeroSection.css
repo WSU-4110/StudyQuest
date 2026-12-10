@@ -1,8 +1,10 @@
 .hero-section{
-    display: flex;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+        "recent progress"
+        "friends leaderboard";
     align-items: flex-start;
-    flex-direction: row;
     padding: 1.5rem 1rem 4rem;
     gap: 24px;
     box-sizing: border-box;
@@ -26,6 +28,18 @@
 }
 .hero-box{
     container-type: inline-size;
+}
+
+.recent-studysets-box {
+  grid-area: recent;
+}
+
+.progress-box {
+  grid-area: progress;
+}
+
+.weekly-leaderboard-box {
+  grid-area: leaderboard;
 }
 
 .hero-box h3,
@@ -72,6 +86,157 @@
   color: var(--text-body);
 }
 
+.friends-list {
+  grid-area: friends;
+}
+
+.friends-list h3 {
+  margin-bottom: 10px;
+}
+
+.friends-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.friends-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid rgba(117, 85, 175, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.friends-list-avatar {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: #7555af;
+  color: #fff;
+  font-weight: 700;
+}
+
+.friends-list-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.friends-list-username {
+  overflow: hidden;
+  color: #372654;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-list-last-studied {
+  color: #625778;
+  font-size: 0.8rem;
+}
+
+.friends-list-level {
+  flex: 0 0 auto;
+  color: #372654;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hero-box .weekly-leaderboard-period {
+  margin: 4px 0 12px;
+  color: #625778;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+}
+
+.weekly-leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  margin: 12px 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.weekly-leaderboard-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(117, 85, 175, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.weekly-leaderboard-rank {
+  flex: 0 0 22px;
+  color: #625778;
+  font-weight: 700;
+  text-align: center;
+}
+
+.weekly-leaderboard-avatar {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #7555af;
+  color: #fff;
+  font-weight: 700;
+}
+
+.weekly-leaderboard-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.weekly-leaderboard-username {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #372654;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weekly-leaderboard-you {
+  color: #625778;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.weekly-leaderboard-level {
+  color: #625778;
+  font-size: 0.8rem;
+}
+
+.weekly-leaderboard-xp {
+  flex: 0 0 auto;
+  color: #372654;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 /* mobile windw*/
 @media (max-width: 600px){
     .hero-box{
@@ -87,7 +252,12 @@
 
 @media(max-width: 600px){
     .hero-section{
-        flex-direction: column;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "recent"
+            "friends"
+            "progress"
+            "leaderboard";
     }
     .hero-box,
     .hero-box2{

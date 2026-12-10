@@ -1,4 +1,5 @@
 ﻿drop function if exists public.ensure_app_user(text);
+drop table if exists friendships;
 drop table if exists users, userdata, studysets, currencycosmetics, quiz_attempts cascade;
 
 --user data
@@ -46,6 +47,9 @@ create table users(
   currency_id integer not null unique references currencycosmetics(currency_id),
   quiz_id integer not null unique references quiz_attempts(quiz_id)
 );
+
+create unique index if not exists users_username_ci_uniq
+  on public.users (lower(username));
 
 -- Track completed activities that have received rewards.
 -- A completion ID can only receive rewards once.
@@ -204,8 +208,16 @@ begin
   if v_username = '' then
     v_username := 'user';
   end if;
-  v_username := left(v_username, 12);
-  v_username := left(v_username || '_' || substr(replace(v_uid::text, '-', ''), 1, 5), 18);
+  v_username := left(v_username, 18);
+
+  if exists (
+    select 1
+    from public.users as u
+    where lower(u.username) = lower(v_username)
+      and u.auth_user_id <> v_uid
+  ) then
+    raise exception 'That username is already taken. Please choose another one.';
+  end if;
 
   select userdata_id into v_userdata_id from userdata where email = v_email;
   if not found then
@@ -231,6 +243,23 @@ end;
 $$;
 
 grant execute on function public.ensure_app_user(text) to authenticated;
+
+create or replace function public.is_username_available(p_username text)
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select trim(coalesce(p_username, '')) ~ '^[A-Za-z0-9_]{1,18}$'
+    and not exists (
+      select 1
+      from public.users as u
+      where lower(u.username) = lower(trim(p_username))
+    );
+$$;
+
+revoke all on function public.is_username_available(text) from public;
+grant execute on function public.is_username_available(text) to anon, authenticated;
 
 alter table users enable row level security;
 alter table userdata enable row level security;
@@ -415,3 +444,232 @@ revoke all on function public.award_activity_rewards(
 grant execute on function public.award_activity_rewards(
   uuid, text, integer, integer
 ) to authenticated;
+
+-- friendships AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+create table if not exists friendships(
+  friends_id integer generated always as identity primary key,
+  requester integer not null references userdata(userdata_id),
+  addressee integer not null references userdata(userdata_id),
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'blocked')),
+  check (requester <> addressee)
+);
+
+create unique index if not exists friendships_pair_uniq
+  on friendships (least(requester, addressee), greatest(requester, addressee));
+
+alter table friendships enable row level security;
+
+grant select, insert, delete on friendships to authenticated;
+revoke update on friendships from authenticated;
+grant update (status) on friendships to authenticated;
+
+drop policy if exists friendships_select_own on friendships;
+create policy friendships_select_own on friendships
+  for select to authenticated
+  using (
+    requester in (select userdata_id from users where auth_user_id = auth.uid())
+    or addressee in (select userdata_id from users where auth_user_id = auth.uid())
+  );
+
+drop policy if exists friendships_insert_own on friendships;
+create policy friendships_insert_own on friendships
+  for insert to authenticated
+  with check (
+    requester in (select userdata_id from users where auth_user_id = auth.uid())
+    and status = 'pending'
+  );
+
+drop policy if exists friendships_update_addressee on friendships;
+create policy friendships_update_addressee on friendships
+  for update to authenticated
+  using (
+    addressee in (select userdata_id from users where auth_user_id = auth.uid())
+  )
+  with check (
+    addressee in (select userdata_id from users where auth_user_id = auth.uid())
+  );
+
+drop policy if exists friendships_delete_own on friendships;
+create policy friendships_delete_own on friendships
+  for delete to authenticated
+  using (
+    requester in (select userdata_id from users where auth_user_id = auth.uid())
+    or addressee in (select userdata_id from users where auth_user_id = auth.uid())
+  );
+
+create or replace function public.search_users(p_query text)
+returns table (userdata_id integer, username text)
+language sql
+security definer
+set search_path = ''
+as $$
+  select u.userdata_id, u.username::text
+  from public.users as u
+  where auth.uid() is not null
+    and u.auth_user_id <> auth.uid()
+    and length(trim(coalesce(p_query, ''))) >= 2
+    and position(lower(trim(p_query)) in lower(u.username)) > 0
+  order by u.username
+  limit 20;
+$$;
+
+revoke all on function public.search_users(text) from public;
+grant execute on function public.search_users(text) to authenticated;
+
+create or replace function public.get_my_friendships()
+returns table (
+  friendship_id integer,
+  other_userdata_id integer,
+  username text,
+  status text,
+  direction text
+)
+language sql
+security definer
+set search_path = ''
+as $$
+  select
+    f.friends_id,
+    other_user.userdata_id,
+    other_user.username::text,
+    f.status,
+    case
+      when f.requester = me.userdata_id then 'sent'
+      else 'received'
+    end
+  from public.friendships as f
+  join public.users as me
+    on me.auth_user_id = auth.uid()
+  join public.users as other_user
+    on other_user.userdata_id = case
+      when f.requester = me.userdata_id then f.addressee
+      else f.requester
+    end
+  where f.requester = me.userdata_id
+     or f.addressee = me.userdata_id
+  order by f.friends_id desc;
+$$;
+
+revoke all on function public.get_my_friendships() from public;
+grant execute on function public.get_my_friendships() to authenticated;
+
+create or replace function public.get_my_friends_activity()
+returns table (
+  other_userdata_id integer,
+  username text,
+  level integer,
+  last_studied_at timestamptz
+)
+language sql
+security definer
+set search_path = ''
+as $$
+  select
+    other_user.userdata_id,
+    other_user.username::text,
+    coalesce(c.level, 1),
+    greatest(game_activity.last_game_at, q.currdate)
+  from public.friendships as f
+  join public.users as me
+    on me.auth_user_id = auth.uid()
+  join public.users as other_user
+    on other_user.userdata_id = case
+      when f.requester = me.userdata_id then f.addressee
+      else f.requester
+    end
+  left join public.currencycosmetics as c
+    on c.currency_id = other_user.currency_id
+  left join public.quiz_attempts as q
+    on q.quiz_id = other_user.quiz_id
+  left join lateral (
+    select max(a.completed_at) as last_game_at
+    from public.game_attempts as a
+    where a.auth_user_id = other_user.auth_user_id
+  ) as game_activity on true
+  where f.status = 'accepted'
+    and (
+      f.requester = me.userdata_id
+      or f.addressee = me.userdata_id
+    )
+  order by
+    greatest(game_activity.last_game_at, q.currdate) desc nulls last,
+    other_user.username
+  limit 50;
+$$;
+
+revoke all on function public.get_my_friends_activity() from public;
+grant execute on function public.get_my_friends_activity() to authenticated;
+
+create or replace function public.get_friends_weekly_xp()
+returns table (
+  userdata_id integer,
+  username text,
+  level integer,
+  weekly_xp bigint,
+  is_self boolean
+)
+language sql
+security definer
+set search_path = ''
+as $$
+  with my_profile as (
+    select u.userdata_id, u.auth_user_id
+    from public.users as u
+    where u.auth_user_id = auth.uid()
+  ),
+  eligible_profiles as (
+    select
+      u.userdata_id,
+      u.auth_user_id,
+      u.username,
+      true as is_self
+    from public.users as u
+    join my_profile as me
+      on me.userdata_id = u.userdata_id
+
+    union all
+
+    select
+      friend.userdata_id,
+      friend.auth_user_id,
+      friend.username,
+      false as is_self
+    from public.friendships as f
+    join my_profile as me
+      on f.requester = me.userdata_id
+      or f.addressee = me.userdata_id
+    join public.users as friend
+      on friend.userdata_id = case
+        when f.requester = me.userdata_id then f.addressee
+        else f.requester
+      end
+    where f.status = 'accepted'
+  )
+  select
+    eligible.userdata_id,
+    eligible.username::text,
+    coalesce(c.level, 1),
+    coalesce(sum(r.xp_awarded), 0)::bigint,
+    eligible.is_self
+  from eligible_profiles as eligible
+  left join public.users as u
+    on u.userdata_id = eligible.userdata_id
+  left join public.currencycosmetics as c
+    on c.currency_id = u.currency_id
+  left join public.reward_completions as r
+    on r.auth_user_id = eligible.auth_user_id
+    and r.completed_at >= now() - interval '7 days'
+  group by
+    eligible.userdata_id,
+    eligible.username,
+    c.level,
+    eligible.is_self
+  order by
+    coalesce(sum(r.xp_awarded), 0) desc,
+    eligible.is_self desc,
+    lower(eligible.username)
+  limit 50;
+$$;
+
+revoke all on function public.get_friends_weekly_xp() from public;
+grant execute on function public.get_friends_weekly_xp() to authenticated;
