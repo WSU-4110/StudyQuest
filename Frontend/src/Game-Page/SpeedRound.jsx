@@ -5,9 +5,10 @@ import freezeIcon from '../assets/game-modes/powerup-freeze.svg'
 import skipIcon from '../assets/game-modes/powerup-skip.svg'
 import bookSprite from '../assets/game-modes/race-book.svg'
 import rockSprite from '../assets/game-modes/race-rock.svg'
-import runnerSheet from '../assets/game-modes/scholar-run.svg'
 import { loadBest, saveBest } from './personalBests.js'
 import QuestionCard from './QuestionCard.jsx'
+import PixelAvatar from '../components/PixelAvatar.jsx'
+import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getSpeedRoundDistance } from './scoring.js'
 import { getPickup, POWER_UPS } from './speedRoundEngine.js'
 import { useCountdown } from './useCountdown.js'
@@ -100,6 +101,7 @@ function Pickup({ kind, state }) {
 }
 
 function RaceScene({ settings, stats, feedback, msLeft, frozenMs, doubleMs, pickup }) {
+  const myAvatar = useMyAvatar()
   const sceneRef = useRef(null)
   const tripped = Boolean(feedback) && !feedback.correct
   const dashing = Boolean(feedback?.correct)
@@ -117,7 +119,7 @@ function RaceScene({ settings, stats, feedback, msLeft, frozenMs, doubleMs, pick
   if (finalStretch) sceneClass += ' final-stretch'
   if (frozen) sceneClass += ' frozen'
 
-  let runnerClass = 'runner'
+  let runnerClass = 'runner runner--avatar'
   if (tripped) runnerClass += ' tripping'
   else if (dashing) runnerClass += ' dashing'
 
@@ -182,9 +184,13 @@ function RaceScene({ settings, stats, feedback, msLeft, frozenMs, doubleMs, pick
           <img className="race-rock pixel-icon" src={rockSprite} alt="" />
         ) : null}
         {pickup ? <Pickup kind={pickup} state={pickupState} /> : null}
-        <div
+        {/* The player's own avatar, with their equipped cosmetics. */}
+        <PixelAvatar
           className={runnerClass}
-          style={{ backgroundImage: `url(${runnerSheet})` }}
+          avatar={myAvatar.avatar}
+          equipped={myAvatar.equipped}
+          label=""
+          style={myAvatar.ready ? undefined : HIDDEN}
         />
         {tripped ? (
           <>

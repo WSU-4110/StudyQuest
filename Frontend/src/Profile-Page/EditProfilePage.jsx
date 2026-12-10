@@ -11,10 +11,18 @@ import {
   getMyEarnedTitles,
   setProfileTitle,
 } from '../services/achievements.js'
+import { useAuth } from '../Auth-Page/AuthContext.jsx'
+import AvatarEditor from '../components/AvatarEditor.jsx'
+import { normalizeAvatar, sameAvatar } from '../lib/avatarOptions.js'
+import { saveMyAvatar } from '../services/avatar.js'
 import './ProfilePage.css'
 
 export default function EditProfilePage() {
   const navigate = useNavigate()
+  const { session } = useAuth()
+
+  const [avatar, setAvatar] = useState(() => normalizeAvatar({}))
+  const [originalAvatar, setOriginalAvatar] = useState(null)
 
   const [originalUsername, setOriginalUsername] = useState('')
   const [originalBio, setOriginalBio] = useState('')
@@ -45,6 +53,8 @@ export default function EditProfilePage() {
         setOriginalBio(profile.bio || '')
         setUsername(profile.username)
         setBio(profile.bio || '')
+        setAvatar(normalizeAvatar(profile.avatar))
+        setOriginalAvatar(profile.avatar ?? {})
         setLoading(false)
 
         try {
@@ -140,6 +150,16 @@ export default function EditProfilePage() {
     let profileSaved = false
 
     try {
+      // An avatar that was never saved counts as changed, so Save stores it.
+      const avatarChanged =
+        !originalAvatar?.body || !sameAvatar(avatar, originalAvatar)
+
+      if (avatarChanged) {
+        await saveMyAvatar(session.user.id, avatar)
+        setOriginalAvatar(avatar)
+        profileSaved = true
+      }
+
       // Only check availability if the username has changed.
       if (
         trimmedUsername.toLowerCase() !==
@@ -185,7 +205,7 @@ export default function EditProfilePage() {
 
       setError(
         profileSaved
-          ? `Your username and bio were saved, but your title could not be updated. ${message}`
+          ? `Some of your changes were saved, but not all. ${message}`
           : message
       )
     } finally {
@@ -217,146 +237,166 @@ export default function EditProfilePage() {
     )?.title ?? DEFAULT_TITLE
 
   return (
-    <div className="profile-page">
+    <div className="profile-page profile-edit-page">
       <h1>Edit Profile</h1>
 
-      <section className="profile-section">
+      <section className="profile-section px-round px-round--drop">
+        {/* Avatar on the left, the rest of the form on the right, so the
+            whole page fits on a laptop screen. They stack on phones. */}
         <form
           className="profile-edit-form"
           onSubmit={handleSubmit}
         >
-          <div className="profile-form-group">
-            <label htmlFor="profile-username">
-              Username
-            </label>
-
-            <input
-              id="profile-username"
-              type="text"
-              value={username}
-              onChange={(event) =>
-                setUsername(event.target.value)
-              }
-              maxLength={18}
-              required
+          <fieldset className="profile-avatar-group">
+            <legend>Avatar</legend>
+            <AvatarEditor
+              value={avatar}
+              onChange={setAvatar}
               disabled={saving}
             />
+          </fieldset>
 
-            <small>
-              Letters, numbers, and underscores only.
-              Maximum 18 characters.
-            </small>
-          </div>
+          <div className="profile-edit-details">
+            <div className="profile-form-group">
+              <label htmlFor="profile-username">
+                Username
+              </label>
 
-          <div className="profile-form-group">
-            <label htmlFor="profile-bio">
-              Bio
-            </label>
+              <input
+                id="profile-username"
+                className="px-round"
+                type="text"
+                value={username}
+                onChange={(event) =>
+                  setUsername(event.target.value)
+                }
+                maxLength={18}
+                required
+                disabled={saving}
+                aria-describedby="profile-username-hint"
+              />
 
-            <textarea
-              id="profile-bio"
-              value={bio}
-              onChange={(event) =>
-                setBio(event.target.value)
-              }
-              maxLength={250}
-              rows={5}
-              placeholder="Tell other players about yourself..."
-              disabled={saving}
-            />
+              <small id="profile-username-hint">
+                Letters, numbers and underscores. Up to 18.
+              </small>
+            </div>
 
-            <small>{bio.length}/250 characters</small>
-          </div>
+            <div className="profile-form-group">
+              <div className="profile-form-label-row">
+                <label htmlFor="profile-bio">
+                  Bio
+                </label>
+                <small id="profile-bio-count">{bio.length}/250</small>
+              </div>
 
-          <div className="profile-form-group">
-            <label htmlFor="profile-title">
-              Player Title
-            </label>
+              <textarea
+                id="profile-bio"
+                className="px-round"
+                value={bio}
+                onChange={(event) =>
+                  setBio(event.target.value)
+                }
+                maxLength={250}
+                rows={3}
+                placeholder="Tell other players about yourself..."
+                disabled={saving}
+                aria-describedby="profile-bio-count"
+              />
+            </div>
 
-            {titlesLoading ? (
-              <p role="status">
-                Loading earned titles...
-              </p>
-            ) : titlesError ? (
-              <p
-                className="profile-form-error"
-                role="alert"
-              >
-                {titlesError}
-              </p>
-            ) : (
-              <>
-                <select
-                  id="profile-title"
-                  className="profile-title-select"
-                  value={selectedTitle}
-                  onChange={(event) =>
-                    setSelectedTitle(event.target.value)
-                  }
-                  disabled={saving}
+            <div className="profile-form-group">
+              <div className="profile-form-label-row">
+                <label htmlFor="profile-title">
+                  Player Title
+                </label>
+                {!titlesLoading && !titlesError && (
+                  <small>
+                    {earnedTitles.length}{' '}
+                    {earnedTitles.length === 1
+                      ? 'title'
+                      : 'titles'} earned
+                  </small>
+                )}
+              </div>
+
+              {titlesLoading ? (
+                <p role="status">
+                  Loading earned titles...
+                </p>
+              ) : titlesError ? (
+                <p
+                  className="profile-form-error px-round"
+                  role="alert"
                 >
-                  <option value="">
-                    {DEFAULT_TITLE} (Default)
-                  </option>
-
-                  {earnedTitles.map((title) => (
-                    <option
-                      key={title.achievement_id}
-                      value={title.achievement_id}
-                    >
-                      {title.title}
+                  {titlesError}
+                </p>
+              ) : (
+                <>
+                  <select
+                    id="profile-title"
+                    className="profile-title-select px-round"
+                    value={selectedTitle}
+                    onChange={(event) =>
+                      setSelectedTitle(event.target.value)
+                    }
+                    disabled={saving}
+                    aria-describedby="profile-title-hint"
+                  >
+                    <option value="">
+                      {DEFAULT_TITLE} (Default)
                     </option>
-                  ))}
-                </select>
 
-                <small>
-                  Earn achievements to unlock more titles.
-                  You can restore the default title at any time.
-                </small>
+                    {earnedTitles.map((title) => (
+                      <option
+                        key={title.achievement_id}
+                        value={title.achievement_id}
+                      >
+                        {title.title}
+                      </option>
+                    ))}
+                  </select>
 
-                <div className="profile-title-preview">
-                  <small>Title Preview</small>
+                  {/* How the name and title will look on the profile card. */}
+                  <div className="profile-title-preview px-round px-round--drop">
+                    <span className="sr-only">Title preview: </span>
+                    <span className="profile-title-preview-name">
+                      {username.trim() || originalUsername}
+                    </span>
 
-                  <span className="profile-title-preview-name">
-                    {username.trim() || originalUsername}
-                  </span>
+                    <span className="profile-title-preview-value">
+                      {titlePreview}
+                    </span>
+                  </div>
 
-                  <span className="profile-title-preview-value">
-                    {titlePreview}
-                  </span>
-                </div>
+                  <small id="profile-title-hint">
+                    Earn achievements to unlock more titles.
+                  </small>
+                </>
+              )}
+            </div>
 
-                <small>
-                  {earnedTitles.length}{' '}
-                  {earnedTitles.length === 1
-                    ? 'title'
-                    : 'titles'} earned
-                </small>
-              </>
+            {error && (
+              <p className="profile-form-error px-round" role="alert">
+                {error}
+              </p>
             )}
-          </div>
 
-          {error && (
-            <p className="profile-form-error" role="alert">
-              {error}
-            </p>
-          )}
+            <div className="profile-form-actions">
+              <button
+                type="submit"
+                className="pixel-btn pixel-btn--gold"
+                disabled={saving || titlesLoading}
+              >
+                {saving ? 'Saving...' : 'Save Changes'}
+              </button>
 
-          <div className="profile-form-actions">
-            <button
-              type="submit"
-              className="pixel-btn pixel-btn--gold"
-              disabled={saving || titlesLoading}
-            >
-              {saving ? 'Saving...' : 'Save Changes'}
-            </button>
-
-            <Link
-              to="/profile"
-              className="pixel-btn pixel-btn--ghost"
-            >
-              Cancel
-            </Link>
+              <Link
+                to="/profile"
+                className="pixel-btn pixel-btn--ghost"
+              >
+                Cancel
+              </Link>
+            </div>
           </div>
         </form>
       </section>

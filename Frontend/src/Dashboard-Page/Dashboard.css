@@ -38,8 +38,6 @@
 
 .dashboard .dashboard-alert {
   padding: 12px 16px;
-  border: 3px solid #ff8d7d;
-  background: rgba(255, 141, 125, 0.12);
   color: var(--px-ink);
 }
 
@@ -63,9 +61,6 @@
   flex: 1;
   min-width: 0;
   padding: 14px 20px;
-  background: var(--px-surface);
-  border: 3px solid var(--px-border);
-  box-shadow: 6px 6px 0 0 var(--px-shadow);
 }
 
 /* Stepped bubble tail pointing at the sprite */
@@ -107,6 +102,225 @@
 .dashboard .dashboard-bubble p {
   color: var(--px-muted);
   overflow-wrap: anywhere;
+}
+
+/* Discover search at the top of the page: one plain box with its button */
+
+.home-search {
+  display: flex;
+}
+
+/* Read by screen readers only; the placeholder says what the box is for. */
+.home-search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.home-search-input,
+.home-search-button {
+  min-height: 40px;
+  box-sizing: border-box;
+  border: 2px solid var(--px-border);
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.home-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  background: var(--px-bg-deep);
+  color: var(--px-ink);
+}
+
+.home-search-input::placeholder {
+  color: var(--px-muted);
+  opacity: 0.7;
+}
+
+.home-search-input:focus-visible {
+  outline: none;
+  border-color: var(--px-gold);
+}
+
+.home-search-button {
+  padding: 6px 16px;
+  margin-left: -2px;
+  background: var(--px-surface);
+  color: var(--px-ink);
+  cursor: pointer;
+}
+
+.home-search-button:hover {
+  background: var(--px-surface-raised);
+}
+
+.home-search-button:focus-visible {
+  outline: 2px solid var(--px-gold);
+  outline-offset: 2px;
+}
+
+/* Top: welcome and Jump back in on the left, the player card on the right */
+
+.dashboard-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-areas:
+    'welcome card'
+    'main card';
+  align-items: start;
+  gap: 40px 32px;
+}
+
+.dashboard-top .dashboard-welcome {
+  grid-area: welcome;
+  min-width: 0;
+}
+
+.dashboard-top .player-card {
+  grid-area: card;
+}
+
+.dashboard-top-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* Beside the player card the column can get narrow: drop the scene so the
+   text keeps its room. */
+@container (max-width: 640px) {
+  .jump-art {
+    display: none;
+  }
+}
+
+/* Player card */
+
+.player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.player-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.player-card-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* No frame: the sprite stands on the card like the scholar in the banner. */
+.player-card-avatar .avatar {
+  display: block;
+  filter: drop-shadow(3px 3px 0 var(--px-shadow));
+}
+
+.player-card-edit {
+  color: var(--px-gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.player-card-edit:hover {
+  text-decoration: underline;
+}
+
+.player-card-name {
+  min-width: 0;
+}
+
+/* Body font: the pixel font draws C like O, which garbles usernames. */
+.dashboard .player-card-username {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--px-ink);
+  overflow-wrap: anywhere;
+}
+
+.dashboard .player-card-title {
+  margin: 2px 0 0;
+  color: var(--px-gold);
+  font-size: 0.9rem;
+}
+
+.player-card-level {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dashboard .player-card-level p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  color: var(--px-ink);
+  font-weight: 700;
+}
+
+.player-card-level small {
+  color: var(--px-muted);
+  font-weight: 400;
+}
+
+.player-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-card-stats li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 8px;
+  align-items: center;
+}
+
+.player-card-stats img {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.player-card-stat-value {
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.player-card-stat-label {
+  color: var(--px-muted);
+  font-size: 0.8rem;
+}
+
+.player-card-button {
+  text-align: center;
+  text-decoration: none;
 }
 
 /* Jump back in carousel */
@@ -159,25 +373,77 @@
   will-change: transform;
 }
 
+/* Each scene sets the --scene-* lists (one entry per background layer, top
+   first). --jump-shade darkens the text side so it stays readable. Art is
+   drawn at 4x, like the dungeon wall. */
 .jump-card {
+  --jump-shade: linear-gradient(
+    90deg,
+    rgba(19, 15, 46, 0.96) 0%,
+    rgba(19, 15, 46, 0.84) 45%,
+    rgba(19, 15, 46, 0.2) 100%
+  );
+  --scene-color: #241c4d;
+  --scene-image:
+    url('../assets/game-modes/dungeon-ledge.svg'),
+    url('../assets/game-modes/dungeon-wall.svg');
+  --scene-position: left bottom, 0 0;
+  --scene-size: 64px 24px, 128px 64px;
+  --scene-repeat: repeat-x, repeat;
+
   position: relative;
   flex: 0 0 100%;
   display: flex;
   min-height: 260px;
-  background-color: #241c4d;
-  background-image:
-    linear-gradient(
-      90deg,
-      rgba(19, 15, 46, 0.96) 0%,
-      rgba(19, 15, 46, 0.84) 45%,
-      rgba(19, 15, 46, 0.2) 100%
-    ),
-    url('../assets/game-modes/dungeon-ledge.svg'),
-    url('../assets/game-modes/dungeon-wall.svg');
-  background-position: 0 0, left bottom, 0 0;
-  background-repeat: no-repeat, repeat-x, repeat;
-  background-size: auto, 64px 24px, 128px 64px;
+  background-color: var(--scene-color);
+  background-image: var(--jump-shade), var(--scene-image);
+  background-position: 0 0, var(--scene-position);
+  background-repeat: no-repeat, var(--scene-repeat);
+  background-size: auto, var(--scene-size);
   image-rendering: pixelated;
+}
+
+/* Speed Round's forest: clouds, far hills, trees and ground on a day sky. */
+.jump-card--forest {
+  --scene-color: #92d1f2;
+  --scene-image:
+    url('../assets/game-modes/forest-ground.svg'),
+    url('../assets/game-modes/forest-near.svg'),
+    url('../assets/game-modes/forest-far.svg'),
+    url('../assets/game-modes/forest-clouds.svg'),
+    linear-gradient(#7ec8f0 0 25%, #92d1f2 25% 45%, #a8dbf5 45% 62%, #c4e7f8 62%);
+  --scene-position: left bottom, left 0 bottom 40px, left 0 bottom 40px,
+    left 0 top 20px, 0 0;
+  --scene-size: 128px 44px, 256px 72px, 192px 48px, 320px 40px, 100% 100%;
+  --scene-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+}
+
+/* Match Up's wooden desk, dimmed a little so the cards stand out. */
+.jump-card--desk {
+  --scene-color: #a86b3c;
+  --scene-image:
+    linear-gradient(rgba(19, 15, 46, 0.25), rgba(19, 15, 46, 0.25)),
+    url('../assets/game-modes/desk-wood.svg');
+  --scene-position: 0 0, 0 0;
+  --scene-size: 100% 100%, 128px 64px;
+  --scene-repeat: no-repeat, repeat;
+}
+
+/* The forest at night: stars over a deep blue wash. */
+.jump-card--haunted {
+  --scene-color: #1d1b4a;
+  --scene-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24' shape-rendering='crispEdges'%3E%3Cg fill='%23fff6c8'%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='19' y='11' width='1' height='1'/%3E%3Crect x='30' y='2' width='1' height='1'/%3E%3Crect x='44' y='8' width='1' height='1'/%3E%3Crect x='57' y='15' width='1' height='1'/%3E%3Crect x='11' y='18' width='1' height='1'/%3E%3C/g%3E%3Cg fill='%23fff6c8' fill-opacity='.5'%3E%3Crect x='25' y='16' width='1' height='1'/%3E%3Crect x='50' y='3' width='1' height='1'/%3E%3Crect x='38' y='20' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(rgba(16, 14, 56, 0.5), rgba(16, 14, 56, 0.5)),
+    url('../assets/game-modes/forest-ground.svg'),
+    url('../assets/game-modes/forest-near.svg'),
+    url('../assets/game-modes/forest-far.svg'),
+    linear-gradient(#2a2f6e, #4a4f8e);
+  --scene-position: left 0 top 8px, 0 0, left bottom, left 0 bottom 40px,
+    left 0 bottom 40px, 0 0;
+  --scene-size: 256px 96px, 100% 100%, 128px 44px, 256px 72px, 192px 48px,
+    100% 100%;
+  --scene-repeat: repeat-x, no-repeat, repeat-x, repeat-x, repeat-x, no-repeat;
 }
 
 /* The scene sits in its own column on the right, on top of the ledge
@@ -250,6 +516,116 @@
   animation: jump-slime-bob 1.6s steps(2) infinite;
 }
 
+/* Forest: the Speed Round runner sheet holds 4 run frames then a trip
+   frame; only the run frames play. Shown at 8x, standing on the grass. */
+.jump-art--forest {
+  margin-bottom: 30px;
+}
+
+.jump-runner {
+  position: absolute;
+  bottom: 0;
+  left: 60px;
+  width: 128px;
+  height: 128px;
+  background: url('../assets/game-modes/scholar-run.svg') 0 0 / 640px 128px no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.3));
+  animation: jump-run 0.6s steps(4) infinite;
+}
+
+@keyframes jump-run {
+  to {
+    background-position: -512px 0;
+  }
+}
+
+/* Desk: three Match Up cards, bobbing one after another. */
+.jump-art--desk {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.jump-desk-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 84px;
+  box-sizing: border-box;
+  border: 16px solid transparent;
+  border-image: url('../assets/game-modes/card-frame-front.svg') 4 fill / 16px;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.4));
+  animation: jump-slime-bob 1.6s steps(2) infinite;
+}
+
+.jump-desk-card:nth-child(2) {
+  margin-bottom: 20px;
+  animation-delay: 0.4s;
+}
+
+.jump-desk-card:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+.jump-desk-card img {
+  width: 36px;
+  height: 36px;
+}
+
+/* Haunted: the Survival ghost drifting under a pixel moon. */
+.jump-art--haunted {
+  margin-bottom: 36px;
+}
+
+.jump-moon {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  width: 48px;
+  height: 48px;
+}
+
+/* The moon on top, and behind it a glow of 4px blocks in three fading
+   rings, like the torches but slower. */
+.jump-moon::before,
+.jump-moon::after {
+  content: '';
+  position: absolute;
+}
+
+.jump-moon::before {
+  inset: -16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd84d' fill-opacity='0.5' d='M8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM5 5h1v1h-1zM14 5h1v1h-1zM4 6h1v1h-1zM15 6h1v1h-1zM4 7h1v1h-1zM15 7h1v1h-1zM3 8h1v1h-1zM16 8h1v1h-1zM3 9h1v1h-1zM16 9h1v1h-1zM3 10h1v1h-1zM16 10h1v1h-1zM3 11h1v1h-1zM16 11h1v1h-1zM4 12h1v1h-1zM15 12h1v1h-1zM4 13h1v1h-1zM15 13h1v1h-1zM5 14h1v1h-1zM14 14h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1z'/%3E%3Cpath fill='%23ffd84d' fill-opacity='0.32' d='M7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM3 6h1v1h-1zM16 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM2 8h1v1h-1zM17 8h1v1h-1zM2 9h1v1h-1zM17 9h1v1h-1zM2 10h1v1h-1zM17 10h1v1h-1zM2 11h1v1h-1zM17 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM3 13h1v1h-1zM16 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1z'/%3E%3Cpath fill='%23ffd84d' fill-opacity='0.16' d='M7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM4 3h1v1h-1zM15 3h1v1h-1zM3 4h1v1h-1zM16 4h1v1h-1zM2 5h1v1h-1zM17 5h1v1h-1zM2 6h1v1h-1zM17 6h1v1h-1zM1 7h1v1h-1zM18 7h1v1h-1zM1 8h1v1h-1zM18 8h1v1h-1zM1 9h1v1h-1zM18 9h1v1h-1zM1 10h1v1h-1zM18 10h1v1h-1zM1 11h1v1h-1zM18 11h1v1h-1zM1 12h1v1h-1zM18 12h1v1h-1zM2 13h1v1h-1zM17 13h1v1h-1zM2 14h1v1h-1zM17 14h1v1h-1zM3 15h1v1h-1zM16 15h1v1h-1zM4 16h1v1h-1zM15 16h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  animation: jump-moon-glow 2.4s steps(2) infinite;
+}
+
+.jump-moon::after {
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff3b0' d='M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1h-4v-1h-2v-1h-1v-2h-1v-4h1v-2h1v-1h2z'/%3E%3Cpath fill='%23e6d58a' d='M3 3h2v2h-2zM7 6h2v2h-2zM4 8h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+}
+
+.jump-ghost {
+  position: absolute;
+  bottom: 0;
+  left: 60px;
+  width: 128px;
+  height: 128px;
+  opacity: 0.92;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.35));
+  animation: jump-ghost-float 2s ease-in-out infinite alternate;
+}
+
+@keyframes jump-ghost-float {
+  to {
+    transform: translateY(-12px);
+  }
+}
+
 @keyframes jump-torch-flicker {
   50% {
     filter: brightness(1.3);
@@ -259,6 +635,12 @@
 @keyframes jump-torch-glow {
   50% {
     opacity: 0.7;
+  }
+}
+
+@keyframes jump-moon-glow {
+  50% {
+    opacity: 0.6;
   }
 }
 
@@ -300,8 +682,6 @@
 .jump-new-badge {
   width: fit-content;
   padding: 3px 10px;
-  background: var(--px-gold);
-  border: 2px solid var(--px-shadow);
   font-family: var(--font-pixel);
   font-size: 0.85rem;
   font-weight: 700;
@@ -370,15 +750,8 @@
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
-  border: 3px solid transparent;
   color: var(--px-ink);
   text-decoration: none;
-}
-
-.recent-item:hover {
-  background: var(--px-surface);
-  border-color: var(--px-border);
-  box-shadow: 4px 4px 0 0 var(--px-shadow);
 }
 
 .recent-icon {
@@ -387,8 +760,6 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  background: var(--px-surface-raised);
-  border: 3px solid var(--px-border);
 }
 
 .recent-icon img {
@@ -521,11 +892,234 @@
   }
 }
 
+/* Rounded pixel corners
+   The shared look (.px-round, .pixel-panel, .pixel-btn) is in
+   StudyQuest-pixel.css. These are the home page's own cases. */
+
+/* The bubble's clip also keeps room for its tail on the left. */
+.dashboard .dashboard-bubble {
+  clip-path: polygon(
+    var(--r-s2) 0,
+    calc(100% - var(--r-s2)) 0,
+    calc(100% - var(--r-s2)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s2),
+    100% var(--r-s2),
+    100% var(--r-d),
+    calc(100% + var(--r-d) - var(--r-s2)) var(--r-d),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(var(--r-d) + var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(var(--r-d) + var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(var(--r-d) + var(--r-s2)),
+    calc(100% + var(--r-d)) calc(var(--r-d) + var(--r-s2)),
+    calc(100% + var(--r-d)) calc(100% + var(--r-d) - var(--r-s2)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(100% + var(--r-d) - var(--r-s2)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(100% + var(--r-d)),
+    calc(var(--r-d) + var(--r-s2)) calc(100% + var(--r-d)),
+    calc(var(--r-d) + var(--r-s2)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(var(--r-d) + var(--r-s)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(var(--r-d) + var(--r-s)) calc(100% + var(--r-d) - var(--r-s2)),
+    var(--r-d) calc(100% + var(--r-d) - var(--r-s2)),
+    var(--r-d) 100%,
+    var(--r-s2) 100%,
+    var(--r-s2) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s2)),
+    0 calc(100% - var(--r-s2)),
+    0 calc(50% + 9px),
+    -15px calc(50% + 9px),
+    -15px calc(50% - 9px),
+    0 calc(50% - 9px),
+    0 var(--r-s2),
+    var(--r-s) var(--r-s2),
+    var(--r-s) var(--r-s),
+    var(--r-s2) var(--r-s)
+  );
+}
+
+/* Recent sets only look like a panel on hover or keyboard focus. */
+.recent-item {
+  --r-fill: transparent;
+  --r-line: transparent;
+  --r-drop: transparent;
+  box-shadow: none;
+}
+
+.recent-item:hover,
+.recent-item:focus-visible {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+  --r-drop: var(--px-shadow);
+  box-shadow: var(--r-d) var(--r-d) 0 0 var(--r-drop);
+}
+
+.recent-item:focus-visible {
+  --r-line: var(--px-gold);
+  outline: none;
+}
+
+.recent-icon {
+  --r-fill: var(--px-surface-raised);
+}
+
+.dashboard .dashboard-alert {
+  --r-fill: rgba(255, 141, 125, 0.12);
+  --r-line: #ff8d7d;
+}
+
+.jump-new-badge {
+  --r-s: 2px;
+  --r-fill: var(--px-gold);
+  --r-line: var(--px-shadow);
+}
+
+/* Jump back in: the cards cover the frame's inside, so the corner pixels
+   are drawn on a layer above them. */
+.jump-viewport {
+  --r-s: 3px;
+  --r-s2: calc(var(--r-s) * 2);
+  --r-d: 6px;
+  position: relative;
+  clip-path: polygon(
+    var(--r-s2) 0,
+    calc(100% - var(--r-s2)) 0,
+    calc(100% - var(--r-s2)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s2),
+    100% var(--r-s2),
+    100% var(--r-d),
+    calc(100% + var(--r-d) - var(--r-s2)) var(--r-d),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(var(--r-d) + var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(var(--r-d) + var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(var(--r-d) + var(--r-s2)),
+    calc(100% + var(--r-d)) calc(var(--r-d) + var(--r-s2)),
+    calc(100% + var(--r-d)) calc(100% + var(--r-d) - var(--r-s2)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(100% + var(--r-d) - var(--r-s2)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(100% + var(--r-d)),
+    calc(var(--r-d) + var(--r-s2)) calc(100% + var(--r-d)),
+    calc(var(--r-d) + var(--r-s2)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(var(--r-d) + var(--r-s)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(var(--r-d) + var(--r-s)) calc(100% + var(--r-d) - var(--r-s2)),
+    var(--r-d) calc(100% + var(--r-d) - var(--r-s2)),
+    var(--r-d) 100%,
+    var(--r-s2) 100%,
+    var(--r-s2) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s2)),
+    0 calc(100% - var(--r-s2)),
+    0 var(--r-s2),
+    var(--r-s) var(--r-s2),
+    var(--r-s) var(--r-s),
+    var(--r-s2) var(--r-s)
+  );
+}
+
+/* The frame's own background draws the border, so the shadow-coloured
+   cuts can sit in the border area. The layer above the cards only covers
+   the inside (overflow: hidden clips it there), which is where the four
+   corner pixels go. */
+.jump-viewport {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--px-shadow), var(--px-shadow)) right bottom / var(--r-s2) var(--r-s)
+      no-repeat border-box,
+    linear-gradient(var(--px-shadow), var(--px-shadow)) right bottom / var(--r-s) var(--r-s2)
+      no-repeat border-box,
+    linear-gradient(var(--px-border), var(--px-border)) border-box;
+}
+
+.jump-viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--px-border), var(--px-border)) left top / var(--r-s) var(--r-s)
+      no-repeat,
+    linear-gradient(var(--px-border), var(--px-border)) right top / var(--r-s) var(--r-s)
+      no-repeat,
+    linear-gradient(var(--px-border), var(--px-border)) left bottom / var(--r-s) var(--r-s)
+      no-repeat,
+    linear-gradient(var(--px-border), var(--px-border)) right bottom / var(--r-s) var(--r-s)
+      no-repeat;
+}
+
+/* Search box: the input and button share one stepped outline. */
+.home-search {
+  --r-s: 2px;
+  --r-s2: calc(var(--r-s) * 2);
+  clip-path: polygon(
+    var(--r-s2) 0,
+    calc(100% - var(--r-s2)) 0,
+    calc(100% - var(--r-s2)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s2),
+    100% var(--r-s2),
+    100% calc(100% - var(--r-s2)),
+    calc(100% - var(--r-s)) calc(100% - var(--r-s2)),
+    calc(100% - var(--r-s)) calc(100% - var(--r-s)),
+    calc(100% - var(--r-s2)) calc(100% - var(--r-s)),
+    calc(100% - var(--r-s2)) 100%,
+    var(--r-s2) 100%,
+    var(--r-s2) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s2)),
+    0 calc(100% - var(--r-s2)),
+    0 var(--r-s2),
+    var(--r-s) var(--r-s2),
+    var(--r-s) var(--r-s),
+    var(--r-s2) var(--r-s)
+  );
+}
+
+.home-search-input {
+  --r-line: var(--px-border);
+  background:
+    linear-gradient(var(--r-line), var(--r-line)) left top / var(--r-s) var(--r-s) no-repeat,
+    linear-gradient(var(--r-line), var(--r-line)) left bottom / var(--r-s) var(--r-s) no-repeat,
+    var(--px-bg-deep);
+}
+
+.home-search-input:focus-visible {
+  --r-line: var(--px-gold);
+}
+
+.home-search-button {
+  --r-line: var(--px-border);
+  background:
+    linear-gradient(var(--r-line), var(--r-line)) right top / var(--r-s) var(--r-s) no-repeat,
+    linear-gradient(var(--r-line), var(--r-line)) right bottom / var(--r-s) var(--r-s) no-repeat,
+    var(--r-fill, var(--px-surface));
+}
+
+.home-search-button:hover {
+  --r-fill: var(--px-surface-raised);
+}
+
+.home-search-button:focus-visible {
+  --r-line: var(--px-gold);
+  border-color: var(--px-gold);
+  outline: none;
+}
+
 /* Responsive */
 
 @media (max-width: 900px) {
   .progress-tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-top {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'welcome'
+      'card'
+      'main';
+    gap: 32px;
   }
 }
 
@@ -551,12 +1145,11 @@
     height: 56px;
   }
 
+  /* No room for the art: an even shade over the whole scene keeps the
+     text readable. */
   .jump-card {
+    --jump-shade: linear-gradient(rgba(19, 15, 46, 0.86), rgba(19, 15, 46, 0.86));
     min-height: 0;
-    background-image:
-      linear-gradient(rgba(19, 15, 46, 0.86), rgba(19, 15, 46, 0.86)),
-      url('../assets/game-modes/dungeon-ledge.svg'),
-      url('../assets/game-modes/dungeon-wall.svg');
   }
 
   .jump-content {
@@ -583,7 +1176,11 @@
 
   .jump-torch img,
   .jump-torch::before,
+  .jump-moon::before,
   .jump-slime,
+  .jump-runner,
+  .jump-desk-card,
+  .jump-ghost,
   .dashboard-skeleton {
     animation: none;
   }

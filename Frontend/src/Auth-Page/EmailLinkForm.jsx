@@ -31,7 +31,7 @@ function EmailLinkForm({ initialEmail = '', buttonLabel, sentMessage, send }) {
       <label className="auth-label">
         Email address
         <input
-          className="auth-input"
+          className="auth-input px-round"
           type="email"
           name="email"
           autoComplete="email"

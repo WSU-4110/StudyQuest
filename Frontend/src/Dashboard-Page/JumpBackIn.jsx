@@ -1,17 +1,71 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatCardCount } from './dashboard.js'
+import { formatCardCount, pickJumpScenes } from './dashboard.js'
 import torchSprite from '../assets/game-modes/dungeon-torch.svg'
 import slimeSprite from '../assets/game-modes/boss-slime.svg'
+import ghostSprite from '../assets/game-modes/dungeon-ghost.svg'
+import questionIcon from '../assets/game-modes/card-icon-question.svg'
+import answerIcon from '../assets/game-modes/card-icon-answer.svg'
+import trueIcon from '../assets/game-modes/card-icon-true.svg'
 
-function JumpCard({ item, position, count, active }) {
+// The picture on the right of a card. Backgrounds are set in Dashboard.css
+// by the jump-card--{scene} class.
+function SceneArt({ scene }) {
+  if (scene === 'forest') {
+    // The scholar from Speed Round, running in place.
+    return (
+      <div className="jump-art jump-art--forest" aria-hidden="true">
+        <span className="jump-runner" />
+      </div>
+    )
+  }
+
+  if (scene === 'desk') {
+    // Match Up cards resting on the desk.
+    return (
+      <div className="jump-art jump-art--desk" aria-hidden="true">
+        {[questionIcon, answerIcon, trueIcon].map((icon) => (
+          <span key={icon} className="jump-desk-card">
+            <img className="pixel-art" src={icon} alt="" />
+          </span>
+        ))}
+      </div>
+    )
+  }
+
+  if (scene === 'haunted') {
+    // The Survival ghost under the moon.
+    return (
+      <div className="jump-art jump-art--haunted" aria-hidden="true">
+        <span className="jump-moon" />
+        <img className="jump-ghost pixel-art" src={ghostSprite} alt="" />
+      </div>
+    )
+  }
+
+  // The slime standing on the ledge between two wall torches. The torch
+  // image holds a pair, so each side crops it to one torch.
+  return (
+    <div className="jump-art" aria-hidden="true">
+      <span className="jump-torch jump-torch--left">
+        <img className="pixel-art" src={torchSprite} alt="" />
+      </span>
+      <img className="jump-slime pixel-art" src={slimeSprite} alt="" />
+      <span className="jump-torch jump-torch--right">
+        <img className="pixel-art" src={torchSprite} alt="" />
+      </span>
+    </div>
+  )
+}
+
+function JumpCard({ item, position, count, active, scene }) {
   const { set, lastScore } = item
   const cardCount = set.cards?.length ?? 0
   const played = lastScore !== null
 
   return (
     <article
-      className="jump-card"
+      className={`jump-card jump-card--${scene}`}
       aria-roledescription="slide"
       aria-label={`${position} of ${count}: ${set.title}`}
       aria-hidden={!active}
@@ -33,7 +87,7 @@ function JumpCard({ item, position, count, active }) {
             <span className="jump-progress-label">{lastScore}%</span>
           </div>
         ) : (
-          <span className="jump-new-badge">New</span>
+          <span className="jump-new-badge px-round">New</span>
         )}
 
         <p className="jump-kicker">Study set</p>
@@ -59,17 +113,7 @@ function JumpCard({ item, position, count, active }) {
         </div>
       </div>
 
-      {/* The slime standing on the ledge between two wall torches. The torch
-          image holds a pair, so each side crops it to one torch. */}
-      <div className="jump-art" aria-hidden="true">
-        <span className="jump-torch jump-torch--left">
-          <img className="pixel-art" src={torchSprite} alt="" />
-        </span>
-        <img className="jump-slime pixel-art" src={slimeSprite} alt="" />
-        <span className="jump-torch jump-torch--right">
-          <img className="pixel-art" src={torchSprite} alt="" />
-        </span>
-      </div>
+      <SceneArt scene={scene} />
     </article>
   )
 }
@@ -77,6 +121,7 @@ function JumpCard({ item, position, count, active }) {
 function JumpBackIn({ items }) {
   const [index, setIndex] = useState(0)
   const count = items.length
+  const scenes = useMemo(() => pickJumpScenes(items), [items])
 
   if (count === 0) return null
 
@@ -142,6 +187,7 @@ function JumpBackIn({ items }) {
               position={i + 1}
               count={count}
               active={i === current}
+              scene={scenes[i]}
             />
           ))}
         </div>

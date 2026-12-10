@@ -41,6 +41,12 @@ describe('isSoundPage', () => {
     expect(isSoundPage('/studysets/12/play/speed-round')).toBe(true)
   })
 
+  it('covers the avatar editor pages', () => {
+    expect(isSoundPage('/create-avatar')).toBe(true)
+    expect(isSoundPage('/profile/edit')).toBe(true)
+    expect(isSoundPage('/profile')).toBe(false)
+  })
+
   it('leaves other pages silent', () => {
     expect(isSoundPage('/')).toBe(false)
     expect(isSoundPage('/studysets')).toBe(false)

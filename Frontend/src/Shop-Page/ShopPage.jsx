@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getPlayerRewards } from '../services/rewards.js'
 import {
   equipItem,
@@ -14,10 +15,12 @@ import {
   unequipSlot,
 } from '../services/shop.js'
 import coinIcon from '../assets/game-modes/coin.svg'
+import wagonArt from '../assets/shop/shop-wagon.svg'
 import './ShopPage.css'
 
 export default function ShopPage() {
   const { session } = useAuth()
+  const { avatar, ready } = useMyAvatar()
   const authId = session?.user?.id ?? null
 
   const [items, setItems] = useState([])
@@ -67,17 +70,36 @@ export default function ShopPage() {
 
   return (
     <section className="shop-page">
-      <header className="shop-header">
-        <h1>Shop</h1>
-        <p className="shop-wallet">
-          <img className="pixel-art" src={coinIcon} alt="" width="24" height="24" />
-          <span>{wallet.currency}</span>
-          <span className="sr-only"> coins</span>
-          <span>LV {wallet.level}</span>
-        </p>
-        <Link className="pixel-btn pixel-btn--ghost" to="/inventory">
-          Inventory
-        </Link>
+      {/* Pip's wagon parked on a forest road at dusk, with Pip talking. */}
+      <header className="shop-hero px-round px-round--drop">
+        <div className="shop-scene" aria-hidden="true">
+          <span className="shop-smoke">
+            <span />
+            <span />
+            <span />
+          </span>
+          <img className="shop-wagon pixel-art" src={wagonArt} alt="" />
+          <span className="shop-lantern-glow" />
+        </div>
+
+        <div className="shop-bubble px-round">
+          <h1 className="shop-title">Pip&apos;s Traveling Shop</h1>
+          <p className="shop-greeting">
+            Welcome, traveler! Trade your coins for something shiny.
+          </p>
+
+          <div className="shop-bubble-actions">
+            <p className="shop-wallet px-round">
+              <img className="pixel-art" src={coinIcon} alt="" width="22" height="22" />
+              <span>{wallet.currency}</span>
+              <span className="sr-only"> coins</span>
+              <span className="shop-wallet-level">LV {wallet.level}</span>
+            </p>
+            <Link className="pixel-btn pixel-btn--ghost" to="/profile?tab=inventory">
+              Inventory
+            </Link>
+          </div>
+        </div>
       </header>
 
       <p className="shop-message" role="status">
@@ -96,9 +118,14 @@ export default function ShopPage() {
           return (
             <li
               key={item.id}
-              className={`shop-card rarity-${item.rarity}${locked ? ' is-locked' : ''}`}
+              className={`shop-card px-round rarity-${item.rarity}${locked ? ' is-locked' : ''}`}
             >
-              <PixelAvatar equipped={preview} size={96} />
+              <PixelAvatar
+                avatar={avatar}
+                equipped={preview}
+                size={96}
+                style={ready ? undefined : HIDDEN}
+              />
               <h2>{item.name}</h2>
               <p className="shop-rarity">{item.rarity}</p>
 
@@ -135,7 +162,7 @@ export default function ShopPage() {
       {pending && (
         <div className="shop-modal-backdrop">
           <div
-            className="shop-modal"
+            className="shop-modal px-round"
             role="dialog"
             aria-modal="true"
             aria-labelledby="shop-confirm"

@@ -1,6 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import ghostSprite from '../assets/game-modes/dungeon-ghost.svg'
-import heroSprite from '../assets/game-modes/hero-scholar.svg'
 import fiftyIcon from '../assets/game-modes/perk-fifty.svg'
 import heartPerkIcon from '../assets/game-modes/perk-heart.svg'
 import hintIcon from '../assets/game-modes/perk-hint.svg'
@@ -8,6 +7,8 @@ import shieldIcon from '../assets/game-modes/perk-shield.svg'
 import heartIcon from '../assets/game-modes/survival.svg'
 import { loadBest, saveBest } from './personalBests.js'
 import QuestionCard from './QuestionCard.jsx'
+import PixelAvatar from '../components/PixelAvatar.jsx'
+import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import {
   canUseFifty,
   canUseHint,
@@ -175,6 +176,7 @@ function HealMeter({ streak, needed, full }) {
 }
 
 function DungeonScene({ depth, state, stats, settings, feedback, ghost, turn, best }) {
+  const myAvatar = useMyAvatar()
   const events = feedback ? state.events : []
   const hit = events.includes('hit')
   const blocked = events.includes('blocked')
@@ -221,11 +223,14 @@ function DungeonScene({ depth, state, stats, settings, feedback, ghost, turn, be
             className={blocked ? 'shield-bubble popped' : 'shield-bubble'}
           />
         ) : null}
-        <img
+        {/* The player's own avatar, with their equipped cosmetics. */}
+        <PixelAvatar
           key={`hero-${state.eventId}-${feedback ? 'fb' : 'idle'}`}
           className={heroClass}
-          src={heroSprite}
-          alt=""
+          avatar={myAvatar.avatar}
+          equipped={myAvatar.equipped}
+          label=""
+          style={myAvatar.ready ? undefined : HIDDEN}
         />
       </div>
 

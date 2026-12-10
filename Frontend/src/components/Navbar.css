@@ -29,9 +29,7 @@
   white-space: nowrap;
 }
 
-.sq-nav-brand:focus-visible,
-.sq-nav-link:focus-visible,
-.sq-nav-toggle:focus-visible {
+.sq-nav-brand:focus-visible {
   outline: 3px solid var(--px-gold);
   outline-offset: 3px;
 }
@@ -46,10 +44,17 @@
   list-style: none;
 }
 
+/* Links, the coin count, the menu button and the avatar use the rounded
+   pixel corners (.px-round in StudyQuest-pixel.css), so their colours are
+   --r-* properties. A link is see-through until hovered or active. */
 .sq-nav-link {
+  --r-s: 2px;
+  --r-e: 3px;
+  --r-fill: transparent;
+  --r-line: transparent;
+  --r-drop: transparent;
   display: block;
   padding: 8px 12px;
-  border: 2px solid transparent;
   font-family: var(--font-pixel);
   font-size: 1rem;
   color: var(--px-muted);
@@ -57,15 +62,23 @@
 }
 
 .sq-nav-link:hover {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-surface);
   color: var(--px-ink);
-  background: var(--px-surface);
 }
 
 .sq-nav-link.active {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+  --r-drop: var(--px-shadow);
   color: var(--px-ink);
-  background: var(--px-surface);
-  border-color: var(--px-border);
-  box-shadow: 0 3px 0 0 var(--px-shadow);
+}
+
+/* Outlines would be cut off by the corners, so focus turns the border gold. */
+.sq-nav-link:focus-visible,
+.sq-nav-toggle:focus-visible {
+  --r-line: var(--px-gold);
+  outline: none;
 }
 
 /* Level, coins and account */
@@ -106,9 +119,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   padding: 4px 10px;
-  background: var(--px-surface);
-  border: 2px solid var(--px-shadow);
+  --r-s: 2px;
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-shadow);
   font-family: var(--font-pixel);
   font-weight: 700;
   color: var(--px-ink);
@@ -141,9 +156,9 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  background: var(--px-surface);
-  border: 3px solid var(--px-border);
-  box-shadow: 0 3px 0 0 var(--px-shadow);
+  --r-e: 3px;
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
   cursor: pointer;
 }
 
@@ -236,10 +251,6 @@
     font-size: 1.35rem;
   }
 
-  .sq-nav-coins {
-    flex-shrink: 0;
-  }
-
   .sq-nav-link {
     padding: 8px;
   }
@@ -286,15 +297,4 @@
   .sq-nav-toggle-bars span {
     transition: none;
   }
-}
-
-.sq-nav-avatar {
-  display: flex;
-  align-items: center;
-  padding: 2px;
-  border: 2px solid transparent;
-}
-.sq-nav-avatar:hover,
-.sq-nav-avatar:focus-visible {
-  border-color: #f5b301;
 }

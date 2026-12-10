@@ -1008,9 +1008,10 @@
     height: 96px;
   }
 
+  /* 2x the avatar's 32px grid, so its pixels stay even. */
   .battle-sprite.hero-sprite {
-    width: 72px;
-    height: 72px;
+    width: 64px;
+    height: 64px;
   }
 
   .platform {
@@ -1336,6 +1337,47 @@
   }
 }
 
+/* The player's avatar as the runner. It only has a front-facing pose, so
+   instead of run frames it steps: a one-pixel bob with a lean to each side,
+   in time with the run speed. It is drawn at 2x or 3x its 32px grid so the
+   pixels stay even. */
+.runner.runner--avatar {
+  --runner-size: 96px;
+  width: var(--runner-size);
+  height: var(--runner-size);
+  background: none;
+  transform-origin: 50% 100%;
+  animation:
+    run-bob var(--run-cycle-ms) step-end infinite,
+    run-sway var(--run-cycle-ms) step-end infinite;
+}
+
+.runner.runner--avatar.dashing {
+  animation:
+    run-bob var(--run-cycle-ms) step-end infinite,
+    run-sway var(--run-cycle-ms) step-end infinite,
+    dash var(--dash-ms) ease-out;
+}
+
+.runner.runner--avatar.tripping {
+  animation: trip-fall var(--trip-ms) forwards;
+}
+
+/* Uses rotate so it stacks with the translate bob and the transform-based
+   dash and fall. */
+@keyframes run-sway {
+  0% {
+    rotate: -5deg;
+  }
+  25%,
+  75% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+
 /* Sheet frames: 0-3 are the run cycle, 4 is the stumble. */
 @keyframes trip-frames {
   0% {
@@ -1511,6 +1553,10 @@
 
   .runner-spot {
     left: 8%;
+  }
+
+  .runner.runner--avatar {
+    --runner-size: 64px;
   }
 }
 
@@ -2661,6 +2707,10 @@
   .race-scene,
   .dungeon-scene {
     --px: 3px;
+  }
+
+  .runner.runner--avatar {
+    --runner-size: 48px;
   }
 
   .battle-scene {
