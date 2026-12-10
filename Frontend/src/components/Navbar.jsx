@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
@@ -6,6 +7,8 @@ import { getLevelProgress } from '../lib/levelProgress.js'
 import { isMuted, isSoundPage, playSound, setMuted } from '../lib/sound.js'
 import { SIGNED_IN_HOME, SIGNED_OUT_HOME } from './RouteGuards.jsx'
 import coinIcon from '../assets/game-modes/coin.svg'
+import FriendNotifications from './FriendNotifications.jsx'
+import FriendsSearch from './FriendsSearch.jsx'
 import PixelAvatar from './PixelAvatar.jsx'
 import useMyAvatar from '../lib/useMyAvatar.js'
 import './Navbar.css'
@@ -176,6 +179,9 @@ function Navbar() {
         {renderLinks('sq-nav-links')}
 
         <div className="sq-nav-right">
+          <FriendNotifications />
+          <FriendsSearch />
+
           {session && (
             <Link
               className="sq-nav-avatar"

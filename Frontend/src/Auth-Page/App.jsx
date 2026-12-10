@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
@@ -109,7 +110,7 @@ export default function App() {
     const { session } = useAuth();
     const [mode, setMode] = useState("login");
     const [showPassword, setShowPassword] = useState(false);
-    const [displayName, setDisplayName] = useState("");
+    const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [rememberMe, setRememberMeChecked] = useState(true);
@@ -143,6 +144,30 @@ export default function App() {
             return;
         }
 
+        if (!isLogin) {
+            const requestedUsername = username.trim();
+            if (!/^[A-Za-z0-9_]{1,18}$/.test(requestedUsername)) {
+                setError("Choose a username with 1-18 letters, numbers, or underscores.");
+                setLoading(false);
+                return;
+            }
+
+            const { data: available, error: availabilityError } = await supabase.rpc(
+                "is_username_available",
+                { p_username: requestedUsername },
+            );
+            if (availabilityError) {
+                setError(availabilityError.message);
+                setLoading(false);
+                return;
+            }
+            if (!available) {
+                setError("That username is already taken. Please choose another.");
+                setLoading(false);
+                return;
+            }
+        }
+
         if (isLogin) {
             setRememberMe(rememberMe);
             const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -153,7 +178,10 @@ export default function App() {
                 email,
                 password,
                 options: {
-                    data: { display_name: displayName },
+                    data: {
+                        username: username.trim(),
+                        display_name: username.trim(),
+                    },
                     emailRedirectTo: getRedirectUrl(window.location.origin, CONFIRM_EMAIL_PATH),
                 },
             });
@@ -273,16 +301,22 @@ export default function App() {
                         <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
                             {!isLogin && (
                                 <label className="block">
-                                    <span className="mb-2 block text-sm font-extrabold">Display name</span>
+                                    <span className="mb-2 block text-sm font-extrabold">Username</span>
                                     <input
                                         className="field"
-                                        name="name"
-                                        onChange={(e) => setDisplayName(e.target.value)}
+                                        autoComplete="username"
+                                        maxLength={18}
+                                        name="username"
+                                        onChange={(e) => setUsername(e.target.value)}
+                                        pattern="[A-Za-z0-9_]{1,18}"
                                         placeholder="QuestingScholar"
                                         required
-                                        value={displayName}
+                                        value={username}
                                         type="text"
                                     />
+                                    <span className="mt-1 block text-xs text-muted">
+                                        Use 1-18 letters, numbers, or underscores.
+                                    </span>
                                 </label>
                             )}
 

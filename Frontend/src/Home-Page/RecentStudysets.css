@@ -59,6 +59,12 @@
 
 @container(max-width: 600px) {
    .hero-box .recent-studyset-row{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+@container(max-width: 320px) {
+   .hero-box .recent-studyset-row{
     grid-template-columns: 1fr;
    }
 }
