@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from './StudySetContext.jsx'
 import { useState } from 'react'
+import { visibilityLabel } from '../lib/studySets.js'
 import './StudySetLibraryPage.css'
 
 function StudySetLibraryPage() {
@@ -35,9 +36,14 @@ function StudySetLibraryPage() {
     <main className="study-set-library">
       <div className="library-header">
         <h1>My study sets</h1>
-        <Link className="create-link" to="/create">
-          Create study set
-        </Link>
+        <div className="library-header-actions">
+          <Link className="discover-link" to="/discover">
+            Discover sets
+          </Link>
+          <Link className="create-link" to="/create">
+            Create study set
+          </Link>
+        </div>
       </div>
 
       {session && isPersisted ? (
@@ -100,6 +106,14 @@ function StudySetLibraryPage() {
                 <p>
                   {set.cards.length}{' '}
                   {set.cards.length === 1 ? 'card' : 'cards'}
+                  {set.subject ? ` · ${set.subject}` : ''}
+                  {session ? (
+                    <span
+                      className={`visibility-badge visibility-${set.visibility ?? 'private'}`}
+                    >
+                      {visibilityLabel(set.visibility)}
+                    </span>
+                  ) : null}
                 </p>
               </Link>
               <div className="item-actions">

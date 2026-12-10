@@ -48,6 +48,8 @@ function MultipleChoice({ question, feedback, onSubmit, eliminated }) {
               key={`${option}-${index}`}
               type="button"
               className={className}
+              // Ticking boxes clicks; a one-tap answer is heard as right or wrong.
+              data-sound={multiSelect ? undefined : 'none'}
               disabled={Boolean(feedback) || knockedOut}
               onClick={() => handleClick(index)}
             >
@@ -60,6 +62,7 @@ function MultipleChoice({ question, feedback, onSubmit, eliminated }) {
         <button
           type="button"
           className="answer-submit"
+          data-sound="none"
           disabled={Boolean(feedback) || selected.length === 0}
           onClick={() => onSubmit(selected)}
         >
@@ -89,6 +92,7 @@ function TrueFalse({ question, feedback, onSubmit }) {
             key={choice.label}
             type="button"
             className={classes.join(' ')}
+            data-sound="none"
             disabled={Boolean(feedback)}
             onClick={() => onSubmit(choice.value)}
           >
@@ -128,6 +132,7 @@ function ShortAnswer({ feedback, onSubmit, hint }) {
       <button
         type="submit"
         className="answer-submit"
+        data-sound="none"
         disabled={Boolean(feedback) || !value.trim()}
       >
         Submit

@@ -1,27 +1,47 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
 } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
+import { ensureUserProfile } from '../lib/userProfile.js'
 import {
-  ensureUserProfile,
-  loadStudySets,
-  saveStudySets,
-} from '../lib/userProfile.js'
+  cloneStudySet as cloneStudySetInDb,
+  DEFAULT_VISIBILITY,
+  deleteStudySet,
+  fetchStudySet,
+  isVisibility,
+  loadMyStudySets,
+  parseTags,
+  saveStudySet,
+} from '../lib/studySets.js'
 
 const StudySetContext = createContext(null)
 
+// Fields a set gets from the create/edit form.
+function formFields({ title, cards, subject, tags, visibility }) {
+  return {
+    title,
+    cards,
+    subject: String(subject ?? '').trim(),
+    tags: parseTags(tags ?? []),
+    visibility: isVisibility(visibility) ? visibility : DEFAULT_VISIBILITY,
+  }
+}
+
 export function StudySetProvider({ children }) {
   const { session, loading: authLoading } = useAuth()
+  // The signed-in user's own sets, newest first.
   const [studySets, setStudySets] = useState([])
-  const [studysetsId, setStudysetsId] = useState(null)
+  // Other people's sets opened from Discover or a friend, by id.
+  const [sharedSets, setSharedSets] = useState({})
+  const [profileReady, setProfileReady] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const studySetsRef = useRef(studySets)
-  const studysetsIdRef = useRef(null)
   const sessionRef = useRef(session)
 
   useEffect(() => {
@@ -29,14 +49,11 @@ export function StudySetProvider({ children }) {
   }, [studySets])
 
   useEffect(() => {
-    studysetsIdRef.current = studysetsId
-  }, [studysetsId])
-
-  useEffect(() => {
     sessionRef.current = session
   }, [session])
 
-  const isPersisted = Boolean(session && studysetsId)
+  const userId = session?.user?.id ?? null
+  const isPersisted = Boolean(session && profileReady)
 
   useEffect(() => {
     let cancelled = false
@@ -44,10 +61,12 @@ export function StudySetProvider({ children }) {
     async function syncProfile() {
       if (authLoading) return
 
-      if (!session) {
+      setSharedSets({})
+
+      if (!userId) {
         setStudySets([])
-        setStudysetsId(null)
-        studysetsIdRef.current = null
+        studySetsRef.current = []
+        setProfileReady(false)
         setError(null)
         setLoading(false)
         return
@@ -57,19 +76,18 @@ export function StudySetProvider({ children }) {
       setError(null)
 
       try {
-        const id = await ensureUserProfile(session)
+        // Still needed: it creates the users row other features rely on.
+        await ensureUserProfile(sessionRef.current)
         if (cancelled) return
-        studysetsIdRef.current = id
-        setStudysetsId(id)
 
-        const sets = await loadStudySets(id)
+        const sets = await loadMyStudySets(userId)
         if (cancelled) return
         setStudySets(sets)
         studySetsRef.current = sets
+        setProfileReady(true)
       } catch (err) {
         if (cancelled) return
-        studysetsIdRef.current = null
-        setStudysetsId(null)
+        setProfileReady(false)
         setStudySets([])
         studySetsRef.current = []
         setError(err.message ?? 'Failed to sync study sets.')
@@ -83,78 +101,104 @@ export function StudySetProvider({ children }) {
     return () => {
       cancelled = true
     }
-  }, [session, authLoading])
+  }, [userId, authLoading])
 
-  async function persistSets(nextSets) {
-    const activeSession = sessionRef.current
-    if (!activeSession) return
-
-    let id = studysetsIdRef.current
-    if (!id) {
-      id = await ensureUserProfile(activeSession)
-      studysetsIdRef.current = id
-      setStudysetsId(id)
-    }
-
-    await saveStudySets(id, nextSets)
+  function replaceSets(nextSets) {
+    setStudySets(nextSets)
+    studySetsRef.current = nextSets
   }
 
-  function addStudySet({ title, cards }) {
+  function persist(set, failureMessage) {
+    if (!sessionRef.current) return
+    saveStudySet(set).catch((err) => {
+      setError(err.message ?? failureMessage)
+    })
+  }
+
+  function addStudySet(fields) {
     const newSet = {
       id: crypto.randomUUID(),
-      title,
-      cards,
+      ownerId: userId,
+      ...formFields(fields),
+      playCount: 0,
+      clonedFrom: null,
       createdAt: new Date().toISOString(),
     }
 
-    const nextSets = [newSet, ...studySetsRef.current]
-    setStudySets(nextSets)
-    studySetsRef.current = nextSets
-
-    if (sessionRef.current) {
-      persistSets(nextSets).catch((err) => {
-        setError(err.message ?? 'Failed to save study set.')
-      })
-    }
-
+    replaceSets([newSet, ...studySetsRef.current])
+    persist(newSet, 'Failed to save study set.')
     return newSet
   }
 
-  function getStudySet(id) {
-    return studySets.find((set) => set.id === id) ?? null
+  const getStudySet = useCallback(
+    (id) => studySets.find((set) => set.id === id) ?? sharedSets[id] ?? null,
+    [studySets, sharedSets],
+  )
+
+  function isOwnStudySet(id) {
+    return studySets.some((set) => set.id === id)
   }
 
-  function updateStudySet(id, { title, cards }) {
-    const nextSets = studySetsRef.current.map((set) =>
-      set.id === id
-        ? {
-            ...set,
-            title,
-            cards,
-            updatedAt: new Date().toISOString(),
-          }
-        : set,
-    )
-    setStudySets(nextSets)
-    studySetsRef.current = nextSets
+  function updateStudySet(id, fields) {
+    let updated = null
+    const nextSets = studySetsRef.current.map((set) => {
+      if (set.id !== id) return set
+      updated = {
+        ...set,
+        ...formFields({
+          subject: set.subject,
+          tags: set.tags,
+          visibility: set.visibility,
+          ...fields,
+        }),
+        updatedAt: new Date().toISOString(),
+      }
+      return updated
+    })
 
-    if (sessionRef.current) {
-      persistSets(nextSets).catch((err) => {
-        setError(err.message ?? 'Failed to update study set.')
-      })
-    }
+    if (!updated) return
+    replaceSets(nextSets)
+    persist(updated, 'Failed to update study set.')
   }
 
   function removeStudySet(id) {
-    const nextSets = studySetsRef.current.filter((set) => set.id !== id)
-    setStudySets(nextSets)
-    studySetsRef.current = nextSets
+    replaceSets(studySetsRef.current.filter((set) => set.id !== id))
 
     if (sessionRef.current) {
-      persistSets(nextSets).catch((err) => {
+      deleteStudySet(id).catch((err) => {
         setError(err.message ?? 'Failed to delete study set.')
       })
     }
+  }
+
+  // Loads a set that isn't one of yours (a public set or a friend's) so it
+  // can be viewed and played. Resolves to the set, or null if it's hidden.
+  const loadStudySet = useCallback(async (id) => {
+    const own = studySetsRef.current.find((set) => set.id === id)
+    if (own) return own
+    if (!sessionRef.current) return null
+
+    const set = await fetchStudySet(id)
+    if (set) {
+      setSharedSets((prev) => ({ ...prev, [id]: set }))
+    }
+    return set
+  }, [])
+
+  // Copies a set into your library as a new private set and returns it.
+  async function cloneStudySet(id) {
+    if (!sessionRef.current) {
+      throw new Error('Sign in to clone study sets.')
+    }
+
+    const newId = await cloneStudySetInDb(id)
+    const copy = await fetchStudySet(newId)
+    if (!copy) {
+      throw new Error('The copy was made but could not be loaded.')
+    }
+
+    replaceSets([copy, ...studySetsRef.current])
+    return copy
   }
 
   return (
@@ -164,6 +208,9 @@ export function StudySetProvider({ children }) {
         addStudySet,
         updateStudySet,
         getStudySet,
+        isOwnStudySet,
+        loadStudySet,
+        cloneStudySet,
         removeStudySet,
         loading,
         error,
@@ -181,4 +228,34 @@ export function useStudySets() {
     throw new Error('useStudySets must be used within a StudySetProvider')
   }
   return context
+}
+
+// One set by id: yours, or a public or friend's set loaded on demand.
+// loading stays true until the set is found or known to be missing.
+export function useStudySet(id) {
+  const { getStudySet, loadStudySet, loading: setsLoading } = useStudySets()
+  const studySet = getStudySet(id)
+  const [lookup, setLookup] = useState({ id: null, done: false })
+
+  useEffect(() => {
+    if (!id || studySet || setsLoading) return
+    let active = true
+
+    setLookup({ id, done: false })
+    loadStudySet(id)
+      .catch(() => null)
+      .finally(() => {
+        if (active) setLookup({ id, done: true })
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id, studySet, setsLoading, loadStudySet])
+
+  const lookedUp = lookup.id === id && lookup.done
+  return {
+    studySet,
+    loading: !studySet && Boolean(id) && (setsLoading || !lookedUp),
+  }
 }

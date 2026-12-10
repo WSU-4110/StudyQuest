@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { GAME_MODES, getEligibleCards } from '../Game-Page/gameModes.js'
-import { useStudySets } from './StudySetContext.jsx'
+import { useStudySet, useStudySets } from './StudySetContext.jsx'
 import './StudySetDetailPage.css'
 
 function getCardType(card) {
@@ -112,8 +112,16 @@ function GameTiles({ studySet }) {
 
 function StudySetDetailPage() {
   const { id } = useParams()
-  const { getStudySet } = useStudySets()
-  const studySet = getStudySet(id)
+  const { isOwnStudySet } = useStudySets()
+  const { studySet, loading } = useStudySet(id)
+
+  if (loading) {
+    return (
+      <main className="study-set-detail">
+        <p>Loading study set…</p>
+      </main>
+    )
+  }
 
   if (!studySet) {
     return (
@@ -127,12 +135,20 @@ function StudySetDetailPage() {
   return (
     <main className="study-set-detail">
       <div className="detail-top">
-        <Link className="back-link" to="/studysets">
-          Back to library
-        </Link>
-        <Link className="edit-link" to={`/studysets/${studySet.id}/edit`}>
-          Edit
-        </Link>
+        {isOwnStudySet(studySet.id) ? (
+          <>
+            <Link className="back-link" to="/studysets">
+              Back to library
+            </Link>
+            <Link className="edit-link" to={`/studysets/${studySet.id}/edit`}>
+              Edit
+            </Link>
+          </>
+        ) : (
+          <Link className="back-link" to={`/discover/${studySet.id}`}>
+            Back to set details
+          </Link>
+        )}
       </div>
       <h1>{studySet.title}</h1>
       <p className="card-count">
