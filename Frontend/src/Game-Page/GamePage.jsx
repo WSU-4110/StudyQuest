@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
-import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
+import { getResultSound, playSound } from '../lib/sound.js'
+import { useStudySet } from '../Study-Set-Page/StudySetContext.jsx'
 import {
   formatCorrectAnswer,
   formatResponse,
@@ -15,11 +16,13 @@ import { calculateRewards, MAX_XP_PER_GAME, XP_PER_LEVEL } from './rewards.js'
 import './GamePage.css'
 import { supabase } from '../lib/supabaseClient.js'
 
+// Level-up and error sounds wait for the end-of-round jingle to finish.
+const REWARD_SOUND_DELAY_MS = 900
+
 function GamePage() {
   const { id, modeId } = useParams()
   const { session, loading: authLoading } = useAuth()
-  const { getStudySet, loading: setsLoading } = useStudySets()
-  const studySet = getStudySet(id)
+  const { studySet, loading: setsLoading } = useStudySet(id)
   const mode = getGameMode(modeId)
   const [phase, setPhase] = useState('start')
   const [round, setRound] = useState(0)
@@ -58,6 +61,7 @@ function GamePage() {
       score: stats.score,
       correct: stats.correct,
       total: stats.answered,
+      best_streak: stats.bestStreak ?? null,
       // Match Up records the card picked as responseText; other modes keep
       // the raw response.
       missed_questions: stats.missed.map(
@@ -87,6 +91,7 @@ function GamePage() {
     if (awardedRoundRef.current === round) return
     awardedRoundRef.current = round
 
+    playSound(getResultSound(stats))
     void saveGameResult(stats)
 
     const earned = calculateRewards(mode, stats)
@@ -115,9 +120,13 @@ function GamePage() {
 
           leveledUp: totals.level > previousLevel,
         })
+        if (totals.level > previousLevel) {
+          playSound('level-up', { delayMs: REWARD_SOUND_DELAY_MS })
+        }
       })
       .catch((err) => {
         setReward({ status: 'error', earned, error: err.message })
+        playSound('error', { delayMs: REWARD_SOUND_DELAY_MS })
       })
   }
 
@@ -242,7 +251,12 @@ function GamePage() {
             has {questions.length}).
           </p>
         ) : ModeComponent ? (
-          <button type="button" className="start-btn" onClick={startRound}>
+          <button
+            type="button"
+            className="start-btn"
+            onClick={startRound}
+            data-sound="continue-quest"
+          >
             Start
           </button>
         ) : (

@@ -3,6 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from './StudySetContext.jsx'
 import GenerateFromFile from './GenerateFromFile.jsx'
+import VisibilityToggle from './VisibilityToggle.jsx'
+import {
+  DEFAULT_VISIBILITY,
+  formatTags,
+  MAX_TAGS,
+  parseTags,
+} from '../lib/studySets.js'
 import './CreateStudySetPage.css'
 
 const CARD_TYPES = [
@@ -155,14 +162,19 @@ function CreateStudySetPage() {
     addStudySet,
     updateStudySet,
     getStudySet,
+    isOwnStudySet,
     isPersisted,
     loading: setsLoading,
     error: syncError,
   } = useStudySets()
   const isEditing = Boolean(id)
-  const existingSet = isEditing ? getStudySet(id) : null
+  // Only your own sets can be edited; someone else's set has to be cloned.
+  const existingSet = isEditing && isOwnStudySet(id) ? getStudySet(id) : null
 
   const [title, setTitle] = useState('')
+  const [subject, setSubject] = useState('')
+  const [tagsText, setTagsText] = useState('')
+  const [visibility, setVisibility] = useState(DEFAULT_VISIBILITY)
   const [cards, setCards] = useState(() => [
     createEmptyCard(),
     createEmptyCard(),
@@ -173,22 +185,31 @@ function CreateStudySetPage() {
   useEffect(() => {
     if (!id) {
       setTitle('')
+      setSubject('')
+      setTagsText('')
+      setVisibility(DEFAULT_VISIBILITY)
       setCards([createEmptyCard(), createEmptyCard(), createEmptyCard()])
       setError('')
       return
     }
 
-    const studySet = getStudySet(id)
+    const studySet = existingSet
     if (!studySet) return
 
     setTitle(studySet.title)
+    setSubject(studySet.subject ?? '')
+    setTagsText(formatTags(studySet.tags))
+    setVisibility(studySet.visibility ?? DEFAULT_VISIBILITY)
     setCards(
       studySet.cards.length > 0
         ? studySet.cards.map(hydrateCard)
         : [createEmptyCard()],
     )
     setError('')
-  }, [id])
+    // existingSet?.id too: on a direct visit to the edit page, your sets
+    // finish loading after the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, existingSet?.id])
 
   function updateCard(id, field, value) {
     setCards((prev) =>
@@ -306,6 +327,9 @@ function CreateStudySetPage() {
     const payload = {
       title: trimmedTitle,
       cards: filledCards.map(serializeCard),
+      subject: subject.trim(),
+      tags: parseTags(tagsText),
+      visibility,
     }
 
     if (isEditing) {
@@ -366,6 +390,42 @@ function CreateStudySetPage() {
             autoComplete="off"
           />
         </div>
+
+        <div className="set-details-row">
+          <div className="field">
+            <label htmlFor="study-set-subject">Subject (optional)</label>
+            <input
+              id="study-set-subject"
+              type="text"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="e.g. Biology"
+              maxLength={80}
+              autoComplete="off"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="study-set-tags">Tags (optional)</label>
+            <input
+              id="study-set-tags"
+              type="text"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder="e.g. cells, exam 2"
+              aria-describedby="study-set-tags-hint"
+              autoComplete="off"
+            />
+            <p id="study-set-tags-hint" className="field-hint">
+              Separate tags with commas, up to {MAX_TAGS}.
+            </p>
+          </div>
+        </div>
+
+        <VisibilityToggle
+          value={visibility}
+          onChange={setVisibility}
+          disabled={!session}
+        />
 
         <ol className="card-list">
           {cards.map((card, index) => (

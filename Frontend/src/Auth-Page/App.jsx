@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
 import { isSupabaseConfigured, setRememberMe, supabase } from "@/lib/supabaseClient";
+import { CONFIRM_EMAIL_PATH, getRedirectUrl, RESET_PASSWORD_PATH } from "./authLinks.js";
 
 function Icon({ children, className = "size-5", viewBox = "0 0 24 24" }) {
     return (
@@ -180,14 +182,14 @@ export default function App() {
                         username: username.trim(),
                         display_name: username.trim(),
                     },
-                    emailRedirectTo: window.location.origin,
+                    emailRedirectTo: getRedirectUrl(window.location.origin, CONFIRM_EMAIL_PATH),
                 },
             });
             if (error) {
                 setError(error.message);
             } else if (!data.session) {
                 // Email confirmation is enabled in the Supabase project.
-                setMessage("Check your inbox to confirm your email, then log in.");
+                navigate(CONFIRM_EMAIL_PATH, { state: { email } });
             }
         }
 
@@ -206,7 +208,7 @@ export default function App() {
             return;
         }
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin,
+            redirectTo: getRedirectUrl(window.location.origin, RESET_PASSWORD_PATH),
         });
         if (error) setError(error.message);
         else setMessage("Password reset link sent. Check your inbox.");
