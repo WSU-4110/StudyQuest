@@ -19,8 +19,6 @@ import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
 import ShopPage from './Shop-Page/ShopPage.jsx'
 import ProfilePage from './Profile-Page/ProfilePage.jsx'
 import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
-import CreateAvatarPage from './Profile-Page/CreateAvatarPage.jsx'
-import { CREATE_AVATAR_PATH, RequireAvatar } from './components/AvatarGate.jsx'
 import './App.css'
 
 function RedirectToStudySet() {
@@ -48,17 +46,7 @@ function App() {
               path="/home"
               element={
                 <RequireAuth>
-                  <RequireAvatar>
-                    <DashboardPage />
-                  </RequireAvatar>
-                </RequireAuth>
-              }
-            />
-            <Route
-              path={CREATE_AVATAR_PATH}
-              element={
-                <RequireAuth>
-                  <CreateAvatarPage />
+                  <DashboardPage />
                 </RequireAuth>
               }
             />

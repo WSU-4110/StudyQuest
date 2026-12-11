@@ -12,7 +12,7 @@ import trueIcon from '../assets/game-modes/card-icon-true.svg'
 // by the jump-card--{scene} class.
 function SceneArt({ scene }) {
   if (scene === 'forest') {
-    // The scholar from Speed Round, running in place.
+    // A standing horse, bobbing in place like the dungeon slime.
     return (
       <div className="jump-art jump-art--forest" aria-hidden="true">
         <span className="jump-runner" />

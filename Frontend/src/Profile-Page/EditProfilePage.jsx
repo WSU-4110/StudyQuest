@@ -11,18 +11,10 @@ import {
   getMyEarnedTitles,
   setProfileTitle,
 } from '../services/achievements.js'
-import { useAuth } from '../Auth-Page/AuthContext.jsx'
-import AvatarEditor from '../components/AvatarEditor.jsx'
-import { normalizeAvatar, sameAvatar } from '../lib/avatarOptions.js'
-import { saveMyAvatar } from '../services/avatar.js'
 import './ProfilePage.css'
 
 export default function EditProfilePage() {
   const navigate = useNavigate()
-  const { session } = useAuth()
-
-  const [avatar, setAvatar] = useState(() => normalizeAvatar({}))
-  const [originalAvatar, setOriginalAvatar] = useState(null)
 
   const [originalUsername, setOriginalUsername] = useState('')
   const [originalBio, setOriginalBio] = useState('')
@@ -53,8 +45,6 @@ export default function EditProfilePage() {
         setOriginalBio(profile.bio || '')
         setUsername(profile.username)
         setBio(profile.bio || '')
-        setAvatar(normalizeAvatar(profile.avatar))
-        setOriginalAvatar(profile.avatar ?? {})
         setLoading(false)
 
         try {
@@ -150,16 +140,6 @@ export default function EditProfilePage() {
     let profileSaved = false
 
     try {
-      // An avatar that was never saved counts as changed, so Save stores it.
-      const avatarChanged =
-        !originalAvatar?.body || !sameAvatar(avatar, originalAvatar)
-
-      if (avatarChanged) {
-        await saveMyAvatar(session.user.id, avatar)
-        setOriginalAvatar(avatar)
-        profileSaved = true
-      }
-
       // Only check availability if the username has changed.
       if (
         trimmedUsername.toLowerCase() !==
@@ -241,21 +221,10 @@ export default function EditProfilePage() {
       <h1>Edit Profile</h1>
 
       <section className="profile-section px-round px-round--drop">
-        {/* Avatar on the left, the rest of the form on the right, so the
-            whole page fits on a laptop screen. They stack on phones. */}
         <form
           className="profile-edit-form"
           onSubmit={handleSubmit}
         >
-          <fieldset className="profile-avatar-group">
-            <legend>Avatar</legend>
-            <AvatarEditor
-              value={avatar}
-              onChange={setAvatar}
-              disabled={saving}
-            />
-          </fieldset>
-
           <div className="profile-edit-details">
             <div className="profile-form-group">
               <label htmlFor="profile-username">

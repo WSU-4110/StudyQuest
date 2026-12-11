@@ -1269,6 +1269,9 @@
 
 .dizzy-star img {
   display: block;
+  /* The wrapper has no width, so Tailwind's img max-width: 100% would
+     shrink the star to nothing. */
+  max-width: none;
   width: calc(var(--px) * 3);
   height: calc(var(--px) * 3);
   animation: orbit-y 0.9s ease-in-out -0.45s infinite alternate;
@@ -1337,44 +1340,138 @@
   }
 }
 
-/* The player's avatar as the runner. It only has a front-facing pose, so
-   instead of run frames it steps: a one-pixel bob with a lean to each side,
-   in time with the run speed. It is drawn at 2x or 3x its 32px grid so the
-   pixels stay even. */
-.runner.runner--avatar {
-  --runner-size: 96px;
-  width: var(--runner-size);
-  height: var(--runner-size);
+/* The player's avatar riding a horse. The horse is an 8-frame vertical sheet
+   of 48px cells; the avatar is a 32px grid. Both are drawn at --hpx per art
+   pixel, so they share one pixel size. The avatar sits behind the horse so
+   the horse's body hides its legs, with only its hips above the back. */
+.race-scene {
+  --hpx: 2px;
+}
+
+.runner.horse-rider {
+  /* The hooves reach row 45 of 48, so drop the cell to stand them on the ground. */
+  bottom: calc(var(--hpx) * -2);
+  width: calc(var(--hpx) * 48);
+  height: calc(var(--hpx) * 48);
   background: none;
-  transform-origin: 50% 100%;
-  animation:
-    run-bob var(--run-cycle-ms) step-end infinite,
-    run-sway var(--run-cycle-ms) step-end infinite;
+  transform-origin: 25% 92%;
+  animation: none;
 }
 
-.runner.runner--avatar.dashing {
-  animation:
-    run-bob var(--run-cycle-ms) step-end infinite,
-    run-sway var(--run-cycle-ms) step-end infinite,
-    dash var(--dash-ms) ease-out;
+.runner.horse-rider.dashing {
+  animation: dash var(--dash-ms) ease-out;
 }
 
-.runner.runner--avatar.tripping {
-  animation: trip-fall var(--trip-ms) forwards;
+.runner.horse-rider.tripping {
+  animation: horse-rear var(--trip-ms) forwards;
 }
 
-/* Uses rotate so it stacks with the translate bob and the transform-based
-   dash and fall. */
-@keyframes run-sway {
-  0% {
-    rotate: -5deg;
+.horse {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: calc(var(--hpx) * 48) calc(var(--hpx) * 384);
+  image-rendering: pixelated;
+  animation: horse-gallop var(--run-cycle-ms) steps(8) infinite;
+}
+
+.horse-rider-avatar {
+  position: absolute;
+  left: calc(var(--hpx) * 4);
+  top: calc(var(--hpx) * -9);
+  width: calc(var(--hpx) * 32);
+  height: calc(var(--hpx) * 32);
+  transform-origin: 50% 80%;
+  animation: rider-bob var(--run-cycle-ms) step-end infinite;
+}
+
+/* On a wrong answer the horse stops on its first frame and rears, and the
+   rider is jolted back. */
+.horse-rider.tripping .horse {
+  background-position: 0 0;
+  animation: none;
+}
+
+.horse-rider.tripping .horse-rider-avatar {
+  animation: rider-jolt var(--trip-ms) forwards;
+}
+
+.runner-spot--horse .race-rock {
+  left: calc(var(--hpx) * 44);
+}
+
+.runner-spot--horse .dizzy-stars {
+  left: calc(var(--hpx) * 14);
+  bottom: calc(var(--hpx) * 50);
+}
+
+@keyframes horse-gallop {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 calc(var(--hpx) * -384);
+  }
+}
+
+/* Keeps the rider on the horse's back, which rises and falls a pixel
+   across the 8 gallop frames. */
+@keyframes rider-bob {
+  0%,
+  75% {
+    translate: 0 0;
+  }
+  12.5%,
+  50%,
+  62.5% {
+    translate: 0 var(--hpx);
   }
   25%,
-  75% {
-    rotate: 0deg;
+  37.5%,
+  87.5%,
+  100% {
+    translate: 0 calc(var(--hpx) * -1);
   }
-  50% {
-    rotate: 5deg;
+}
+
+@keyframes horse-rear {
+  0%,
+  12% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  26%,
+  62% {
+    transform: rotate(-16deg);
+    animation-timing-function: ease-in-out;
+  }
+  76% {
+    transform: rotate(3deg);
+  }
+  86%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes rider-jolt {
+  0%,
+  12% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  24% {
+    transform: translateY(calc(var(--hpx) * -6)) rotate(-22deg);
+    animation-timing-function: ease-in;
+  }
+  32%,
+  62% {
+    transform: translateY(calc(var(--hpx) * -1)) rotate(-10deg);
+    animation-timing-function: ease-in-out;
+  }
+  80%,
+  100% {
+    transform: none;
   }
 }
 
@@ -1533,6 +1630,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .runner,
+  .horse,
+  .horse-rider-avatar,
   .race-rock,
   .race-badge,
   .race-popup {
@@ -1549,14 +1648,11 @@
 @media (max-width: 640px) {
   .race-scene {
     --px: 4px;
+    --hpx: 1.5px;
   }
 
   .runner-spot {
     left: 8%;
-  }
-
-  .runner.runner--avatar {
-    --runner-size: 64px;
   }
 }
 
@@ -2709,8 +2805,13 @@
     --px: 3px;
   }
 
-  .runner.runner--avatar {
-    --runner-size: 48px;
+  .race-scene {
+    --hpx: 1.5px;
+  }
+
+  /* Clears the boost badge, which the rider's head reaches in this short scene. */
+  .runner-spot {
+    left: 18%;
   }
 
   .battle-scene {

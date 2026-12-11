@@ -516,28 +516,22 @@
   animation: jump-slime-bob 1.6s steps(2) infinite;
 }
 
-/* Forest: the Speed Round runner sheet holds 4 run frames then a trip
-   frame; only the run frames play. Shown at 8x, standing on the grass. */
+/* Forest: a standing horse (41 x 40 art pixels, shown at 4x) bobbing a
+   pixel in place, the same idle as the dungeon slime. */
 .jump-art--forest {
   margin-bottom: 30px;
 }
 
 .jump-runner {
   position: absolute;
-  bottom: 0;
-  left: 60px;
-  width: 128px;
-  height: 128px;
-  background: url('../assets/game-modes/scholar-run.svg') 0 0 / 640px 128px no-repeat;
+  bottom: -8px;
+  left: 42px;
+  width: 164px;
+  height: 160px;
+  background: url('../assets/game-modes/horse-stand.svg') 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
   filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.3));
-  animation: jump-run 0.6s steps(4) infinite;
-}
-
-@keyframes jump-run {
-  to {
-    background-position: -512px 0;
-  }
+  animation: jump-slime-bob 1.6s steps(2) infinite;
 }
 
 /* Desk: three Match Up cards, bobbing one after another. */

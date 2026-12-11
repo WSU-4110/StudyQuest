@@ -656,38 +656,11 @@
   cursor: not-allowed;
 }
 
-/* Avatar setup and the avatar part of Edit Profile */
-
-.profile-page .avatar-setup-intro {
-  margin: 0 0 20px;
-  color: #d9cdef;
-}
-
-.profile-section .avatar-editor + .profile-form-error,
-.profile-section .avatar-editor ~ .profile-form-actions {
-  margin-top: 24px;
-}
-
-.profile-avatar-group {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.profile-avatar-group > legend {
-  padding: 0;
-  margin-bottom: 12px;
-  color: #f5f0ff;
-  font-size: 16px;
-  font-weight: bold;
-}
-
-/* Compact Edit Profile: avatar editor on the left, details on the right,
-   with tighter spacing so the page fits a laptop screen. Scoped to the edit
-   page so the first-time avatar setup keeps its roomier editor. */
+/* Compact Edit Profile: one narrow column with tighter spacing, so the
+   page fits a laptop screen. */
 
 .profile-edit-page {
+  max-width: 640px;
   padding-top: 20px;
   padding-bottom: 20px;
 }
@@ -702,21 +675,10 @@
   margin-bottom: 0;
 }
 
-.profile-edit-page .profile-edit-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-
 .profile-edit-details {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.profile-edit-page .profile-avatar-group > legend {
-  margin-bottom: 8px;
 }
 
 .profile-edit-page .profile-form-group {
@@ -759,68 +721,6 @@
 
 .profile-edit-page .profile-form-actions {
   margin-top: 4px;
-}
-
-/* A smaller avatar editor. */
-.profile-edit-page .avatar-editor {
-  gap: 16px;
-}
-
-/* 160px is 5x the avatar's 32px grid, so every pixel stays the same size. */
-.profile-edit-page .avatar-editor-preview {
-  width: 176px;
-  height: 176px;
-}
-
-.profile-edit-page .avatar-editor-preview .avatar {
-  width: 160px;
-  height: 160px;
-}
-
-.profile-edit-page .avatar-editor-controls {
-  gap: 9px;
-}
-
-.profile-edit-page .avatar-editor-group legend {
-  margin-bottom: 4px;
-  font-size: 13px;
-}
-
-.profile-edit-page .avatar-editor-choice,
-.profile-edit-page .avatar-editor-arrow {
-  min-height: 34px;
-  font-size: 14px;
-}
-
-.profile-edit-page .avatar-editor-arrow {
-  width: 38px;
-  font-size: 20px;
-}
-
-.profile-edit-page .avatar-editor .avatar-editor-hair {
-  min-width: 128px;
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.profile-edit-page .avatar-editor-hair small {
-  font-size: 12px;
-}
-
-.profile-edit-page .avatar-editor-swatches {
-  gap: 6px;
-}
-
-.profile-edit-page .avatar-swatch {
-  width: 28px;
-  height: 28px;
-}
-
-@media (max-width: 900px) {
-  .profile-edit-page .profile-edit-form {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
 }
 
 /* Mobile Edit Profile Layout */
