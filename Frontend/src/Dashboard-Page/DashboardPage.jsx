@@ -13,7 +13,7 @@ import {
 } from './dashboard.js'
 import WelcomeBanner from './WelcomeBanner.jsx'
 import PlayerCard from './PlayerCard.jsx'
-import DiscoverSearch from './DiscoverSearch.jsx'
+import HomeSearch from './HomeSearch.jsx'
 import JumpBackIn from './JumpBackIn.jsx'
 import RecentSets from './RecentSets.jsx'
 import ProgressTiles from './ProgressTiles.jsx'
@@ -145,7 +145,7 @@ function DashboardPage() {
 
   return (
     <div className="dashboard">
-      <DiscoverSearch />
+      <HomeSearch />
 
       {/* Welcome and Jump back in share a column; the player card sits beside them. */}
       <div className="dashboard-top">

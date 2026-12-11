@@ -1,6 +1,11 @@
 import { supabase } from './supabaseClient.js'
 
 function suggestedUsername(session) {
+  const username = session.user.user_metadata?.username
+  if (typeof username === 'string' && username.trim()) {
+    return username.trim().slice(0, 18)
+  }
+
   const displayName = session.user.user_metadata?.display_name
   if (typeof displayName === 'string' && displayName.trim()) {
     return displayName.trim().slice(0, 18)

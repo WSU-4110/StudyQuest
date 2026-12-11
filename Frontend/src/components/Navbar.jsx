@@ -6,6 +6,7 @@ import { getLevelProgress } from '../lib/levelProgress.js'
 import { isMuted, isSoundPage, playSound, setMuted } from '../lib/sound.js'
 import { SIGNED_IN_HOME, SIGNED_OUT_HOME } from './RouteGuards.jsx'
 import coinIcon from '../assets/game-modes/coin.svg'
+import FriendNotifications from './FriendNotifications.jsx'
 import './Navbar.css'
 
 const MENU_ID = 'sq-nav-menu'
@@ -188,6 +189,8 @@ function Navbar() {
               </div>
             </div>
           )}
+
+          <FriendNotifications />
 
           {hasSound && (
             <button

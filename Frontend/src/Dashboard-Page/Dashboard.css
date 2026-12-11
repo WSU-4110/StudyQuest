@@ -104,7 +104,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Discover search at the top of the page: one plain box with its button */
+/* Search at the top of the page: one plain box with its button */
 
 .home-search {
   display: flex;
@@ -1098,6 +1098,166 @@
   --r-line: var(--px-gold);
   border-color: var(--px-gold);
   outline: none;
+}
+
+/* Study sets / Players switch beside the search box, and the player
+   results that open under it. */
+
+.home-search-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.home-search-bar .home-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-search-modes {
+  display: flex;
+  gap: 6px;
+}
+
+.home-search-mode {
+  --r-s: 2px;
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 0;
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home-search-mode:hover {
+  --r-fill: var(--px-surface-raised);
+  color: var(--px-ink);
+}
+
+.home-search-mode[aria-pressed='true'] {
+  --r-fill: var(--px-gold);
+  --r-line: var(--px-gold);
+  color: var(--px-gold-ink);
+}
+
+.home-search-mode:focus-visible {
+  --r-line: var(--px-ink);
+  outline: none;
+}
+
+.player-search {
+  margin-top: 14px;
+  padding: 16px 18px 18px;
+  --r-fill: var(--px-bg);
+  --r-line: var(--px-border);
+}
+
+.player-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dashboard .player-search-title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  color: var(--px-gold);
+  overflow-wrap: anywhere;
+}
+
+.dashboard .player-search-subtitle {
+  margin: 16px 0 4px;
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
+  color: var(--px-ink);
+}
+
+.pixel-btn.player-search-btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.dashboard .player-search-note,
+.dashboard .player-search-error {
+  margin: 0;
+  color: var(--px-muted);
+}
+
+.dashboard .player-search-error {
+  color: #ff8d7d;
+}
+
+.player-search-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* On phones, Accept and Decline drop to a line of their own. */
+.player-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 2px solid var(--px-surface);
+}
+
+.player-search-initial {
+  --r-s: 2px;
+  --r-fill: var(--px-surface-raised);
+  --r-line: var(--px-border);
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  color: var(--px-gold);
+}
+
+.player-search-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--px-ink);
+  overflow-wrap: anywhere;
+}
+
+.player-search-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.player-search-status {
+  font-size: 0.85rem;
+  color: var(--px-muted);
+}
+
+@media (max-width: 600px) {
+  .home-search-bar {
+    flex-direction: column;
+  }
+
+  .home-search-mode {
+    flex: 1;
+  }
+
+  .player-search-actions:has(> :nth-child(2)) {
+    flex-basis: 100%;
+  }
 }
 
 /* Responsive */

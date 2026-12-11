@@ -241,6 +241,112 @@
   width: 100%;
 }
 
+/* Notifications: a bell with a count badge, opening a panel of friend
+   requests under it. */
+
+.nav-notifications {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.nav-notifications-button[aria-expanded='true'] {
+  --r-fill: var(--px-surface-raised);
+  --r-line: var(--px-gold);
+}
+
+.nav-notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 1;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border: 2px solid var(--px-bg-deep);
+  background: #e5484d;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.nav-notifications-panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(320px, calc(100vw - 24px));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  box-sizing: border-box;
+  --r-fill: var(--px-bg);
+  --r-line: var(--px-border);
+  --r-drop: var(--px-shadow);
+  color: var(--px-ink);
+}
+
+.nav-notifications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nav-notifications-heading h2 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  color: var(--px-gold);
+}
+
+.pixel-btn.nav-notifications-small-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.nav-notifications-note,
+.nav-notifications-error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--px-muted);
+}
+
+.nav-notifications-error {
+  color: #ff8d7d;
+}
+
+.nav-notifications-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-notification-request {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 2px solid var(--px-surface);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.nav-notification-request strong {
+  color: var(--px-ink);
+}
+
+.nav-notification-actions {
+  display: flex;
+  gap: 8px;
+}
+
 /* Narrow desktop windows: tighten up so everything still fits in one row */
 @media (max-width: 1000px) {
   .sq-nav {
@@ -286,6 +392,15 @@
 
   .sq-nav-toggle {
     display: inline-flex;
+  }
+
+  /* Full width under the navbar, since the bell sits mid-row here. */
+  .nav-notifications-panel {
+    position: fixed;
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    width: auto;
   }
 
   .sq-nav-menu:not([hidden]) {
