@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
-import { loadAvatar } from '../services/avatar.js'
+import { isAvatarSet } from '../lib/avatarOptions.js'
+import { loadMyAvatar } from '../services/avatar.js'
 import { SIGNED_IN_HOME, SIGNED_OUT_HOME } from './RouteGuards.jsx'
 
 const ENTRY_PATHS = [SIGNED_IN_HOME, SIGNED_OUT_HOME]
@@ -38,11 +39,12 @@ export default function AvatarSetupRedirect() {
 
     let active = true
 
-    loadAvatar(session)
+    loadMyAvatar(authId)
       .then((stored) => {
-        if (!active) return
+        // null means the players's row isn't created yet; check again on the next page.
+        if (!active || stored === null) return
         markPrompted(authId)
-        if (Object.keys(stored).length === 0) {
+        if (!isAvatarSet(stored)) {
           navigate('/avatar', { replace: true, state: { firstTime: true } })
         }
       })
@@ -51,7 +53,7 @@ export default function AvatarSetupRedirect() {
     return () => {
       active = false
     }
-  }, [authId, loading, pathname, session, navigate])
+  }, [authId, loading, pathname, navigate])
 
   return null
 }

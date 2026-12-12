@@ -1,102 +1,76 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { SIGNED_IN_HOME } from '../components/RouteGuards.jsx'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import { SIGNED_IN_HOME } from '../components/RouteGuards.jsx'
 import {
-  HAIR_COLORS,
-  HAIRSTYLES,
-  PANTS_COLORS,
-  SHIRT_COLORS,
-  SHOE_COLORS,
-  SKIN_COLORS,
+  BODIES,
+  COLOR_ROWS,
+  HAIR_STYLES,
+  cycleHair,
+  getDefaultAvatar,
+  hairLabel,
   normalizeAvatar,
-} from '../lib/avatarSwatches.js'
-import { loadAvatar, saveAvatar } from '../services/avatar.js'
+  randomAvatar,
+  switchBody,
+} from '../lib/avatarOptions.js'
+import { ensureUserProfile } from '../lib/userProfile.js'
+import { loadMyAvatar, saveMyAvatar } from '../services/avatar.js'
 import './AvatarPage.css'
-
-function swatches(table, pick) {
-  return Object.entries(table).map(([name, value]) => ({ name, color: pick(value) }))
-}
-
-const ROWS = [
-  { key: 'hairColor', label: 'Hair colour', options: swatches(HAIR_COLORS, (c) => c.base) },
-  { key: 'skin', label: 'Skin', options: swatches(SKIN_COLORS, (c) => c.base) },
-  { key: 'shirt', label: 'Shirt', options: swatches(SHIRT_COLORS, (c) => c.base) },
-  { key: 'pants', label: 'Pants', options: swatches(PANTS_COLORS, (c) => c) },
-  { key: 'shoes', label: 'Shoes', options: swatches(SHOE_COLORS, (c) => c) },
-]
-
-const pickOne = (list) => list[Math.floor(Math.random() * list.length)]
-const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 export default function AvatarPage() {
   const { session } = useAuth()
+  const authId = session?.user?.id ?? null
   const navigate = useNavigate()
   const firstTime = useLocation().state?.firstTime === true
-  const [look, setLook] = useState(() => normalizeAvatar({}))
+
+  const [look, setLook] = useState(() => getDefaultAvatar())
   const [status, setStatus] = useState('loading') // loading | ready | saving
   const [message, setMessage] = useState('')
   const loadedFor = useRef(null)
 
   // Load once per signed-in account, so a token refresh never wipes unsaved edits.
   useEffect(() => {
-    if (!session || loadedFor.current === session.user.id) return
-    loadedFor.current = session.user.id
+    if (!authId || loadedFor.current === authId) return
+    loadedFor.current = authId
 
-    loadAvatar(session)
+    async function load() {
+      let stored = await loadMyAvatar(authId)
+      if (stored === null) {
+        await ensureUserProfile(session) // a brand-new player has no users row yet
+        stored = await loadMyAvatar(authId)
+      }
+      return stored ?? {}
+    }
+
+    load()
       .then((stored) => setLook(normalizeAvatar(stored)))
       .catch((error) => setMessage(error.message))
       .finally(() => setStatus('ready'))
-  }, [session])
+  }, [authId, session])
 
-  const styles = HAIRSTYLES[look.body]
+  const styles = HAIR_STYLES[look.body]
   const styleIndex = Math.max(0, styles.indexOf(look.hair))
+  const busy = status !== 'ready'
 
-  function update(patch) {
-    setLook((current) => ({ ...current, ...patch }))
+  function update(next) {
+    setLook(normalizeAvatar(next))
     setMessage('')
-  }
-
-  function stepHair(direction) {
-    const next = (styleIndex + direction + styles.length) % styles.length // wraps at both ends
-    update({ hair: styles[next] })
-  }
-
-  // Colours stay; the hairstyle moves to the same position in the other body's list.
-  function chooseBody(body) {
-    if (body === look.body) return
-    const list = HAIRSTYLES[body]
-    update({ body, hair: list[Math.min(styleIndex, list.length - 1)] })
-  }
-
-  // Changes the preview only. Nothing is stored until Save.
-  function randomize() {
-    update({
-      hair: pickOne(styles),
-      hairColor: pickOne(Object.keys(HAIR_COLORS)),
-      skin: pickOne(Object.keys(SKIN_COLORS)),
-      shirt: pickOne(Object.keys(SHIRT_COLORS)),
-      pants: pickOne(Object.keys(PANTS_COLORS)),
-      shoes: pickOne(Object.keys(SHOE_COLORS)),
-    })
   }
 
   async function handleSave() {
     setStatus('saving')
     setMessage('')
     try {
-      await saveAvatar(session, look)
-      setMessage('Avatar saved!')
+      await saveMyAvatar(authId, look)
       if (firstTime) navigate(SIGNED_IN_HOME)
+      else setMessage('Avatar saved!')
     } catch (error) {
       setMessage(error.message)
     } finally {
       setStatus('ready')
     }
   }
-
-  const busy = status !== 'ready'
 
   return (
     <section className="avatar-page">
@@ -110,16 +84,16 @@ export default function AvatarPage() {
           <p className="avatar-caption">Live preview</p>
 
           <div className="avatar-body-toggle" role="group" aria-label="Body">
-            {['female', 'male'].map((body) => (
+            {BODIES.map((body) => (
               <button
-                key={body}
+                key={body.id}
                 type="button"
                 className="pixel-btn pixel-btn--ghost"
-                aria-pressed={look.body === body}
+                aria-pressed={look.body === body.id}
                 disabled={busy}
-                onClick={() => chooseBody(body)}
+                onClick={() => update(switchBody(look, body.id))}
               >
-                {capitalize(body)}
+                {body.label}
               </button>
             ))}
           </div>
@@ -135,12 +109,12 @@ export default function AvatarPage() {
                 aria-label="Previous hairstyle"
                 data-sound="carousel-prev"
                 disabled={busy}
-                onClick={() => stepHair(-1)}
+                onClick={() => update(cycleHair(look, -1))}
               >
                 ‹
               </button>
               <span className="avatar-style-name" aria-live="polite">
-                {look.hair.replace(/-/g, ' ')} · {styleIndex + 1} / {styles.length}
+                {hairLabel(look.hair)} · {styleIndex + 1} / {styles.length}
               </span>
               <button
                 type="button"
@@ -148,28 +122,28 @@ export default function AvatarPage() {
                 aria-label="Next hairstyle"
                 data-sound="carousel-next"
                 disabled={busy}
-                onClick={() => stepHair(1)}
+                onClick={() => update(cycleHair(look, 1))}
               >
                 ›
               </button>
             </div>
           </div>
 
-          {ROWS.map((row) => (
+          {COLOR_ROWS.map((row) => (
             <div key={row.key} className="avatar-row">
               <span className="avatar-row-label">{row.label}</span>
               <div className="avatar-swatches" role="group" aria-label={row.label}>
                 {row.options.map((option) => (
                   <button
-                    key={option.name}
+                    key={option.id}
                     type="button"
                     className="avatar-swatch"
-                    style={{ backgroundColor: option.color }}
-                    aria-label={`${row.label}: ${option.name}`}
-                    aria-pressed={look[row.key] === option.name}
-                    title={capitalize(option.name)}
+                    style={{ backgroundColor: row.swatch(option) }}
+                    aria-label={`${row.label}: ${option.label}`}
+                    aria-pressed={look[row.key] === option.id}
+                    title={option.label}
                     disabled={busy}
-                    onClick={() => update({ [row.key]: option.name })}
+                    onClick={() => update({ ...look, [row.key]: option.id })}
                   />
                 ))}
               </div>
@@ -182,10 +156,20 @@ export default function AvatarPage() {
                 Skip for now
               </Link>
             )}
-            <button type="button" className="pixel-btn pixel-btn--ghost" disabled={busy} onClick={randomize}>
+            <button
+              type="button"
+              className="pixel-btn pixel-btn--ghost"
+              disabled={busy}
+              onClick={() => update(randomAvatar(look))}
+            >
               Randomize
             </button>
-            <button type="button" className="pixel-btn pixel-btn--gold" disabled={busy} onClick={handleSave}>
+            <button
+              type="button"
+              className="pixel-btn pixel-btn--gold"
+              disabled={busy}
+              onClick={handleSave}
+            >
               {status === 'saving' ? 'Saving…' : 'Save'}
             </button>
           </div>

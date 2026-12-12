@@ -350,13 +350,22 @@ export default function ProfilePage() {
                 Joined {joinDate}
               </p>
 
+              
               {isOwnProfile && (
-                <Link
-                  to="/profile/edit"
-                  className="pixel-btn pixel-btn--gold profile-edit-link"
-                >
-                  Edit Profile
-                </Link>
+                <>
+                  <Link
+                    to="/profile/edit"
+                    className="pixel-btn pixel-btn--gold profile-edit-link"
+                  >
+                    Edit Profile
+                  </Link>
+                  <Link
+                    to="/avatar"
+                    className="pixel-btn pixel-btn--ghost profile-edit-link"
+                  >
+                    Edit Avatar
+                  </Link>
+                </>
               )}
             </div>
           </div>

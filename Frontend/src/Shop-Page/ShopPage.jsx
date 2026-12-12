@@ -4,7 +4,6 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getPlayerRewards } from '../services/rewards.js'
-import useMyAvatar from '../lib/useMyAvatar.js'
 import {
   equipItem,
   getUserId,
@@ -23,7 +22,7 @@ export default function ShopPage() {
   const { session } = useAuth()
   const { avatar, ready } = useMyAvatar()
   const authId = session?.user?.id ?? null
-  const { avatar } = useMyAvatar()
+  
   
 
   const [items, setItems] = useState([])
