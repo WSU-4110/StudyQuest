@@ -1,12 +1,23 @@
 // The people who made StudyQuest, in the order the About page shows them.
 //
-// avatar is the same JSON the site saves in users.avatar (body, hair,
-// hairColor, skin, shirt, pants, shoes). The About page is public, so it
-// can't load avatars from the database; copy each member's saved avatar here.
-// {} draws the default avatar. equipped is optional: shop items they wear,
-// in the same form as PixelAvatar's equipped prop.
+// Each member needs:
+//   id        unique, short and lowercase, e.g. 'jordan'. React uses it to
+//             tell the cards apart, so two members can share a name.
+//   name      their name as shown on the card.
+//   role      one short line on what they did, e.g. 'Game modes, UI and pixel art'.
+//   workedOn  a list of short tags, e.g. ['Study set pages', 'Unit tests and CI'].
+//             Keep each tag to a few words so the cards stay small.
+//
+// Optional:
+//   avatar    the same JSON the site saves in users.avatar (body, hair,
+//             hairColor, skin, shirt, pants, shoes). The About page is public,
+//             so it can't load avatars from the database; copy the member's
+//             saved avatar here. Left out or {}, the default avatar is drawn.
+//   equipped  shop items they wear, in the same form as PixelAvatar's equipped
+//             prop, e.g. { face: 'face/pixel-shades' }.
 export const TEAM = [
   {
+    id: 'jordan',
     name: 'Jordan Luong',
     role: 'Game modes, UI and pixel art',
     avatar: {
