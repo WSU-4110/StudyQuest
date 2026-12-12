@@ -22,6 +22,8 @@ export default function ShopPage() {
   const { session } = useAuth()
   const { avatar, ready } = useMyAvatar()
   const authId = session?.user?.id ?? null
+  
+  
 
   const [items, setItems] = useState([])
   const [owned, setOwned] = useState(new Set())

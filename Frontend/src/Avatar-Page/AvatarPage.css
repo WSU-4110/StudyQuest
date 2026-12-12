@@ -1,0 +1,33 @@
+.avatar-page { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem; font-family: var(--font-pixel); }
+.avatar-layout { display: grid; gap: 1.5rem; grid-template-columns: 320px 1fr; }
+.avatar-panel { padding: 1rem; border: 4px solid #8a8a8a; background: rgba(0, 0, 0, 0.35); }
+
+.avatar-preview { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; align-self: start; }
+.avatar-stage { padding: 1rem; background: rgba(255, 255, 255, 0.08); }
+.avatar-caption { margin: 0; opacity: 0.8; }
+.avatar-body-toggle { display: flex; gap: 0.5rem; }
+.avatar-body-toggle [aria-pressed='true'] { outline: 4px solid #f5b301; outline-offset: 2px; }
+
+.avatar-controls { display: grid; gap: 1rem; align-content: start; }
+.avatar-row { display: grid; grid-template-columns: 8rem 1fr; gap: 0.75rem; align-items: center; }
+.avatar-carousel { display: flex; align-items: center; gap: 0.5rem; }
+.avatar-style-name { flex: 1; text-align: center; text-transform: capitalize; }
+
+.avatar-swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.avatar-swatch {
+  width: 32px; height: 32px; padding: 0; cursor: pointer;
+  border: 3px solid #1b1626;
+}
+/* A thick outline marks the selected swatch, so it is not shown by colour alone. */
+.avatar-swatch[aria-pressed='true'] { outline: 4px solid #f5b301; outline-offset: 2px; }
+.avatar-swatch:focus-visible,
+.avatar-page button:focus-visible { outline: 4px solid #ffffff; outline-offset: 2px; }
+.avatar-swatch:disabled { cursor: default; }
+
+.avatar-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+.avatar-message { min-height: 1.5rem; margin: 0; }
+
+@media (max-width: 720px) {
+  .avatar-layout { grid-template-columns: 1fr; }
+  .avatar-row { grid-template-columns: 1fr; }
+}
