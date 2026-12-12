@@ -39,4 +39,27 @@ export const TEAM = [
       'Docs and UML',
     ],
   },
+  {
+    id: 'justin',
+    name: 'Justin Tran',
+    role: 'Backend development and player progression',
+    avatar: {
+      body: 'male',
+      hair: 'messy-fringe',
+      hairColor: 'black',
+      skin: 'tan',
+      shirt: 'purple',
+      pants: 'black',
+      shoes: 'white',
+    },
+    equipped: { face: 'face/pixel-shades' },
+    workedOn: [
+      'XP and leveling system',
+      'Virtual currency and rewards',
+      'Player profiles',
+      'Achievements and titles',
+      'Database development',
+      'Unit tests and CI',
+    ],
+  },
 ]
