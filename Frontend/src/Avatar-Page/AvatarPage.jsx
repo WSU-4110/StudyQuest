@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { SIGNED_IN_HOME } from '../components/RouteGuards.jsx'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import {
@@ -30,6 +32,8 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 export default function AvatarPage() {
   const { session } = useAuth()
+  const navigate = useNavigate()
+  const firstTime = useLocation().state?.firstTime === true
   const [look, setLook] = useState(() => normalizeAvatar({}))
   const [status, setStatus] = useState('loading') // loading | ready | saving
   const [message, setMessage] = useState('')
@@ -84,6 +88,7 @@ export default function AvatarPage() {
     try {
       await saveAvatar(session, look)
       setMessage('Avatar saved!')
+      if (firstTime) navigate(SIGNED_IN_HOME)
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -95,7 +100,7 @@ export default function AvatarPage() {
 
   return (
     <section className="avatar-page">
-      <h1>Create your character</h1>
+      <h1>{firstTime ? 'Welcome! Create your character' : 'Create your character'}</h1>
 
       <div className="avatar-layout">
         <div className="avatar-panel avatar-preview">
@@ -172,6 +177,11 @@ export default function AvatarPage() {
           ))}
 
           <div className="avatar-actions">
+            {firstTime && (
+              <Link className="pixel-btn pixel-btn--ghost" to={SIGNED_IN_HOME}>
+                Skip for now
+              </Link>
+            )}
             <button type="button" className="pixel-btn pixel-btn--ghost" disabled={busy} onClick={randomize}>
               Randomize
             </button>

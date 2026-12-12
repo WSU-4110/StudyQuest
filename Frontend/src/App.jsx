@@ -22,6 +22,7 @@ import InventoryPage from './Inventory-Page/InventoryPage.jsx'
 import ProfilePage from './Profile-Page/ProfilePage.jsx'
 import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
 import AvatarPage from './Avatar-Page/AvatarPage.jsx'
+import AvatarSetupRedirect from './components/AvatarSetupRedirect.jsx'
 import './App.css'
 
 function RedirectToStudySet() {
@@ -34,6 +35,7 @@ function App() {
     <StudySetProvider>
       <div className="app-shell">
         <UiSounds />
+        <AvatarSetupRedirect />
         <Navbar />
         <main className="theme-purp">
           <Routes>
