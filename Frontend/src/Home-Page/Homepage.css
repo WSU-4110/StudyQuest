@@ -38,7 +38,8 @@
 }
 
  .signUp-button,
-.createSet-button {
+.createSet-button,
+.team-button {
   position: relative;
   display: inline-block;
   padding: 14px 24px;
@@ -59,12 +60,14 @@
 }
 
 .signUp-button:hover,
-.createSet-button:hover {
+.createSet-button:hover,
+.team-button:hover {
   background-color: #998dc4;
 }
 
 .signUp-button:active,
-.createSet-button:active {
+.createSet-button:active,
+.team-button:active {
   transform: translateY(7px);
   box-shadow: inset 0 1px 0 #e9e3ff;
 }
@@ -75,6 +78,16 @@
  justify-content: center;
   gap: 15px;
   margin-top: 0;
+}
+
+/* Phones: one full-width button per row, so the labels don't wrap. */
+@media (max-width: 600px) {
+  .button-container {
+    flex-direction: column;
+    width: 100%;
+    max-width: 320px;
+    gap: 18px;
+  }
 }
 
 /* Player XP, level, and currency display */

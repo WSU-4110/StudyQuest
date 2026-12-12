@@ -19,6 +19,7 @@ import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
 import ShopPage from './Shop-Page/ShopPage.jsx'
 import ProfilePage from './Profile-Page/ProfilePage.jsx'
 import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
+import AboutPage from './About-Page/AboutPage.jsx'
 import AvatarPage from './Avatar-Page/AvatarPage.jsx'
 import AvatarSetupRedirect from './components/AvatarSetupRedirect.jsx'
 import './App.css'
@@ -136,6 +137,7 @@ function App() {
               }
             />
 
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path={CONFIRM_EMAIL_PATH} element={<ConfirmEmailPage />} />
             <Route path={RESET_PASSWORD_PATH} element={<ResetPasswordPage />} />
