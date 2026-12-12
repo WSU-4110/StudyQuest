@@ -1,28 +1,33 @@
-.inventory-page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
-.inventory-header { display: flex; justify-content: space-between; align-items: center; }
-.inventory-layout { display: grid; gap: 1.5rem; grid-template-columns: 240px 1fr; }
-.inventory-preview {
-  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  padding: 1rem; border: 4px solid #8a8a8a; background: rgba(0, 0, 0, 0.35);
-  align-self: start;
+/* Owned items, shown in the Inventory tab on the player's own profile. */
+.inventory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
+.inventory-summary { margin: 0; color: #d1c4e9; font-size: 14px; }
+.inventory-shop-link { min-height: 36px; padding: 4px 16px; }
+.inventory-message { margin: 0; color: #ffcdd2; font-size: 14px; }
+.inventory-message:not(:empty) { margin-top: 8px; }
+.inventory-empty { margin: 12px 0 0; color: #b8a9d1; }
 .inventory-grid {
-  display: grid; gap: 1rem; list-style: none; padding: 0;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: grid; gap: 10px; list-style: none; padding: 0; margin: 14px 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
 }
 .inventory-card {
-  display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
-  padding: 0.75rem; border: 4px solid var(--rarity, #8a8a8a); background: rgba(0, 0, 0, 0.35);
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+  padding: 0.4rem 0.5rem 0.5rem;
+  /* Rounded pixel corners (.px-round in StudyQuest-pixel.css) */
+  --r-s: 3px; --r-line: var(--rarity, #8a8a8a); --r-fill: rgba(0, 0, 0, 0.35);
 }
-.inventory-card.is-equipped { box-shadow: 0 0 0 4px #f5b301; }
-.inventory-card h3 { margin: 0; font-size: 1rem; }
-.inventory-rarity { text-transform: capitalize; color: var(--rarity, #8a8a8a); margin: 0; }
+/* Equipped: a gold ring inside the rarity border. */
+.inventory-card.is-equipped { --r-ring: #f5b301; }
+.inventory-card h3 { margin: 0; font-size: 0.95rem; text-align: center; }
+.inventory-card .pixel-btn { min-height: 30px; padding: 3px 12px; font-size: 0.85rem; }
+.inventory-rarity { text-transform: capitalize; color: var(--rarity, #8a8a8a); margin: 0; font-size: 0.8rem; }
+.inventory-slot { color: #b8a9d1; }
 .rarity-common    { --rarity: #9a9a9a; }
 .rarity-uncommon  { --rarity: #4caf50; }
 .rarity-rare      { --rarity: #4a90e2; }
 .rarity-epic      { --rarity: #a855f7; }
 .rarity-legendary { --rarity: #f5b301; }
-
-@media (max-width: 720px) {
-  .inventory-layout { grid-template-columns: 1fr; }
-}

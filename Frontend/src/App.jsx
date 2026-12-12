@@ -16,9 +16,7 @@ import StudySetLibraryPage from './Study-Set-Page/StudySetLibraryPage.jsx'
 import DiscoverPage from './Discover-Page/DiscoverPage.jsx'
 import StudySetPreviewPage from './Discover-Page/StudySetPreviewPage.jsx'
 import PracticeQuizPage from './Practice-Quiz-Page/PracticeQuizPage.jsx'
-import QuizResultsPage from './QuizResults-Page/results.jsx'
 import ShopPage from './Shop-Page/ShopPage.jsx'
-import InventoryPage from './Inventory-Page/InventoryPage.jsx'
 import ProfilePage from './Profile-Page/ProfilePage.jsx'
 import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
 import AvatarPage from './Avatar-Page/AvatarPage.jsx'
@@ -80,7 +78,12 @@ function App() {
             <Route path="/studysets/:id" element={<StudySetDetailPage />} />
             <Route path="/studysets/:id/play" element={<RedirectToStudySet />} />
             <Route path="/studysets/:id/quiz" element={<PracticeQuizPage />} />
-            <Route path="/quiz-results" element={<QuizResultsPage />} />
+            {/* Results and Inventory are tabs on the profile now; the old
+                addresses still work. */}
+            <Route
+              path="/quiz-results"
+              element={<Navigate to="/profile?tab=results" replace />}
+            />
 
             <Route
               path="/shop"
@@ -92,11 +95,7 @@ function App() {
             />
             <Route
               path="/inventory"
-              element={
-                <RequireAuth>
-                  <InventoryPage />
-                </RequireAuth>
-              }
+              element={<Navigate to="/profile?tab=inventory" replace />}
             />
             <Route
               path="/avatar"

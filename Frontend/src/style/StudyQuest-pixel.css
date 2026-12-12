@@ -13,7 +13,7 @@
 }
 
 /*
-  8-bit building blocks: square corners, hard borders, and blur-free
+  8-bit building blocks: stepped pixel corners, hard borders, and blur-free
   "stepped" shadows. Reuse these classes on any page to keep the
   dungeon look consistent.
 */
@@ -41,14 +41,183 @@ body {
   background: var(--px-bg);
 }
 
+/*
+  Rounded pixel corners
+
+  Each corner steps in twice, like a pixel-art speech bubble. A step is as
+  big as the border is thick (--r-s).
+
+  .pixel-panel and .pixel-btn already have them. For any other box, add
+  .px-round and give its colours with these custom properties instead of
+  background, border and box-shadow:
+
+    --r-s     border width, which is also the step size (3px)
+    --r-fill  inside colour; may be see-through
+    --r-line  border colour
+    --r-drop  shadow colour
+    --r-ring  optional second border just inside the first (transparent)
+
+  Add .px-round--drop for a hard shadow down and to the right by --r-d (at
+  least twice --r-s), or .px-round--raise for a button's shadow straight
+  down by --r-e. .px-clip only cuts the corners, for boxes that draw their
+  own background.
+
+  How it works: clip-path cuts the corners, and its outline includes the
+  shadow so the shadow's corners step too. The border is transparent and the
+  background draws the lines, plus one pixel inside each corner where the
+  steps meet. Where a shadow sits behind a corner, the cut-off pixels there
+  are painted in the shadow colour. Outlines would be clipped, so focus
+  changes the border colour instead.
+*/
+
+:where(.px-round, .px-clip, .pixel-panel, .pixel-btn) {
+  --r-s: 3px;
+  --r-d: 6px;
+  --r-e: 4px;
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+  --r-drop: var(--px-shadow);
+  --r-ring: transparent;
+}
+
+:where(.pixel-btn) {
+  --r-fill: var(--px-border);
+  --r-line: var(--px-shadow);
+}
+
+.px-round,
+.px-clip,
+.pixel-panel,
+.pixel-btn {
+  --r-s2: calc(var(--r-s) * 2);
+  clip-path: polygon(
+    var(--r-s2) 0,
+    calc(100% - var(--r-s2)) 0,
+    calc(100% - var(--r-s2)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s2),
+    100% var(--r-s2),
+    100% calc(100% - var(--r-s2)),
+    calc(100% - var(--r-s)) calc(100% - var(--r-s2)),
+    calc(100% - var(--r-s)) calc(100% - var(--r-s)),
+    calc(100% - var(--r-s2)) calc(100% - var(--r-s)),
+    calc(100% - var(--r-s2)) 100%,
+    var(--r-s2) 100%,
+    var(--r-s2) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s2)),
+    0 calc(100% - var(--r-s2)),
+    0 var(--r-s2),
+    var(--r-s) var(--r-s2),
+    var(--r-s) var(--r-s),
+    var(--r-s2) var(--r-s)
+  );
+}
+
+/* Layers, top first: shadow-coloured cuts at the bottom corners, the
+   corner pixels, the optional inner ring, the four border lines, and the
+   fill inside the border. */
+.px-round,
+.pixel-panel,
+.pixel-btn {
+  --r-cut-l: transparent;
+  --r-cut-r: transparent;
+  border: var(--r-s) solid transparent;
+  background:
+    linear-gradient(var(--r-cut-l) 0 0) left bottom / var(--r-s2) var(--r-s) no-repeat border-box,
+    linear-gradient(var(--r-cut-l) 0 0) left bottom / var(--r-s) var(--r-s2) no-repeat border-box,
+    linear-gradient(var(--r-cut-r) 0 0) right bottom / var(--r-s2) var(--r-s) no-repeat border-box,
+    linear-gradient(var(--r-cut-r) 0 0) right bottom / var(--r-s) var(--r-s2) no-repeat border-box,
+    linear-gradient(var(--r-line) 0 0) left top / var(--r-s) var(--r-s) no-repeat padding-box,
+    linear-gradient(var(--r-line) 0 0) right top / var(--r-s) var(--r-s) no-repeat padding-box,
+    linear-gradient(var(--r-line) 0 0) left bottom / var(--r-s) var(--r-s) no-repeat padding-box,
+    linear-gradient(var(--r-line) 0 0) right bottom / var(--r-s) var(--r-s) no-repeat padding-box,
+    linear-gradient(var(--r-ring) 0 0) top / 100% var(--r-s) no-repeat padding-box,
+    linear-gradient(var(--r-ring) 0 0) bottom / 100% var(--r-s) no-repeat padding-box,
+    linear-gradient(var(--r-ring) 0 0) left / var(--r-s) 100% no-repeat padding-box,
+    linear-gradient(var(--r-ring) 0 0) right / var(--r-s) 100% no-repeat padding-box,
+    linear-gradient(var(--r-line) 0 0) top / 100% var(--r-s) no-repeat border-box,
+    linear-gradient(var(--r-line) 0 0) bottom / 100% var(--r-s) no-repeat border-box,
+    linear-gradient(var(--r-line) 0 0) left / var(--r-s) 100% no-repeat border-box,
+    linear-gradient(var(--r-line) 0 0) right / var(--r-s) 100% no-repeat border-box,
+    var(--r-fill) padding-box;
+}
+
+/* Shadow down and to the right: the clip is the stepped box plus the same
+   box moved by --r-d. */
+.px-round--drop,
+.pixel-panel {
+  --r-cut-r: var(--r-drop);
+  box-shadow: var(--r-d) var(--r-d) 0 0 var(--r-drop);
+  clip-path: polygon(
+    var(--r-s2) 0,
+    calc(100% - var(--r-s2)) 0,
+    calc(100% - var(--r-s2)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s2),
+    100% var(--r-s2),
+    100% var(--r-d),
+    calc(100% + var(--r-d) - var(--r-s2)) var(--r-d),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(var(--r-d) + var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(var(--r-d) + var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(var(--r-d) + var(--r-s2)),
+    calc(100% + var(--r-d)) calc(var(--r-d) + var(--r-s2)),
+    calc(100% + var(--r-d)) calc(100% + var(--r-d) - var(--r-s2)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(100% + var(--r-d) - var(--r-s2)),
+    calc(100% + var(--r-d) - var(--r-s)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(100% + var(--r-d) - var(--r-s2)) calc(100% + var(--r-d)),
+    calc(var(--r-d) + var(--r-s2)) calc(100% + var(--r-d)),
+    calc(var(--r-d) + var(--r-s2)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(var(--r-d) + var(--r-s)) calc(100% + var(--r-d) - var(--r-s)),
+    calc(var(--r-d) + var(--r-s)) calc(100% + var(--r-d) - var(--r-s2)),
+    var(--r-d) calc(100% + var(--r-d) - var(--r-s2)),
+    var(--r-d) 100%,
+    var(--r-s2) 100%,
+    var(--r-s2) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s)),
+    var(--r-s) calc(100% - var(--r-s2)),
+    0 calc(100% - var(--r-s2)),
+    0 var(--r-s2),
+    var(--r-s) var(--r-s2),
+    var(--r-s) var(--r-s),
+    var(--r-s2) var(--r-s)
+  );
+}
+
+/* Shadow straight down: the clip is the stepped box made --r-e taller. */
+.px-round--raise,
+.pixel-btn {
+  --r-cut-l: var(--r-drop);
+  --r-cut-r: var(--r-drop);
+  box-shadow: 0 var(--r-e) 0 0 var(--r-drop);
+  clip-path: polygon(
+    var(--r-s2) 0,
+    calc(100% - var(--r-s2)) 0,
+    calc(100% - var(--r-s2)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s),
+    calc(100% - var(--r-s)) var(--r-s2),
+    100% var(--r-s2),
+    100% calc(100% + var(--r-e) - var(--r-s2)),
+    calc(100% - var(--r-s)) calc(100% + var(--r-e) - var(--r-s2)),
+    calc(100% - var(--r-s)) calc(100% + var(--r-e) - var(--r-s)),
+    calc(100% - var(--r-s2)) calc(100% + var(--r-e) - var(--r-s)),
+    calc(100% - var(--r-s2)) calc(100% + var(--r-e)),
+    var(--r-s2) calc(100% + var(--r-e)),
+    var(--r-s2) calc(100% + var(--r-e) - var(--r-s)),
+    var(--r-s) calc(100% + var(--r-e) - var(--r-s)),
+    var(--r-s) calc(100% + var(--r-e) - var(--r-s2)),
+    0 calc(100% + var(--r-e) - var(--r-s2)),
+    0 var(--r-s2),
+    var(--r-s) var(--r-s2),
+    var(--r-s) var(--r-s),
+    var(--r-s2) var(--r-s)
+  );
+}
+
 /* Panels */
 
 .pixel-panel {
-  background: var(--px-surface);
-  border: 3px solid var(--px-border);
-  box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.04),
-    6px 6px 0 0 var(--px-shadow);
   color: var(--px-ink);
 }
 
@@ -74,9 +243,7 @@ body {
   gap: 8px;
   min-height: 44px;
   padding: 8px 18px;
-  border: 3px solid var(--px-shadow);
   border-radius: 0;
-  background: var(--px-border);
   color: var(--px-ink);
   font-family: var(--font-pixel);
   font-size: 1rem;
@@ -86,44 +253,39 @@ body {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  /* A bevel inside, then the drop shadow under the button. */
   box-shadow:
     inset -3px -3px 0 0 rgba(0, 0, 0, 0.25),
     inset 3px 3px 0 0 rgba(255, 255, 255, 0.22),
-    0 4px 0 0 var(--px-shadow);
-  transition:
-    transform 80ms steps(2),
-    box-shadow 80ms steps(2),
-    background-color 120ms steps(2);
+    0 var(--r-e) 0 0 var(--r-drop);
+  transition: transform 80ms steps(2);
 }
 
 .pixel-btn:hover {
-  background: #8a6bc6;
+  --r-fill: #8a6bc6;
 }
 
 .pixel-btn:active {
+  --r-e: 0px;
   transform: translateY(4px);
-  box-shadow:
-    inset -3px -3px 0 0 rgba(0, 0, 0, 0.25),
-    inset 3px 3px 0 0 rgba(255, 255, 255, 0.22),
-    0 0 0 0 var(--px-shadow);
 }
 
 .pixel-btn--gold {
-  background: var(--px-gold);
+  --r-fill: var(--px-gold);
   color: var(--px-gold-ink);
 }
 
 .pixel-btn--gold:hover {
-  background: var(--px-gold-hover);
+  --r-fill: var(--px-gold-hover);
 }
 
 .pixel-btn--ghost {
-  background: var(--px-surface);
-  border-color: var(--px-border);
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
 }
 
 .pixel-btn--ghost:hover {
-  background: var(--px-surface-raised);
+  --r-fill: var(--px-surface-raised);
 }
 
 .pixel-btn--icon {
@@ -132,13 +294,40 @@ body {
   padding: 0;
 }
 
-.pixel-btn:focus-visible,
+/* Pager: ◀ 1 / 3 ▶ under a paged list (components/Pager.jsx). At the
+   first or last page that arrow is greyed out. */
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.pager-count {
+  min-width: 48px;
+  font-family: var(--font-pixel);
+  color: var(--px-muted);
+  text-align: center;
+}
+
+.pager .pixel-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pixel-btn:focus-visible {
+  --r-line: var(--px-ink);
+  outline: none;
+}
+
 .pixel-focus:focus-visible {
   outline: 3px solid var(--px-gold);
   outline-offset: 3px;
 }
 
-/* Segmented progress bar. Set the fill width on the inner span. */
+/* Segmented progress bar. Set the fill width on the inner span. Too thin
+   for two steps, so each corner loses one border-sized pixel. */
 
 .pixel-progress {
   --fill: var(--px-gold);
@@ -148,16 +337,31 @@ body {
   border: 2px solid var(--px-shadow);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   overflow: hidden;
+  clip-path: polygon(
+    2px 0,
+    calc(100% - 2px) 0,
+    calc(100% - 2px) 2px,
+    100% 2px,
+    100% calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%,
+    2px 100%,
+    2px calc(100% - 2px),
+    0 calc(100% - 2px),
+    0 2px,
+    2px 2px
+  );
 }
 
+/* One solid fill with a light strip along the top and a darker pixel cap
+   where it ends. */
 .pixel-progress > span {
   display: block;
   height: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--fill) 0 6px,
-    transparent 6px 8px
-  );
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.4) 0 0) top / 100% 2px no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.25) 0 0) right / 2px 100% no-repeat,
+    var(--fill);
   transition: width 300ms steps(6);
 }
 

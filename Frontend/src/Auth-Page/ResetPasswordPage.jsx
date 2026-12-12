@@ -64,7 +64,7 @@ function NewPasswordCard({ onDone }) {
         <label className="auth-label">
           New password
           <input
-            className="auth-input"
+            className="auth-input px-round"
             type={fieldType}
             name="new-password"
             autoComplete="new-password"
@@ -78,7 +78,7 @@ function NewPasswordCard({ onDone }) {
         <label className="auth-label">
           Confirm new password
           <input
-            className="auth-input"
+            className="auth-input px-round"
             type={fieldType}
             name="confirm-password"
             autoComplete="new-password"

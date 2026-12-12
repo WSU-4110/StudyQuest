@@ -279,7 +279,7 @@ export default function ProfileFriendActions({
 
       {error && (
         <p
-          className="profile-friend-error"
+          className="profile-friend-error px-round"
           role="alert"
         >
           {error}

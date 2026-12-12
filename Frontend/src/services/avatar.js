@@ -1,36 +1,34 @@
 import { supabase } from '../lib/supabaseClient.js'
-import { ensureUserProfile } from '../lib/userProfile.js'
+import { normalizeAvatar } from '../lib/avatarOptions.js'
 
 function db() {
   if (!supabase) throw new Error('Supabase is not configured.')
   return supabase
 }
 
-// Returns the saved avatar JSON ({} for a player who hasn't made one yet).
-export async function loadAvatar(session) {
-  await ensureUserProfile(session) // makes sure the player has a users row
+// The saved users.avatar, {} if the player hasn't made one, or null if the
+// player has no users row yet.
+export async function loadMyAvatar(authUserId) {
   const { data, error } = await db()
     .from('users')
     .select('avatar')
-    .eq('auth_user_id', session.user.id)
+    .eq('auth_user_id', authUserId)
     .maybeSingle()
   if (error) throw new Error(error.message)
-  return data?.avatar ?? {}
+  return data ? data.avatar ?? {} : null
 }
 
-export async function saveAvatar(session, avatar) {
-  await ensureUserProfile(session)
+export async function saveMyAvatar(authUserId, avatar) {
   const { data, error } = await db()
     .from('users')
-    .update({ avatar })
-    .eq('auth_user_id', session.user.id)
+    .update({ avatar: normalizeAvatar(avatar) })
+    .eq('auth_user_id', authUserId)
     .select('avatar')
     .maybeSingle()
   if (error) throw new Error(error.message)
   // No error but no row back means nothing was saved.
-  if (!data) throw new Error('Could not save your avatar. Please sign in again and retry.')
+  if (!data) throw new Error('Your avatar could not be saved.')
 
-  // The navbar listens for this and redraws the avatar.
   window.dispatchEvent(new Event('studyquest:avatar-updated'))
   return data.avatar
 }

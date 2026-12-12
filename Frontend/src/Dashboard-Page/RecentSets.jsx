@@ -20,11 +20,11 @@ function RecentSets({ items }) {
         {items.map(({ set, lastScore }) => (
           <li key={set.id}>
             <Link
-              className="recent-item pixel-focus"
+              className="recent-item px-round px-round--drop"
               to={`/studysets/${set.id}`}
               data-sound="open-set"
             >
-              <span className="recent-icon" aria-hidden="true">
+              <span className="recent-icon px-round" aria-hidden="true">
                 <img className="pixel-art" src={cardIcon} alt="" />
               </span>
               <span className="recent-text">

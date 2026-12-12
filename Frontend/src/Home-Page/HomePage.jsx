@@ -5,6 +5,8 @@ import { getPlayerRewards } from "../services/rewards.js";
 import './Homepage.css';
 import NavButton from "./NavButton";
 import { useAuth } from "../Auth-Page/AuthContext.jsx";
+import { ensureUserProfile } from "../lib/userProfile.js";
+import { supabase } from "../lib/supabaseClient.js";
 
 function Homepage() {
   const navigate = useNavigate();
@@ -12,6 +14,41 @@ function Homepage() {
 
   const [rewards, setRewards] = useState(null);
   const [rewardsError, setRewardsError] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+
+  useEffect(() => {
+    if (!session) {
+      setUsername("");
+      setUsernameError("");
+      return;
+    }
+
+    let active = true;
+
+    async function loadUsername() {
+      try {
+        await ensureUserProfile(session);
+
+        const { data, error } = await supabase
+          .from("users")
+          .select("username")
+          .eq("auth_user_id", session.user.id)
+          .single();
+
+        if (error) throw error;
+        if (active) setUsername(data.username);
+      } catch (error) {
+        if (active) setUsernameError(error.message);
+      }
+    }
+
+    loadUsername();
+
+    return () => {
+      active = false;
+    };
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if(!session) {
@@ -48,10 +85,14 @@ function Homepage() {
       <header className="homepage-header">
         <h1>Study Quest</h1>
         <h2>
-          Welcome to Study Quest, Turn Boring Studying Into An Adventure!
+          {session && username
+            ? `Welcome to StudyQuest, ${username}!`
+            : "Welcome to StudyQuest!"}
         </h2>
 
-        
+        {usernameError && (
+          <p role="alert">Unable to load your username: {usernameError}</p>
+        )}
 
         <div className="button-container">
           {!authLoading && !session ? (

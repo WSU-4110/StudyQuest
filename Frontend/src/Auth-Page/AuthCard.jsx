@@ -35,7 +35,7 @@ export function AuthCard({ title, children }) {
 export function Notice({ kind, children }) {
   return (
     <div
-      className={`auth-notice auth-notice--${kind}`}
+      className={`auth-notice auth-notice--${kind} px-round`}
       role={kind === 'error' ? 'alert' : 'status'}
     >
       {children}

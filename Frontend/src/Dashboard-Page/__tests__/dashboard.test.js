@@ -1,9 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import {
   buildRecentSets,
+  countDayStreak,
   formatCardCount,
+  getDiscoverUrl,
   getDisplayName,
   getSetTimestamp,
+  JUMP_SCENES,
+  pickJumpScenes,
   summarizeAttempts,
 } from '../dashboard.js'
 
@@ -178,5 +182,71 @@ describe('getDisplayName', () => {
 
   it("falls back to 'adventurer' with no session", () => {
     expect(getDisplayName(null)).toBe('adventurer')
+  })
+})
+
+describe('countDayStreak', () => {
+  const now = new Date(2026, 11, 8, 15, 0)
+  const at = (day, hour = 12) => ({ completed_at: new Date(2026, 11, day, hour).toISOString() })
+
+  it('counts consecutive days ending today', () => {
+    expect(countDayStreak([at(8), at(7), at(7, 9), at(6)], now)).toBe(3)
+  })
+
+  it('still counts when the last play was yesterday', () => {
+    expect(countDayStreak([at(7), at(6)], now)).toBe(2)
+  })
+
+  it('stops at a missed day', () => {
+    expect(countDayStreak([at(8), at(6), at(5)], now)).toBe(1)
+    expect(countDayStreak([at(5)], now)).toBe(0)
+  })
+
+  it('handles no attempts and bad dates', () => {
+    expect(countDayStreak([], now)).toBe(0)
+    expect(countDayStreak(null, now)).toBe(0)
+    expect(countDayStreak([{ completed_at: 'nope' }], now)).toBe(0)
+  })
+})
+
+describe('getDiscoverUrl', () => {
+  it('puts the trimmed search in the address', () => {
+    expect(getDiscoverUrl('  cell biology ')).toBe('/discover?q=cell+biology')
+    expect(getDiscoverUrl('C++ & Java?')).toBe('/discover?q=C%2B%2B+%26+Java%3F')
+  })
+
+  it('opens Discover without a search when empty', () => {
+    expect(getDiscoverUrl('')).toBe('/discover')
+    expect(getDiscoverUrl('   ')).toBe('/discover')
+    expect(getDiscoverUrl(undefined)).toBe('/discover')
+  })
+})
+
+describe('pickJumpScenes', () => {
+  const item = (id) => ({ set: { id } })
+
+  it('gives each set the same scene every time', () => {
+    const items = [item('a1'), item('b2'), item('c3')]
+    expect(pickJumpScenes(items)).toEqual(pickJumpScenes(items))
+    expect(pickJumpScenes([item('b2')])[0]).toBe(pickJumpScenes([item('b2')])[0])
+  })
+
+  it('never repeats a scene among the cards shown', () => {
+    const ids = ['x', 'y', 'z', 'w', 'uuid-1', 'uuid-2', 'uuid-3', 'uuid-4']
+    for (let start = 0; start + 4 <= ids.length; start += 1) {
+      const scenes = pickJumpScenes(ids.slice(start, start + 4).map(item))
+      expect(new Set(scenes).size).toBe(4)
+    }
+  })
+
+  it('only returns known scenes and copes with more cards than scenes', () => {
+    const scenes = pickJumpScenes(['a', 'b', 'c', 'd', 'e', 'f'].map(item))
+    expect(scenes).toHaveLength(6)
+    for (const scene of scenes) expect(JUMP_SCENES).toContain(scene)
+  })
+
+  it('handles an empty list', () => {
+    expect(pickJumpScenes([])).toEqual([])
+    expect(pickJumpScenes(null)).toEqual([])
   })
 })

@@ -5,6 +5,8 @@ import { getPlayerRewards } from "../services/rewards.js";
 import { supabase } from "../lib/supabaseClient.js";    
 import "./HeroSection.css";
 import RecentStudysets from "./RecentStudysets";
+import FriendsList from "./FriendsList.jsx";
+import WeeklyXpLeaderboard from "./WeeklyXpLeaderboard.jsx";
 
 
 function progressStats(attempts) {
@@ -57,11 +59,11 @@ function HeroSection() {
 
     return (
         <div className="hero-section">
-            <div className="hero-box">
+            <div className="hero-box recent-studysets-box">
                 <h3>Recent Study Sets</h3>
                 <RecentStudysets />
             </div>
-            <div className = "hero-box2">
+            <div className="hero-box2 progress-box">
                 <h3>Your Progress</h3>
                 {session ? (
                     <div className="hero-stats">
@@ -76,6 +78,8 @@ function HeroSection() {
                     <p className="hero-text">Log-in to view your progress</p>
                 )}
             </div>
+            <FriendsList />
+            <WeeklyXpLeaderboard />
         </div>
     );
 }
