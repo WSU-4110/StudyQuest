@@ -21,6 +21,7 @@ import ProfileFriendActions from '../components/ProfileFriendActions.jsx'
 import QuizResults from '../QuizResults-Page/results.jsx'
 import Inventory from '../Inventory-Page/InventoryPage.jsx'
 
+
 import quizIcon from '../assets/game-modes/race-book.svg'
 import scoreIcon from '../assets/game-modes/dizzy-star.svg'
 import streakIcon from '../assets/game-modes/rule-flame.svg'
@@ -49,6 +50,7 @@ export default function ProfilePage() {
   const { username } = useParams()
   const { session } = useAuth()
   const userId = session?.user?.id
+  
 
   const [profile, setProfile] = useState(null)
   const [isOwnProfile, setIsOwnProfile] = useState(false)
@@ -348,13 +350,22 @@ export default function ProfilePage() {
                 Joined {joinDate}
               </p>
 
+              
               {isOwnProfile && (
-                <Link
-                  to="/profile/edit"
-                  className="pixel-btn pixel-btn--gold profile-edit-link"
-                >
-                  Edit Profile
-                </Link>
+                <>
+                  <Link
+                    to="/profile/edit"
+                    className="pixel-btn pixel-btn--gold profile-edit-link"
+                  >
+                    Edit Profile
+                  </Link>
+                  <Link
+                    to="/avatar"
+                    className="pixel-btn pixel-btn--ghost profile-edit-link"
+                  >
+                    Edit Avatar
+                  </Link>
+                </>
               )}
             </div>
           </div>

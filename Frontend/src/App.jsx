@@ -20,6 +20,8 @@ import ShopPage from './Shop-Page/ShopPage.jsx'
 import ProfilePage from './Profile-Page/ProfilePage.jsx'
 import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
 import AboutPage from './About-Page/AboutPage.jsx'
+import AvatarPage from './Avatar-Page/AvatarPage.jsx'
+import AvatarSetupRedirect from './components/AvatarSetupRedirect.jsx'
 import './App.css'
 
 function RedirectToStudySet() {
@@ -32,6 +34,7 @@ function App() {
     <StudySetProvider>
       <div className="app-shell">
         <UiSounds />
+        <AvatarSetupRedirect />
         <Navbar />
         <main className="theme-purp">
           <Routes>
@@ -94,6 +97,14 @@ function App() {
             <Route
               path="/inventory"
               element={<Navigate to="/profile?tab=inventory" replace />}
+            />
+            <Route
+              path="/avatar"
+              element={
+                <RequireAuth>
+                  <AvatarPage />
+                </RequireAuth>
+              }
             />
 
             <Route
