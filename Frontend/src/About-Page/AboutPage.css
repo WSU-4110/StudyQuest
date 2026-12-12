@@ -1,0 +1,111 @@
+/* About page: a short intro, then a grid of small member cards, three
+   across, so the whole team of six fits on one laptop screen. Boxes use the
+   rounded pixel corners from StudyQuest-pixel.css (.px-round). */
+
+.about-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 16px 28px;
+  box-sizing: border-box;
+  color: var(--px-ink);
+}
+
+.about-intro {
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.about-intro p {
+  margin: 6px 0 0;
+  color: var(--px-muted);
+  font-size: 1rem;
+}
+
+.about-team {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-member {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px 14px;
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+}
+
+.about-member-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 64px is 2x the avatar's 32px grid, so its pixels stay square. */
+.about-member-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  --r-fill: var(--px-bg-deep);
+  --r-line: var(--px-border-bright);
+}
+
+.about-member-title {
+  min-width: 0;
+}
+
+.about-member-name {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  color: var(--px-ink);
+  overflow-wrap: anywhere;
+}
+
+.about-member-role {
+  margin: 4px 0 0;
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--px-gold);
+}
+
+/* What they worked on, as small tags. */
+.about-member-work {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-member-work li {
+  padding: 2px 8px;
+  --r-s: 2px;
+  --r-fill: var(--px-bg-deep);
+  --r-line: var(--px-border);
+  font-size: 0.8rem;
+  color: var(--px-muted);
+}
+
+.about-back {
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .about-team {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .about-team {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

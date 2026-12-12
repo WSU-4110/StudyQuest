@@ -99,6 +99,7 @@ function Homepage() {
           <button className="signUp-button" onClick={() => navigate("/login")}>Create Account</button>
           ): null}
           <button className="createSet-button" onClick={() => navigate("/create")}>Begin a Study Set</button>
+          <button className="team-button" onClick={() => navigate("/about")}>Meet the Team</button>
         </div>
 
         {rewards && (
