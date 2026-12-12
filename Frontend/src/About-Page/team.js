@@ -39,4 +39,27 @@ export const TEAM = [
       'Docs and UML',
     ],
   },
+  {
+    id: 'mason',
+    name: 'Mason Alhakim',
+    role: 'Backend and Database Design',
+    avatar: {
+      "body": "male",
+      "hair": "messy",
+      "skin": "tan",
+      "pants": "black",
+      "shirt": "charcoal",
+      "shoes": "black",
+      "hairColor": "black"
+},
+  equipped: { hat: 'head/crown' },
+  workedOn: [
+      'Backend data processing',
+      'Database setup and maintenance',
+      'Gemini API Integration',
+      'Friendslist and Leaderboard',
+      'Friend Request Logic',
+      'Presenting'
+    ],
+  },
 ]
