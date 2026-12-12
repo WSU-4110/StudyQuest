@@ -1,15 +1,250 @@
 .shop-page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
-.shop-header { display: flex; justify-content: space-between; align-items: center; }
-.shop-header { gap: 1rem; }
-.shop-wallet { margin-left: auto; }
-.shop-wallet { display: flex; gap: 0.75rem; align-items: center; }
+
+/* Banner: Pip's wagon on a forest road at dusk, and Pip's speech bubble.
+   The wagon art is 76x64 pixels shown at 4x. */
+.shop-hero {
+  --r-line: var(--px-border);
+  --r-drop: var(--px-shadow);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 292px;
+  margin-bottom: 1.25rem;
+  padding: 0 32px 0 40px;
+  overflow: hidden;
+  /* The scene is the fill, so the rounded border still draws on top. */
+  --r-fill:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24' shape-rendering='crispEdges'%3E%3Cg fill='%23fff6c8'%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='19' y='11' width='1' height='1'/%3E%3Crect x='30' y='2' width='1' height='1'/%3E%3Crect x='44' y='8' width='1' height='1'/%3E%3Crect x='57' y='15' width='1' height='1'/%3E%3Crect x='11' y='18' width='1' height='1'/%3E%3C/g%3E%3Cg fill='%23fff6c8' fill-opacity='.5'%3E%3Crect x='25' y='16' width='1' height='1'/%3E%3Crect x='50' y='3' width='1' height='1'/%3E%3Crect x='38' y='20' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E") left 0 top 8px / 256px 96px repeat-x,
+    linear-gradient(rgba(16, 14, 56, 0.35), rgba(16, 14, 56, 0.35)) 0 0 / 100% 100% no-repeat,
+    url('../assets/game-modes/forest-ground.svg') left bottom / 128px 44px repeat-x,
+    url('../assets/game-modes/forest-near.svg') left 0 bottom 40px / 256px 72px repeat-x,
+    url('../assets/game-modes/forest-far.svg') left 0 bottom 40px / 192px 48px repeat-x,
+    linear-gradient(#2a2f6e, #5a4f8e) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.shop-scene {
+  position: relative;
+  flex: none;
+  align-self: flex-end;
+  width: 304px;
+  height: 256px;
+  margin-bottom: 14px;
+}
+
+.shop-wagon {
+  display: block;
+  width: 304px;
+  height: 256px;
+  filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* A round glow of 4px blocks around the lantern (art pixel 58,22). */
+.shop-lantern-glow {
+  position: absolute;
+  top: 66px;
+  left: 210px;
+  width: 48px;
+  height: 48px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff9f1c' fill-opacity='.55' d='M4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1z'/%3E%3Cpath fill='%23ff9f1c' fill-opacity='.38' d='M4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1z'/%3E%3Cpath fill='%23ff9f1c' fill-opacity='.2' d='M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  pointer-events: none;
+  animation: shop-lantern-glow 1.2s steps(2) infinite;
+}
+
+/* Three puffs of 6px smoke drifting up from the chimney (art pixel 53,0). */
+.shop-smoke {
+  position: absolute;
+  top: -8px;
+  left: 210px;
+  width: 6px;
+  height: 6px;
+}
+
+.shop-smoke span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  background: rgba(220, 214, 240, 0.7);
+  opacity: 0;
+  animation: shop-smoke 3s steps(6) infinite;
+}
+
+.shop-smoke span:nth-child(2) {
+  width: 9px;
+  height: 9px;
+  animation-delay: 1s;
+}
+
+.shop-smoke span:nth-child(3) {
+  animation-delay: 2s;
+}
+
+@keyframes shop-smoke {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -36px);
+  }
+}
+
+@keyframes shop-lantern-glow {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Speech bubble with a stepped tail pointing at Pip. */
+.shop-bubble {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+  padding: 16px 20px;
+}
+
+.shop-bubble::before,
+.shop-bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+}
+
+.shop-bubble::before {
+  left: -15px;
+  width: 12px;
+  height: 18px;
+  margin-top: -9px;
+  background: var(--px-border);
+  clip-path: polygon(100% 0, 50% 0, 50% 33%, 0 33%, 0 67%, 50% 67%, 50% 100%, 100% 100%);
+}
+
+.shop-bubble::after {
+  left: -9px;
+  width: 9px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--px-surface);
+  clip-path: polygon(100% 0, 34% 0, 34% 25%, 0 25%, 0 75%, 34% 75%, 34% 100%, 100% 100%);
+}
+
+.shop-title {
+  margin: 0 0 6px;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
+  line-height: 1.2;
+  color: var(--px-ink);
+}
+
+.shop-greeting {
+  margin: 0 0 14px;
+  color: var(--px-muted);
+  line-height: 1.5;
+}
+
+.shop-bubble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.shop-wallet {
+  --r-s: 2px;
+  --r-fill: var(--px-bg-deep);
+  --r-line: var(--px-shadow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  font-family: var(--font-pixel);
+  color: var(--px-ink);
+}
+
+.shop-wallet-level {
+  margin-left: 4px;
+  color: var(--px-gold);
+}
+
+/* Phones: the wagon on top, the bubble under it with no tail. */
+@media (max-width: 640px) {
+  .shop-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 24px 16px 16px;
+  }
+
+  /* The road moves up under the wagon, which is shown at 3x here. */
+  .shop-hero {
+    --r-fill:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24' shape-rendering='crispEdges'%3E%3Cg fill='%23fff6c8'%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='19' y='11' width='1' height='1'/%3E%3Crect x='30' y='2' width='1' height='1'/%3E%3Crect x='44' y='8' width='1' height='1'/%3E%3Crect x='57' y='15' width='1' height='1'/%3E%3Crect x='11' y='18' width='1' height='1'/%3E%3C/g%3E%3Cg fill='%23fff6c8' fill-opacity='.5'%3E%3Crect x='25' y='16' width='1' height='1'/%3E%3Crect x='50' y='3' width='1' height='1'/%3E%3Crect x='38' y='20' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E") left 0 top 8px / 256px 96px repeat-x,
+      linear-gradient(rgba(16, 14, 56, 0.35), rgba(16, 14, 56, 0.35)) 0 0 / 100% 100% no-repeat,
+      url('../assets/game-modes/forest-ground.svg') left 0 top 187px / 128px 44px repeat-x,
+      url('../assets/game-modes/forest-near.svg') left 0 top 119px / 256px 72px repeat-x,
+      url('../assets/game-modes/forest-far.svg') left 0 top 143px / 192px 48px repeat-x,
+      linear-gradient(#2a2f6e, #5a4f8e) 0 0 / 100% 100% no-repeat;
+  }
+
+  .shop-scene {
+    align-self: center;
+    width: 228px;
+    height: 192px;
+    margin-bottom: 28px;
+  }
+
+  .shop-wagon {
+    width: 228px;
+    height: 192px;
+  }
+
+  .shop-lantern-glow {
+    top: 44px;
+    left: 152px;
+  }
+
+  .shop-smoke {
+    top: -6px;
+    left: 156px;
+  }
+
+  .shop-bubble {
+    max-width: none;
+  }
+
+  .shop-bubble::before,
+  .shop-bubble::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-lantern-glow,
+  .shop-smoke span {
+    animation: none;
+  }
+
+  .shop-smoke {
+    display: none;
+  }
+}
 .shop-grid {
   display: grid; gap: 1rem; list-style: none; padding: 0;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 .shop-card {
   display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  padding: 1rem; border: 4px solid var(--rarity, #8a8a8a); background: rgba(0, 0, 0, 0.35);
+  padding: 1rem;
+  /* Rounded pixel corners (.px-round in StudyQuest-pixel.css) */
+  --r-s: 4px; --r-line: var(--rarity, #8a8a8a); --r-fill: rgba(0, 0, 0, 0.35);
 }
 .shop-card.is-locked { opacity: 0.6; }
 .shop-rarity { text-transform: capitalize; color: var(--rarity, #8a8a8a); margin: 0; }
@@ -24,5 +259,5 @@
 }
 .shop-modal {
   display: grid; gap: 0.75rem; padding: 1.5rem; max-width: 320px;
-  border: 4px solid #f5b301; background: #1b1626;
+  --r-s: 4px; --r-line: #f5b301; --r-fill: #1b1626;
 }

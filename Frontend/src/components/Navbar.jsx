@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
@@ -8,15 +7,13 @@ import { isMuted, isSoundPage, playSound, setMuted } from '../lib/sound.js'
 import { SIGNED_IN_HOME, SIGNED_OUT_HOME } from './RouteGuards.jsx'
 import coinIcon from '../assets/game-modes/coin.svg'
 import FriendNotifications from './FriendNotifications.jsx'
-import FriendsSearch from './FriendsSearch.jsx'
-import PixelAvatar from './PixelAvatar.jsx'
-import useMyAvatar from '../lib/useMyAvatar.js'
 import './Navbar.css'
 
 const MENU_ID = 'sq-nav-menu'
 
 function navLinkClass({ isActive }) {
-  return isActive ? 'sq-nav-link active' : 'sq-nav-link'
+  const base = 'sq-nav-link px-round px-round--raise'
+  return isActive ? `${base} active` : base
 }
 
 function SpeakerIcon({ muted }) {
@@ -42,7 +39,6 @@ function SpeakerIcon({ muted }) {
 function Navbar() {
   const { session, loading, signOut } = useAuth()
   const { pathname } = useLocation()
-  const { avatar, equipped } = useMyAvatar()
   const userId = session?.user?.id ?? null
 
   // Rewards are stored with the user they belong to, so another account's
@@ -105,9 +101,6 @@ function Navbar() {
   const links = [
     { to: homePath, label: 'Home', end: true },
     { to: '/studysets', label: 'Library', end: true },
-    { to: '/discover', label: 'Discover' },
-    { to: '/create', label: 'Create' },
-    { to: '/quiz-results', label: 'Results' },
     { to: '/shop', label: 'Shop' },
     ...(session ? [{ to: '/profile', label: 'Profile' }] : []),
   ]
@@ -179,20 +172,6 @@ function Navbar() {
         {renderLinks('sq-nav-links')}
 
         <div className="sq-nav-right">
-          <FriendNotifications />
-          <FriendsSearch />
-
-          {session && (
-            <Link
-              className="sq-nav-avatar"
-              to="/profile"
-              aria-label="Open your profile"
-              title="Your profile"
-            >
-              <PixelAvatar avatar={avatar} equipped={equipped} size={32} />
-            </Link>
-          )}
-
           {showStats && (
             <div className="sq-nav-stats">
               <div
@@ -203,13 +182,15 @@ function Navbar() {
                 {renderXpBar('sq-nav-xp')}
               </div>
 
-              <div className="sq-nav-coins" title="Your coins">
+              <div className="sq-nav-coins px-round" title="Your coins">
                 <img className="pixel-art" src={coinIcon} alt="" />
                 <span>{rewards.currency}</span>
                 <span className="sr-only"> coins</span>
               </div>
             </div>
           )}
+
+          <FriendNotifications />
 
           {hasSound && (
             <button
@@ -229,7 +210,7 @@ function Navbar() {
 
           <button
             type="button"
-            className="sq-nav-toggle"
+            className="sq-nav-toggle px-round px-round--raise"
             aria-expanded={menuOpen}
             aria-controls={MENU_ID}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}

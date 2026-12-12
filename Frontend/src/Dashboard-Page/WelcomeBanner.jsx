@@ -16,7 +16,7 @@ function WelcomeBanner({ name, nextSet, loading }) {
         width={80}
         height={80}
       />
-      <div className="dashboard-bubble">
+      <div className="dashboard-bubble px-round px-round--drop">
         <h1 className="dashboard-welcome-title">Welcome back, {name}!</h1>
         <p>{getMessage(nextSet, loading)}</p>
       </div>

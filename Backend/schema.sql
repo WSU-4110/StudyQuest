@@ -47,7 +47,12 @@ create table users(
   userdata_id integer not null unique references userdata(userdata_id),
   studysets_id integer not null unique references studysets(studysets_id),
   currency_id integer not null unique references currencycosmetics(currency_id),
-  quiz_id integer not null unique references quiz_attempts(quiz_id)
+  quiz_id integer not null unique references quiz_attempts(quiz_id),
+  -- Avatar option names from the avatar editor; {} until the player makes one.
+  avatar jsonb not null default '{}'::jsonb
+    constraint users_avatar_shape check (
+      jsonb_typeof(avatar) = 'object' and pg_column_size(avatar) <= 1024
+    )
 );
 
 create unique index if not exists users_username_ci_uniq

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
+import { getPage } from '../lib/paging.js'
+import Pager from '../components/Pager.jsx'
 import './results.css'
 
 const MAX_TIP_QUESTIONS = 10
@@ -31,7 +33,7 @@ export async function getTipsErrorMessage(error) {
   return error?.message ?? 'Could not generate study tips.'
 }
 
-export function StudyTips({ attemptId, missedQuestions }) {
+export function StudyTips({ attemptId, title, missedQuestions }) {
   const [state, setState] = useState({ status: 'idle', tips: [] })
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
 
@@ -81,17 +83,34 @@ export function StudyTips({ attemptId, missedQuestions }) {
     }
   }
 
+  // The results list leaves this out when nothing was missed; say so if it
+  // is shown anyway.
+  if (!missedQuestions?.length) {
+    return (
+      <p className="result-tips-note">
+        No missed-question details were saved for this attempt.
+      </p>
+    )
+  }
+
+  // Before any tips are asked for, this is just a small button on the
+  // result's own line, so the row stays one line tall.
+  if (state.status === 'idle') {
+    return (
+      <button
+        type="button"
+        className="pixel-btn pixel-btn--ghost result-tips-btn"
+        aria-label={`Generate tips for ${title}`}
+        onClick={generateTips}
+      >
+        Get tips
+      </button>
+    )
+  }
+
   return (
     <aside className="result-tips" aria-labelledby={`tips-${attemptId}`}>
       <h3 id={`tips-${attemptId}`}>Tips for this result</h3>
-      {missedQuestions.length === 0 ? (
-        <p>No missed-question details were saved for this attempt.</p>
-      ) : null}
-      {missedQuestions.length > 0 && state.status === 'idle' && (
-        <button type="button" onClick={generateTips}>
-          Generate tips
-        </button>
-      )}
       {state.status === 'loading' && (
         <p role="status" aria-live="polite">
           Generating personalized tips... {elapsedSeconds}s
@@ -100,7 +119,7 @@ export function StudyTips({ attemptId, missedQuestions }) {
       {state.status === 'error' && (
         <>
           <p role="alert">Couldn’t generate tips: {state.message}</p>
-          <button type="button" onClick={generateTips}>
+          <button type="button" className="pixel-btn pixel-btn--ghost result-tips-btn" onClick={generateTips}>
             Try again
           </button>
         </>
@@ -115,7 +134,7 @@ export function StudyTips({ attemptId, missedQuestions }) {
           {missedQuestions.length > MAX_TIP_QUESTIONS && (
             <p>These takeaways summarize the first {MAX_TIP_QUESTIONS} missed questions.</p>
           )}
-          <button type="button" onClick={generateTips}>
+          <button type="button" className="pixel-btn pixel-btn--ghost result-tips-btn" onClick={generateTips}>
             Regenerate tips
           </button>
         </>
@@ -124,11 +143,23 @@ export function StudyTips({ attemptId, missedQuestions }) {
   )
 }
 
-function QuizResultsPage() {
+// Turns a mode id like "speed-round" into "Speed Round".
+function formatMode(modeId) {
+  if (modeId === 'practice-quiz') return 'Practice quiz'
+  return String(modeId ?? '')
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
+// The player's saved game results, newest first. Shown in the Results tab
+// on their profile.
+function QuizResults() {
   const { session, loading: authLoading } = useAuth()
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [pageIndex, setPageIndex] = useState(0)
 
   useEffect(() => {
     if (authLoading) return
@@ -177,57 +208,87 @@ function QuizResultsPage() {
 
   if (authLoading || loading) {
     return (
-      <main className="quizresults-page">
-        <p>Loading results...</p>
-      </main>
+      <p className="quiz-results-message" role="status">
+        Loading results...
+      </p>
     )
   }
 
   if (error) {
     return (
-      <main className="quizresults-page">
-        <h1>Quiz Results</h1>
-        <p role="alert">{error}</p>
-      </main>
+      <p className="quiz-results-error px-round" role="alert">
+        {error}
+      </p>
     )
   }
 
-  return (
-    <main className="quizresults-page">
-      <h1>Quiz Results</h1>
+  if (results.length === 0) {
+    return (
+      <p className="quiz-results-message">
+        No game results saved yet. Finish a quiz or game and it will show up here.
+      </p>
+    )
+  }
 
-      {results.length === 0 ? (
-        <p>No game results saved yet.</p>
-      ) : (
-        <ol>
-          {results.map((result) => (
-            <li key={result.attempt_id}>
-              <h2>
-                {result.study_set_title} —{' '}
-                {result.mode_id === 'practice-quiz'
-                  ? 'Practice quiz'
-                  : result.mode_id}
-              </h2>
-              <p>
-                Score: {result.score}; correct: {result.correct} of {result.total}
+  // 4 results per page. Results on other pages stay mounted but hidden, so
+  // tips you already generated are still there when you come back.
+  const currentPage = getPage(results, pageIndex)
+  const shown = new Set(currentPage.items.map((result) => result.attempt_id))
+
+  return (
+    <>
+      <ol className="quiz-results-list">
+        {results.map((result) => (
+          <li
+            key={result.attempt_id}
+            className="quiz-result px-round"
+            hidden={!shown.has(result.attempt_id)}
+          >
+            <div className="quiz-result-head">
+              <h3>{result.study_set_title}</h3>
+              <span className="quiz-result-score">
+                {result.correct}/{result.total}
+              </span>
+            </div>
+            {/* Meta on the left, the tips button on the right. Tips that
+                have been asked for wrap onto their own full-width line. */}
+            <div className="quiz-result-sub">
+              <p className="quiz-result-meta">
+                {formatMode(result.mode_id)}
+                {result.score != null && ` \u00B7 ${result.score} points`}
+                {' \u00B7 '}
+                <time dateTime={result.completed_at}>
+                  {new Date(result.completed_at).toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })}
+                </time>
               </p>
-              <time dateTime={result.completed_at}>
-                {new Date(result.completed_at).toLocaleString()}
-              </time>
-              <StudyTips
-                attemptId={result.attempt_id}
-                missedQuestions={
-                  Array.isArray(result.missed_questions)
-                    ? result.missed_questions
-                    : []
-                }
-              />
-            </li>
-          ))}
-        </ol>
-      )}
-    </main>
+              {/* Tips only make sense when some questions were missed. */}
+              {Array.isArray(result.missed_questions) &&
+                result.missed_questions.length > 0 && (
+                  <StudyTips
+                    attemptId={result.attempt_id}
+                    title={result.study_set_title}
+                    missedQuestions={result.missed_questions}
+                  />
+                )}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <Pager
+        label="Results"
+        page={currentPage.page}
+        pageCount={currentPage.pageCount}
+        onChange={setPageIndex}
+      />
+    </>
   )
 }
 
-export default QuizResultsPage
+export default QuizResults

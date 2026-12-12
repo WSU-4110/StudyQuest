@@ -2,29 +2,34 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
+import { getPage } from '../lib/paging.js'
+import Pager from '../components/Pager.jsx'
 import {
   equipItem,
   getUserId,
   loadEquipped,
   loadInventory,
-  toAssetMap,
   unequipSlot,
 } from '../services/shop.js'
 import './InventoryPage.css'
 
 const SLOT_LABELS = {
-  hat: 'Hats',
+  hat: 'Hat',
   face: 'Face',
-  back: 'Capes',
+  back: 'Cape',
   armor: 'Armor',
-  weapon: 'Weapons',
-  background: 'Backgrounds',
-  frame: 'Frames',
-  title: 'Titles',
+  weapon: 'Weapon',
+  background: 'Background',
+  frame: 'Frame',
+  title: 'Title',
 }
 
-export default function InventoryPage() {
+// The player's owned items, grouped by slot, with equip buttons. Shown in
+// the Inventory tab on their own profile, whose avatar shows what's on.
+export default function Inventory() {
   const { session } = useAuth()
+  const { avatar, ready } = useMyAvatar()
   const authId = session?.user?.id ?? null
 
   const [inventory, setInventory] = useState([])
@@ -32,6 +37,7 @@ export default function InventoryPage() {
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [pageIndex, setPageIndex] = useState(0)
 
   const refresh = useCallback(async () => {
     const userId = await getUserId(authId)
@@ -47,7 +53,6 @@ export default function InventoryPage() {
   }, [authId, refresh])
 
   const equippedIds = new Set(equippedRows.map((row) => row.item_id))
-  const equippedAssets = toAssetMap(equippedRows)
 
   // group owned items by slot
   const bySlot = {}
@@ -58,6 +63,9 @@ export default function InventoryPage() {
     bySlot[item.slot].push(item)
   }
   const slots = Object.keys(SLOT_LABELS).filter((slot) => bySlot[slot])
+  // In slot order, 8 to a page (two rows), with arrows for the rest.
+  const owned = slots.flatMap((slot) => bySlot[slot].map((item) => ({ item, slot })))
+  const itemPage = getPage(owned, pageIndex, 8)
 
   async function toggle(item, isEquipped) {
     setBusy(true)
@@ -73,66 +81,74 @@ export default function InventoryPage() {
   }
 
   return (
-    <section className="inventory-page">
-      <header className="inventory-header">
-        <h1>Inventory</h1>
-        <Link className="pixel-btn pixel-btn--gold" to="/shop">
+    <div className="inventory">
+      <div className="inventory-header">
+        <p className="inventory-summary">
+          {loaded
+            ? `${inventory.length} ${inventory.length === 1 ? 'item' : 'items'} · ${equippedRows.length} equipped`
+            : 'Loading inventory...'}
+        </p>
+        <Link className="pixel-btn pixel-btn--gold inventory-shop-link" to="/shop">
           Shop
         </Link>
-      </header>
+      </div>
 
       <p className="inventory-message" role="status">
         {message}
       </p>
 
-      <div className="inventory-layout">
-        <div className="inventory-preview">
-          <PixelAvatar equipped={equippedAssets} size={192} />
-          <p>Equipped: {equippedRows.length}</p>
-        </div>
+      {loaded && slots.length === 0 && (
+        <p className="inventory-empty">
+          Your inventory is empty. Visit the <Link to="/shop">shop</Link> to get your first
+          item.
+        </p>
+      )}
 
-        <div className="inventory-items">
-          {loaded && slots.length === 0 && (
-            <p>
-              Your inventory is empty. Visit the <Link to="/shop">shop</Link> to get your first
-              item.
-            </p>
-          )}
+      {/* One grid, in slot order, with the slot named on each card. */}
+      {owned.length > 0 && (
+        <>
+          <ul className="inventory-grid">
+            {itemPage.items.map(({ item, slot }) => {
+              const isEquipped = equippedIds.has(item.id)
+              return (
+                <li
+                  key={item.id}
+                  className={`inventory-card px-round rarity-${item.rarity}${isEquipped ? ' is-equipped' : ''}`}
+                >
+                  <PixelAvatar
+                    avatar={avatar}
+                    equipped={item.asset ? { [item.slot]: item.asset } : {}}
+                    size={56}
+                    style={ready ? undefined : HIDDEN}
+                  />
+                  <h3>{item.name}</h3>
+                  <p className="inventory-rarity">
+                    <span className="inventory-slot">{SLOT_LABELS[slot]}</span>
+                    {' · '}
+                    {item.rarity}
+                  </p>
+                  <button
+                    type="button"
+                    className="pixel-btn pixel-btn--ghost"
+                    disabled={busy}
+                    aria-pressed={isEquipped}
+                    onClick={() => toggle(item, isEquipped)}
+                  >
+                    {isEquipped ? 'Unequip' : 'Equip'}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
 
-          {slots.map((slot) => (
-            <div key={slot} className="inventory-group">
-              <h2>{SLOT_LABELS[slot]}</h2>
-              <ul className="inventory-grid">
-                {bySlot[slot].map((item) => {
-                  const isEquipped = equippedIds.has(item.id)
-                  return (
-                    <li
-                      key={item.id}
-                      className={`inventory-card rarity-${item.rarity}${isEquipped ? ' is-equipped' : ''}`}
-                    >
-                      <PixelAvatar
-                        equipped={item.asset ? { [item.slot]: item.asset } : {}}
-                        size={64}
-                      />
-                      <h3>{item.name}</h3>
-                      <p className="inventory-rarity">{item.rarity}</p>
-                      <button
-                        type="button"
-                        className="pixel-btn pixel-btn--ghost"
-                        disabled={busy}
-                        aria-pressed={isEquipped}
-                        onClick={() => toggle(item, isEquipped)}
-                      >
-                        {isEquipped ? 'Unequip' : 'Equip'}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+          <Pager
+            label="Items"
+            page={itemPage.page}
+            pageCount={itemPage.pageCount}
+            onChange={setPageIndex}
+          />
+        </>
+      )}
+    </div>
   )
 }

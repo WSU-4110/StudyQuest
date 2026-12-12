@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import starSprite from '../assets/game-modes/dizzy-star.svg'
+import horseSheet from '../assets/game-modes/horse-gallop.svg'
 import doubleIcon from '../assets/game-modes/powerup-double.svg'
 import freezeIcon from '../assets/game-modes/powerup-freeze.svg'
 import skipIcon from '../assets/game-modes/powerup-skip.svg'
 import bookSprite from '../assets/game-modes/race-book.svg'
 import rockSprite from '../assets/game-modes/race-rock.svg'
-import runnerSheet from '../assets/game-modes/scholar-run.svg'
 import { loadBest, saveBest } from './personalBests.js'
 import QuestionCard from './QuestionCard.jsx'
+import PixelAvatar from '../components/PixelAvatar.jsx'
+import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getSpeedRoundDistance } from './scoring.js'
 import { getPickup, POWER_UPS } from './speedRoundEngine.js'
 import { useCountdown } from './useCountdown.js'
@@ -100,6 +102,7 @@ function Pickup({ kind, state }) {
 }
 
 function RaceScene({ settings, stats, feedback, msLeft, frozenMs, doubleMs, pickup }) {
+  const myAvatar = useMyAvatar()
   const sceneRef = useRef(null)
   const tripped = Boolean(feedback) && !feedback.correct
   const dashing = Boolean(feedback?.correct)
@@ -117,7 +120,7 @@ function RaceScene({ settings, stats, feedback, msLeft, frozenMs, doubleMs, pick
   if (finalStretch) sceneClass += ' final-stretch'
   if (frozen) sceneClass += ' frozen'
 
-  let runnerClass = 'runner'
+  let runnerClass = 'runner horse-rider'
   if (tripped) runnerClass += ' tripping'
   else if (dashing) runnerClass += ' dashing'
 
@@ -177,15 +180,29 @@ function RaceScene({ settings, stats, feedback, msLeft, frozenMs, doubleMs, pick
         </div>
       ) : null}
 
-      <div className="runner-spot">
+      <div className="runner-spot runner-spot--horse">
         {tripped ? (
           <img className="race-rock pixel-icon" src={rockSprite} alt="" />
         ) : null}
         {pickup ? <Pickup kind={pickup} state={pickupState} /> : null}
+        {/* The player's own avatar, with their equipped cosmetics, riding a
+            galloping horse. The avatar is drawn first so the horse's body
+            covers its legs. */}
         <div
           className={runnerClass}
-          style={{ backgroundImage: `url(${runnerSheet})` }}
-        />
+          style={myAvatar.ready ? undefined : HIDDEN}
+        >
+          <PixelAvatar
+            className="horse-rider-avatar"
+            avatar={myAvatar.avatar}
+            equipped={myAvatar.equipped}
+            label=""
+          />
+          <div
+            className="horse"
+            style={{ backgroundImage: `url(${horseSheet})` }}
+          />
+        </div>
         {tripped ? (
           <>
             <img className="race-book pixel-icon" src={bookSprite} alt="" />

@@ -1,7 +1,23 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 
+function BellIcon() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      width="22"
+      height="22"
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <path d="M5 0h2v1H5zM4 1h4v1H4zM3 2h6v6H3zM2 8h8v1H2zM1 9h10v1H1zM5 10h2v2H5z" />
+    </svg>
+  )
+}
+
+// The bell in the navbar: incoming friend requests, with Accept and Decline.
 function FriendNotifications() {
   const { session } = useAuth()
   const [requests, setRequests] = useState([])
@@ -9,6 +25,8 @@ function FriendNotifications() {
   const [loading, setLoading] = useState(false)
   const [busyRequestId, setBusyRequestId] = useState(null)
   const [error, setError] = useState('')
+  const rootRef = useRef(null)
+  const buttonRef = useRef(null)
 
   const loadIncomingRequests = useCallback(async (showLoading = false) => {
     if (!session) return
@@ -42,6 +60,28 @@ function FriendNotifications() {
 
     return () => window.clearInterval(intervalId)
   }, [session?.user?.id, loadIncomingRequests])
+
+  // Close on Escape or a click anywhere outside the bell and its panel.
+  useEffect(() => {
+    if (!open) return
+
+    function handlePointerDown(event) {
+      if (!rootRef.current?.contains(event.target)) setOpen(false)
+    }
+
+    function handleKeyDown(event) {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
 
   async function respondToRequest(request, accept) {
     setBusyRequestId(request.friendship_id)
@@ -82,65 +122,97 @@ function FriendNotifications() {
   if (!session) return null
 
   return (
-    <div className="nav-notifications">
+    <div className="nav-notifications" ref={rootRef}>
       <button
+        ref={buttonRef}
         type="button"
-        className="nav-notifications-button"
+        className="pixel-btn pixel-btn--ghost pixel-btn--icon nav-notifications-button"
         aria-expanded={open}
-        aria-haspopup="true"
+        aria-controls="nav-notifications-panel"
         aria-label={
           requests.length
             ? `Notifications, ${requests.length} pending friend requests`
             : 'Notifications'
         }
+        title="Notifications"
+        data-sound={open ? 'menu-close' : 'menu-open'}
         onClick={() => {
           const nextOpen = !open
           setOpen(nextOpen)
           if (nextOpen) loadIncomingRequests(true)
         }}
       >
-        Notifications
-        {requests.length > 0 && (
-          <span className="nav-notification-count">{requests.length}</span>
-        )}
+        <BellIcon />
       </button>
 
+      {/* Outside the button, whose clipped corners would cut it off. */}
+      {requests.length > 0 && (
+        <span className="nav-notification-count" aria-hidden="true">
+          {requests.length > 9 ? '9+' : requests.length}
+        </span>
+      )}
+
       {open && (
-        <section className="nav-notifications-panel" aria-label="Notifications">
+        <section
+          id="nav-notifications-panel"
+          className="nav-notifications-panel px-round px-round--drop"
+          aria-label="Notifications"
+        >
           <div className="nav-notifications-heading">
             <h2>Friend requests</h2>
-            <button type="button" onClick={() => setOpen(false)}>
+            <button
+              type="button"
+              className="pixel-btn pixel-btn--ghost nav-notifications-small-btn"
+              data-sound="menu-close"
+              onClick={() => setOpen(false)}
+            >
               Close
             </button>
           </div>
 
-          {error && <p role="alert">{error}</p>}
-          {loading && <p role="status">Loading notifications...</p>}
+          {error && (
+            <p className="nav-notifications-error" role="alert">
+              {error}
+            </p>
+          )}
+          {loading && (
+            <p className="nav-notifications-note" role="status">
+              Loading notifications...
+            </p>
+          )}
           {!loading && !error && requests.length === 0 && (
-            <p>No new friend requests.</p>
+            <p className="nav-notifications-note">No new friend requests.</p>
           )}
 
-          {!loading && requests.map((request) => (
-            <div className="nav-notification-request" key={request.friendship_id}>
-              <span>@{request.username} sent you a friend request</span>
-              <div>
-                <button
-                  type="button"
-                  disabled={busyRequestId === request.friendship_id}
-                  onClick={() => respondToRequest(request, true)}
-                >
-                  Accept
-                </button>
-                <button
-                  type="button"
-                  disabled={busyRequestId === request.friendship_id}
-                  onClick={() => respondToRequest(request, false)}
-                >
-                  Decline
-                </button>
-              </div>
-            </div>
-          ))}
+          {!loading && requests.length > 0 && (
+            <ul className="nav-notifications-list">
+              {requests.map((request) => (
+                <li className="nav-notification-request" key={request.friendship_id}>
+                  <span>
+                    <strong>@{request.username}</strong> sent you a friend request
+                  </span>
+                  <div className="nav-notification-actions">
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn--gold nav-notifications-small-btn"
+                      disabled={busyRequestId === request.friendship_id}
+                      onClick={() => respondToRequest(request, true)}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn--ghost nav-notifications-small-btn"
+                      disabled={busyRequestId === request.friendship_id}
+                      onClick={() => respondToRequest(request, false)}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </div>

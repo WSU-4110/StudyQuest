@@ -63,6 +63,66 @@ export function summarizeAttempts(attempts) {
   return { played: list.length, averageScore }
 }
 
+function localDayKey(date) {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+}
+
+// Days in a row, in the player's time zone, with at least one game or quiz.
+// The streak still counts if today has nothing yet but yesterday does.
+export function countDayStreak(attempts, now = new Date()) {
+  const days = new Set(
+    (attempts ?? [])
+      .map((attempt) => new Date(attempt.completed_at))
+      .filter((date) => !Number.isNaN(date.getTime()))
+      .map(localDayKey),
+  )
+
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (!days.has(localDayKey(day))) day.setDate(day.getDate() - 1)
+
+  let streak = 0
+  while (days.has(localDayKey(day))) {
+    streak += 1
+    day.setDate(day.getDate() - 1)
+  }
+  return streak
+}
+
+// Backgrounds for the Jump back in cards, drawn from the game modes' art.
+export const JUMP_SCENES = ['dungeon', 'forest', 'desk', 'haunted']
+
+function hashText(text) {
+  let hash = 0
+  for (const char of String(text)) {
+    hash = (hash * 31 + char.codePointAt(0)) >>> 0
+  }
+  return hash
+}
+
+// One scene per card. A set keeps the same scene from visit to visit where it
+// can, and cards shown together never repeat a scene while any are left.
+export function pickJumpScenes(items, scenes = JUMP_SCENES) {
+  const used = new Set()
+  return (items ?? []).map((item) => {
+    const start = hashText(item?.set?.id) % scenes.length
+    for (let step = 0; step < scenes.length; step += 1) {
+      const scene = scenes[(start + step) % scenes.length]
+      if (!used.has(scene)) {
+        used.add(scene)
+        return scene
+      }
+    }
+    return scenes[start]
+  })
+}
+
+// The Discover page reads ?q= from the address. An empty search opens
+// Discover with every public set.
+export function getDiscoverUrl(text) {
+  const query = String(text ?? '').trim()
+  return query ? `/discover?${new URLSearchParams({ q: query })}` : '/discover'
+}
+
 export function formatCardCount(count) {
   return `${count} ${count === 1 ? 'card' : 'cards'}`
 }

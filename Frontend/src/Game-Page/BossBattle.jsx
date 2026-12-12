@@ -1,6 +1,5 @@
 import { useEffect, useReducer, useRef } from 'react'
 import bossSprite from '../assets/game-modes/boss-slime.svg'
-import heroSprite from '../assets/game-modes/hero-scholar.svg'
 import {
   BOSS_NAME,
   createBattle,
@@ -8,6 +7,8 @@ import {
   resolveRound,
 } from './bossBattleEngine.js'
 import QuestionCard from './QuestionCard.jsx'
+import PixelAvatar from '../components/PixelAvatar.jsx'
+import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getBossMaxHp } from './scoring.js'
 import {
   CORRECT_FEEDBACK_MS,
@@ -114,6 +115,7 @@ function Popup({ message, forAnim }) {
 
 function BossBattle({ questions, settings, onFinish }) {
   const bossMaxHp = getBossMaxHp(settings, questions.length)
+  const myAvatar = useMyAvatar()
   const [state, dispatch] = useReducer(reducer, { settings, bossMaxHp }, init)
   const { question, turn, stats, submitAnswer } = useGameSession(
     questions,
@@ -256,13 +258,15 @@ function BossBattle({ questions, settings, onFinish }) {
 
         <div className="battle-row player-row">
           <div className="sprite-spot">
-            <img
+            {/* The player's own avatar, with their equipped cosmetics. */}
+            <PixelAvatar
               key={`hero-${state.messageIndex}-${anim}`}
               className={heroClass}
-              src={heroSprite}
-              alt="You"
-              width={96}
-              height={96}
+              avatar={myAvatar.avatar}
+              equipped={myAvatar.equipped}
+              size={96}
+              label="You"
+              style={myAvatar.ready ? undefined : HIDDEN}
             />
             <Popup
               key={`hero-hit-${state.messageIndex}`}

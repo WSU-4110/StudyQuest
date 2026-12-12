@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import {
   getMyProfile,
@@ -13,8 +13,13 @@ import {
   getProfileAchievements,
 } from '../services/achievements.js'
 import { getLevelProgress } from '../lib/levelProgress.js'
+import useMyAvatar from '../lib/useMyAvatar.js'
+import { getPage } from '../lib/paging.js'
+import Pager from '../components/Pager.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import ProfileFriendActions from '../components/ProfileFriendActions.jsx'
+import QuizResults from '../QuizResults-Page/results.jsx'
+import Inventory from '../Inventory-Page/InventoryPage.jsx'
 
 import quizIcon from '../assets/game-modes/race-book.svg'
 import scoreIcon from '../assets/game-modes/dizzy-star.svg'
@@ -62,6 +67,22 @@ export default function ProfilePage() {
     useState('')
   const [achievementRefreshError, setAchievementRefreshError] =
     useState('')
+
+  // The open tab lives in the address (?tab=results), so the old Results
+  // and Inventory links, and the back button, land on the right tab.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+
+  // Your own avatar reloads when you equip something in the Inventory tab.
+  const myAvatar = useMyAvatar()
+
+  // Study sets show 4 at a time, with arrows for the rest.
+  const [studySetPageIndex, setStudySetPageIndex] = useState(0)
+  const studySetPage = getPage(publicStudySets, studySetPageIndex)
+
+  // Achievements page the same way.
+  const [achievementPageIndex, setAchievementPageIndex] = useState(0)
+  const achievementPage = getPage(achievements, achievementPageIndex)
 
   useEffect(() => {
     let active = true
@@ -131,6 +152,8 @@ export default function ProfilePage() {
       setIsOwnProfile(false)
 
       setPublicStudySets([])
+      setStudySetPageIndex(0)
+      setAchievementPageIndex(0)
       setStudySetsLoading(true)
       setStudySetsError('')
 
@@ -245,313 +268,432 @@ export default function ProfilePage() {
     },
   ]
 
+  const tabs = [
+    {
+      key: 'achievements',
+      label: 'Achievements',
+      count: achievementsLoading
+        ? null
+        : `${achievements.length}/${TOTAL_ACHIEVEMENTS}`,
+    },
+    {
+      key: 'sets',
+      label: 'Study Sets',
+      count: studySetsLoading ? null : publicStudySets.length,
+    },
+    // Only you can see your game results and items.
+    ...(isOwnProfile
+      ? [
+          { key: 'results', label: 'Results', count: null },
+          { key: 'inventory', label: 'Inventory', count: null },
+        ]
+      : []),
+  ]
+
+  const activeTab = tabs.some((tab) => tab.key === requestedTab)
+    ? requestedTab
+    : 'achievements'
+
+  function setActiveTab(key) {
+    setSearchParams(key === 'achievements' ? {} : { tab: key }, {
+      replace: true,
+    })
+  }
+
+  // Your own profile shows what you have on right now, so equipping in the
+  // Inventory tab updates it straight away. Until that has loaded, the
+  // profile's saved look is shown.
+  const cardAvatar = isOwnProfile && myAvatar.ready
+    ? { avatar: myAvatar.avatar, equipped: myAvatar.equipped }
+    : { avatar: profile.avatar ?? {}, equipped: profile.equipped ?? {} }
+
+  // Left and right arrows move between the tabs, like a native tab strip.
+  function handleTabKeyDown(event) {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+    if (!step) return
+    event.preventDefault()
+    const index = tabs.findIndex((tab) => tab.key === activeTab)
+    const next = tabs[(index + step + tabs.length) % tabs.length].key
+    setActiveTab(next)
+    document.getElementById(`profile-tab-${next}`)?.focus()
+  }
+
   return (
-    <div className="profile-page">
-      <h1>{isOwnProfile ? 'My Profile' : 'Player Profile'}</h1>
+    <div className="profile-page profile-view">
+      {/* The navbar already says where you are; screen readers still get it. */}
+      <h1 className="sr-only">
+        {isOwnProfile ? 'My Profile' : 'Player Profile'}
+      </h1>
 
-      <section className="profile-header">
-        <div className="profile-avatar">
-          <PixelAvatar
-            equipped={profile.equipped ?? {}}
-            size={128}
-          />
-        </div>
+      <div className="profile-layout">
+        {/* Left: who the player is, their level and their numbers. */}
+        <aside className="profile-card px-round px-round--drop">
+          <div className="profile-card-top">
+            <div className="profile-avatar px-round">
+              <PixelAvatar
+                avatar={cardAvatar.avatar}
+                equipped={cardAvatar.equipped}
+                size={96}
+              />
+            </div>
 
-        <div className="profile-information">
-          <h2>{profile.username}</h2>
+            <div className="profile-information">
+              <h2>{profile.username}</h2>
 
-          <p className="profile-title">
-            {profile.title || DEFAULT_TITLE}
-          </p>
+              <p className="profile-title">
+                {profile.title || DEFAULT_TITLE}
+              </p>
 
-          <p className="profile-level">
-            Level {profile.level}
-          </p>
+              <p className="profile-join-date">
+                Joined {joinDate}
+              </p>
 
-          <p className="profile-join-date">
-            Joined {joinDate}
-          </p>
+              {isOwnProfile && (
+                <Link
+                  to="/profile/edit"
+                  className="pixel-btn pixel-btn--gold profile-edit-link"
+                >
+                  Edit Profile
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="profile-xp">
+            <div className="profile-xp-details">
+              <span className="profile-level">
+                Level {profile.level}
+              </span>
+              <span>
+                {xpProgress.current} / {xpProgress.needed} XP
+              </span>
+            </div>
+
+            <div
+              className="pixel-progress profile-xp-bar"
+              role="progressbar"
+              aria-label="Level progress"
+              aria-valuemin={0}
+              aria-valuemax={xpProgress.needed}
+              aria-valuenow={xpProgress.current}
+            >
+              <span style={{ width: `${xpProgress.percent}%` }} />
+            </div>
+
+            <p className="profile-xp-total">
+              {profile.xp.toLocaleString()} total XP
+            </p>
+          </div>
 
           <p className="profile-bio">
             {profile.bio || 'No bio yet.'}
           </p>
 
-          {isOwnProfile ? (
-            <Link
-              to="/profile/edit"
-              className="pixel-btn pixel-btn--gold"
-            >
-              Edit Profile
-            </Link>
-          ) : (
+          {!isOwnProfile && (
             <ProfileFriendActions
               key={`${ownUserdataId}-${profile.userdata_id}`}
               ownUserdataId={ownUserdataId}
               otherUserdataId={profile.userdata_id}
             />
           )}
-        </div>
-      </section>
 
-      <section className="profile-section">
-        <h2>Experience</h2>
+          <h3 id="profile-statistics-heading" className="sr-only">
+            Stats
+          </h3>
 
-        <div className="profile-xp-details">
-          <span>Level {profile.level}</span>
-          <span>
-            {xpProgress.current} / {xpProgress.needed} XP
-          </span>
-        </div>
-
-        <div
-          className="pixel-progress profile-xp-bar"
-          role="progressbar"
-          aria-label="Level progress"
-          aria-valuemin={0}
-          aria-valuemax={xpProgress.needed}
-          aria-valuenow={xpProgress.current}
-        >
-          <span style={{ width: `${xpProgress.percent}%` }} />
-        </div>
-
-        <p>Total XP: {profile.xp.toLocaleString()}</p>
-      </section>
-
-      <section
-        className="profile-section"
-        aria-labelledby="profile-statistics-heading"
-      >
-        <h2 id="profile-statistics-heading">
-          Player Statistics
-        </h2>
-
-        <ul className="profile-statistics-grid">
-          {statistics.map((stat) => (
-            <li
-              key={stat.key}
-              className={`profile-stat-tile profile-stat-tile--${stat.key}`}
-            >
-              <img
-                className="profile-stat-icon pixel-art"
-                src={stat.icon}
-                alt=""
-              />
-
-              <span className="profile-stat-value">
-                {stat.value}
-              </span>
-
-              <span className="profile-stat-label">
-                {stat.label}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        className="profile-section"
-        aria-labelledby="profile-achievements-heading"
-        aria-busy={achievementsLoading}
-      >
-        <h2 id="profile-achievements-heading">
-          Achievement Showcase
-        </h2>
-
-        {achievementRefreshError && (
-          <p
-            className="profile-achievements-error"
-            role="alert"
+          <ul
+            className="profile-statistics-grid"
+            aria-labelledby="profile-statistics-heading"
           >
-            Achievement progress could not be refreshed.
-            Previously unlocked achievements may still be shown.
-            {' '}
-            {achievementRefreshError}
-          </p>
-        )}
-
-        {achievementsLoading ? (
-          <p
-            className="profile-achievements-message"
-            role="status"
-          >
-            Loading achievements...
-          </p>
-        ) : achievementsError ? (
-          <p
-            className="profile-achievements-error"
-            role="alert"
-          >
-            {achievementsError}
-          </p>
-        ) : (
-          <>
-            <div className="profile-achievements-progress">
-              <div className="profile-achievements-details">
-                <span>
-                  {achievements.length} of {TOTAL_ACHIEVEMENTS}
-                  {' '}achievements unlocked
-                </span>
-
-                <span>{achievementPercent}%</span>
-              </div>
-
-              <div
-                className="pixel-progress profile-achievements-bar"
-                role="progressbar"
-                aria-label="Achievement completion"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={achievementPercent}
+            {statistics.map((stat) => (
+              <li
+                key={stat.key}
+                className={`profile-stat-tile profile-stat-tile--${stat.key} px-round`}
               >
-                <span
-                  style={{
-                    width: `${achievementPercent}%`,
-                  }}
+                <img
+                  className="profile-stat-icon pixel-art"
+                  src={stat.icon}
+                  alt=""
                 />
-              </div>
-            </div>
 
-            {achievements.length === 0 ? (
-              <div className="profile-achievements-empty">
-                <p>
-                  {isOwnProfile
-                    ? 'You have not unlocked any achievements yet.'
-                    : 'This player has not unlocked any achievements yet.'}
-                </p>
+                <span className="profile-stat-text">
+                  <span className="profile-stat-value">
+                    {stat.value}
+                  </span>
 
-                {isOwnProfile && (
-                  <p>
-                    Complete quizzes, play games, level up,
-                    and create study sets to earn achievements.
-                  </p>
-                )}
-              </div>
-            ) : (
-              <ul className="profile-achievements-grid">
-                {achievements.map((achievement) => (
-                  <li
-                    key={achievement.achievement_id}
-                    className="profile-achievement-card"
-                  >
-                    <img
-                      className="profile-achievement-icon pixel-art"
-                      src={
-                        ACHIEVEMENT_ICONS[
-                          achievement.achievement_id
-                        ] ?? scoreIcon
-                      }
-                      alt=""
-                    />
+                  <span className="profile-stat-label">
+                    {stat.label}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </aside>
 
-                    <h3>{achievement.name}</h3>
-
-                    <p className="profile-achievement-description">
-                      {achievement.description}
-                    </p>
-
-                    <div className="profile-achievement-title">
-                      <small>Title unlocked</small>
-
-                      <span>{achievement.title}</span>
-                    </div>
-
-                    <small className="profile-achievement-date">
-                      Unlocked{' '}
-                      {new Date(
-                        achievement.unlocked_at
-                      ).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
-      </section>
-
-      <section
-        className="profile-section"
-        aria-labelledby="profile-study-sets-heading"
-        aria-busy={studySetsLoading}
-      >
-        <h2 id="profile-study-sets-heading">
-          Public Study Sets
-        </h2>
-
-        {studySetsLoading ? (
-          <p className="profile-study-sets-message" role="status">
-            Loading public study sets...
-          </p>
-        ) : studySetsError ? (
-          <p className="profile-study-sets-error" role="alert">
-            {studySetsError}
-          </p>
-        ) : publicStudySets.length === 0 ? (
-          <div className="profile-study-sets-empty">
-            <p>
-              {isOwnProfile
-                ? 'You have no public study sets yet.'
-                : 'This player has no public study sets yet.'}
-            </p>
-
-            {isOwnProfile && (
-              <Link
-                to="/studysets"
-                className="pixel-btn"
+        {/* Right: achievements and study sets, one tab at a time. */}
+        <div className="profile-main">
+          <div
+            className="profile-tabs"
+            role="tablist"
+            aria-label="Profile sections"
+          >
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                id={`profile-tab-${tab.key}`}
+                type="button"
+                role="tab"
+                className="profile-tab px-round px-round--raise"
+                aria-selected={activeTab === tab.key}
+                aria-controls={`profile-panel-${tab.key}`}
+                tabIndex={activeTab === tab.key ? 0 : -1}
+                onClick={() => setActiveTab(tab.key)}
+                onKeyDown={handleTabKeyDown}
               >
-                My Study Sets
-              </Link>
-            )}
+                {tab.label}
+                {tab.count !== null && (
+                  <span className="profile-tab-count">
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
-        ) : (
-          <>
-            <p className="profile-study-sets-count">
-              {formatCount(publicStudySets.length, 'public study set')}
-            </p>
 
-            <ul className="profile-study-sets-grid">
-              {publicStudySets.map((set) => (
-                <li
-                  key={set.id}
-                  className="profile-study-set-card"
-                >
-                  <h3>{set.title}</h3>
+          <section
+            id="profile-panel-achievements"
+            className="profile-section profile-panel px-round px-round--drop"
+            role="tabpanel"
+            aria-labelledby="profile-tab-achievements"
+            aria-busy={achievementsLoading}
+            hidden={activeTab !== 'achievements'}
+          >
+            {achievementRefreshError && (
+              <p
+                className="profile-achievements-error px-round"
+                role="alert"
+              >
+                Achievement progress could not be refreshed.
+                Previously unlocked achievements may still be shown.
+                {' '}
+                {achievementRefreshError}
+              </p>
+            )}
 
-                  {set.subject && (
-                    <p className="profile-study-set-subject">
-                      {set.subject}
+            {achievementsLoading ? (
+              <p
+                className="profile-achievements-message"
+                role="status"
+              >
+                Loading achievements...
+              </p>
+            ) : achievementsError ? (
+              <p
+                className="profile-achievements-error px-round"
+                role="alert"
+              >
+                {achievementsError}
+              </p>
+            ) : (
+              <>
+                <div className="profile-achievements-progress">
+                  <div className="profile-achievements-details">
+                    <span>
+                      {achievements.length} of {TOTAL_ACHIEVEMENTS}
+                      {' '}achievements unlocked
+                    </span>
+
+                    <span>{achievementPercent}%</span>
+                  </div>
+
+                  <div
+                    className="pixel-progress profile-achievements-bar"
+                    role="progressbar"
+                    aria-label="Achievement completion"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={achievementPercent}
+                  >
+                    <span
+                      style={{
+                        width: `${achievementPercent}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {achievements.length === 0 ? (
+                  <div className="profile-achievements-empty px-clip">
+                    <p>
+                      {isOwnProfile
+                        ? 'You have not unlocked any achievements yet.'
+                        : 'This player has not unlocked any achievements yet.'}
                     </p>
-                  )}
 
-                  <p className="profile-study-set-meta">
-                    {formatCount(set.questionCount, 'question')}
-                    {' \u00B7 '}
-                    {formatCount(set.playCount, 'play')}
-                  </p>
+                    {isOwnProfile && (
+                      <p>
+                        Complete quizzes, play games, level up,
+                        and create study sets to earn achievements.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <ul className="profile-achievements-grid">
+                      {achievementPage.items.map((achievement) => (
+                        <li
+                          key={achievement.achievement_id}
+                          className="profile-achievement-card px-round"
+                        >
+                          <img
+                            className="profile-achievement-icon pixel-art"
+                            src={
+                              ACHIEVEMENT_ICONS[
+                                achievement.achievement_id
+                              ] ?? scoreIcon
+                            }
+                            alt=""
+                          />
 
-                  {set.tags.length > 0 && (
-                    <ul
-                      className="profile-study-set-tags"
-                      aria-label="Tags"
-                    >
-                      {set.tags.map((tag, index) => (
-                        <li key={`${tag}-${index}`}>
-                          {tag}
+                          <div className="profile-achievement-text">
+                            <h3>{achievement.name}</h3>
+
+                            <p className="profile-achievement-description">
+                              {achievement.description}
+                            </p>
+
+                            <p className="profile-achievement-meta">
+                              <span className="profile-achievement-title">
+                                Title: {achievement.title}
+                              </span>
+                              {' \u00B7 '}
+                              {new Date(
+                                achievement.unlocked_at
+                              ).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })}
+                            </p>
+                          </div>
                         </li>
                       ))}
                     </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
+
+                    <Pager
+                      label="Achievements"
+                      page={achievementPage.page}
+                      pageCount={achievementPage.pageCount}
+                      onChange={setAchievementPageIndex}
+                    />
+                  </>
+                )}
+              </>
+            )}
+          </section>
+
+          <section
+            id="profile-panel-sets"
+            className="profile-section profile-panel px-round px-round--drop"
+            role="tabpanel"
+            aria-labelledby="profile-tab-sets"
+            aria-busy={studySetsLoading}
+            hidden={activeTab !== 'sets'}
+          >
+            {studySetsLoading ? (
+              <p className="profile-study-sets-message" role="status">
+                Loading public study sets...
+              </p>
+            ) : studySetsError ? (
+              <p className="profile-study-sets-error px-round" role="alert">
+                {studySetsError}
+              </p>
+            ) : publicStudySets.length === 0 ? (
+              <div className="profile-study-sets-empty px-clip">
+                <p>
+                  {isOwnProfile
+                    ? 'You have no public study sets yet.'
+                    : 'This player has no public study sets yet.'}
+                </p>
+
+                {isOwnProfile && (
+                  <Link
+                    to="/studysets"
+                    className="pixel-btn"
+                  >
+                    My Study Sets
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <>
+                <ul className="profile-study-sets-grid">
+                  {studySetPage.items.map((set) => (
+                    <li key={set.id}>
+                      <Link
+                        to={`/discover/${set.id}`}
+                        className="profile-study-set-card px-round"
+                      >
+                        <h3>{set.title}</h3>
+
+                        <p className="profile-study-set-meta">
+                          {set.subject && `${set.subject} \u00B7 `}
+                          {formatCount(set.questionCount, 'question')}
+                          {' \u00B7 '}
+                          {formatCount(set.playCount, 'play')}
+                        </p>
+
+                        {set.tags.length > 0 && (
+                          <ul
+                            className="profile-study-set-tags"
+                            aria-label="Tags"
+                          >
+                            {set.tags.map((tag, index) => (
+                              <li key={`${tag}-${index}`} className="px-round">
+                                {tag}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                <Pager
+                  label="Study sets"
+                  page={studySetPage.page}
+                  pageCount={studySetPage.pageCount}
+                  onChange={setStudySetPageIndex}
+                />
+              </>
+            )}
+          </section>
+
+          {/* These two load only when opened. */}
+          {activeTab === 'results' && (
+            <section
+              id="profile-panel-results"
+              className="profile-section profile-panel px-round px-round--drop"
+              role="tabpanel"
+              aria-labelledby="profile-tab-results"
+            >
+              <QuizResults />
+            </section>
+          )}
+
+          {activeTab === 'inventory' && (
+            <section
+              id="profile-panel-inventory"
+              className="profile-section profile-panel px-round px-round--drop"
+              role="tabpanel"
+              aria-labelledby="profile-tab-inventory"
+            >
+              <Inventory />
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

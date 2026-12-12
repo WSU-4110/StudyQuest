@@ -205,8 +205,9 @@ describe('QuizResultsPage.loadResults', () => {
 
     render(<QuizResultsPage />)
 
-    expect(await screen.findByText(/Biology 101/)).toHaveTextContent('Practice quiz')
-    expect(screen.getByText(/correct: 8 of 10/i)).toBeInTheDocument()
+    const row = (await screen.findByText('Biology 101')).closest('li')
+    expect(row).toHaveTextContent('Practice quiz')
+    expect(row).toHaveTextContent('8/10')
     expect(supabase.from).toHaveBeenCalledWith('game_attempts')
     expect(limit).toHaveBeenCalledWith(50)
   })

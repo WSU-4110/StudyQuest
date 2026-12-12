@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabaseClient.js'
 
 const PROFILE_FIELDS =
-  'user_id, userdata_id, username, bio, xp, level, joined_at, quizzes_taken, games_played, average_score, best_streak, equipped, title'
+  'user_id, userdata_id, username, bio, xp, level, joined_at, quizzes_taken, games_played, average_score, best_streak, equipped, title, avatar'
 
 // Retrieve the currently signed-in user's profile.
 export async function getMyProfile() {

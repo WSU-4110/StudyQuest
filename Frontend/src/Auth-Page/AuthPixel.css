@@ -60,13 +60,15 @@
   color: var(--px-ink);
 }
 
+/* Inputs and notices use the rounded pixel corners (.px-round in
+   StudyQuest-pixel.css), so their colours are --r-* properties. */
 .auth-pixel .auth-input {
+  --r-fill: var(--px-bg-deep);
+  --r-line: var(--px-border);
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
   box-sizing: border-box;
-  background: var(--px-bg-deep);
-  border: 3px solid var(--px-border);
   border-radius: 0;
   box-shadow: inset 3px 3px 0 0 rgba(0, 0, 0, 0.35);
   color: var(--px-ink);
@@ -80,13 +82,13 @@
 }
 
 .auth-pixel .auth-input:hover {
-  border-color: var(--px-border-bright);
+  --r-line: var(--px-border-bright);
 }
 
+/* An outline would be cut off by the corners; the border turns gold. */
 .auth-pixel .auth-input:focus-visible {
-  outline: 3px solid var(--px-gold);
-  outline-offset: 2px;
-  border-color: var(--px-gold);
+  --r-line: var(--px-gold);
+  outline: none;
 }
 
 .auth-pixel .auth-hint {
@@ -120,7 +122,6 @@
 
 .auth-pixel .auth-notice {
   padding: 12px 16px;
-  border: 3px solid;
   color: var(--px-ink);
   text-align: left;
   line-height: 1.4;
@@ -128,13 +129,13 @@
 }
 
 .auth-pixel .auth-notice--error {
-  border-color: #ff8d7d;
-  background: rgba(255, 141, 125, 0.12);
+  --r-line: #ff8d7d;
+  --r-fill: rgba(255, 141, 125, 0.12);
 }
 
 .auth-pixel .auth-notice--ok {
-  border-color: var(--px-mint);
-  background: rgba(110, 231, 168, 0.12);
+  --r-line: var(--px-mint);
+  --r-fill: rgba(110, 231, 168, 0.12);
 }
 
 /* Buttons */

@@ -29,9 +29,7 @@
   white-space: nowrap;
 }
 
-.sq-nav-brand:focus-visible,
-.sq-nav-link:focus-visible,
-.sq-nav-toggle:focus-visible {
+.sq-nav-brand:focus-visible {
   outline: 3px solid var(--px-gold);
   outline-offset: 3px;
 }
@@ -46,10 +44,17 @@
   list-style: none;
 }
 
+/* Links, the coin count, the menu button and the avatar use the rounded
+   pixel corners (.px-round in StudyQuest-pixel.css), so their colours are
+   --r-* properties. A link is see-through until hovered or active. */
 .sq-nav-link {
+  --r-s: 2px;
+  --r-e: 3px;
+  --r-fill: transparent;
+  --r-line: transparent;
+  --r-drop: transparent;
   display: block;
   padding: 8px 12px;
-  border: 2px solid transparent;
   font-family: var(--font-pixel);
   font-size: 1rem;
   color: var(--px-muted);
@@ -57,15 +62,23 @@
 }
 
 .sq-nav-link:hover {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-surface);
   color: var(--px-ink);
-  background: var(--px-surface);
 }
 
 .sq-nav-link.active {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+  --r-drop: var(--px-shadow);
   color: var(--px-ink);
-  background: var(--px-surface);
-  border-color: var(--px-border);
-  box-shadow: 0 3px 0 0 var(--px-shadow);
+}
+
+/* Outlines would be cut off by the corners, so focus turns the border gold. */
+.sq-nav-link:focus-visible,
+.sq-nav-toggle:focus-visible {
+  --r-line: var(--px-gold);
+  outline: none;
 }
 
 /* Level, coins and account */
@@ -106,9 +119,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   padding: 4px 10px;
-  background: var(--px-surface);
-  border: 2px solid var(--px-shadow);
+  --r-s: 2px;
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-shadow);
   font-family: var(--font-pixel);
   font-weight: 700;
   color: var(--px-ink);
@@ -141,9 +156,9 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  background: var(--px-surface);
-  border: 3px solid var(--px-border);
-  box-shadow: 0 3px 0 0 var(--px-shadow);
+  --r-e: 3px;
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
   cursor: pointer;
 }
 
@@ -226,6 +241,112 @@
   width: 100%;
 }
 
+/* Notifications: a bell with a count badge, opening a panel of friend
+   requests under it. */
+
+.nav-notifications {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.nav-notifications-button[aria-expanded='true'] {
+  --r-fill: var(--px-surface-raised);
+  --r-line: var(--px-gold);
+}
+
+.nav-notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 1;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border: 2px solid var(--px-bg-deep);
+  background: #e5484d;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.nav-notifications-panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(320px, calc(100vw - 24px));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  box-sizing: border-box;
+  --r-fill: var(--px-bg);
+  --r-line: var(--px-border);
+  --r-drop: var(--px-shadow);
+  color: var(--px-ink);
+}
+
+.nav-notifications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nav-notifications-heading h2 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  color: var(--px-gold);
+}
+
+.pixel-btn.nav-notifications-small-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.nav-notifications-note,
+.nav-notifications-error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--px-muted);
+}
+
+.nav-notifications-error {
+  color: #ff8d7d;
+}
+
+.nav-notifications-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-notification-request {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 2px solid var(--px-surface);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.nav-notification-request strong {
+  color: var(--px-ink);
+}
+
+.nav-notification-actions {
+  display: flex;
+  gap: 8px;
+}
+
 /* Narrow desktop windows: tighten up so everything still fits in one row */
 @media (max-width: 1000px) {
   .sq-nav {
@@ -234,10 +355,6 @@
 
   .sq-nav-brand {
     font-size: 1.35rem;
-  }
-
-  .sq-nav-coins {
-    flex-shrink: 0;
   }
 
   .sq-nav-link {
@@ -277,6 +394,15 @@
     display: inline-flex;
   }
 
+  /* Full width under the navbar, since the bell sits mid-row here. */
+  .nav-notifications-panel {
+    position: fixed;
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
   .sq-nav-menu:not([hidden]) {
     display: block;
   }
@@ -286,15 +412,4 @@
   .sq-nav-toggle-bars span {
     transition: none;
   }
-}
-
-.sq-nav-avatar {
-  display: flex;
-  align-items: center;
-  padding: 2px;
-  border: 2px solid transparent;
-}
-.sq-nav-avatar:hover,
-.sq-nav-avatar:focus-visible {
-  border-color: #f5b301;
 }

@@ -3,17 +3,22 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { ensureUserProfile } from '../lib/userProfile.js'
 import { supabase } from '../lib/supabaseClient.js'
 
-function FriendsSearch() {
+export const MIN_PLAYER_QUERY = 2
+
+// Player search results under the home page search box, with buttons to add,
+// accept, decline or remove friends, then your friend requests and friends.
+// `search` is { term, id }: each new id runs the search again.
+function FriendsSearch({ search, onClose }) {
   const { session } = useAuth()
   const [ownUserdataId, setOwnUserdataId] = useState(null)
   const [friendships, setFriendships] = useState([])
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState([])
-  const [open, setOpen] = useState(false)
+  const [outcome, setOutcome] = useState({ id: null, results: [], error: '' })
   const [busy, setBusy] = useState(false)
-  const [isSearching, setIsSearching] = useState(false)
-  const [hasSearched, setHasSearched] = useState(false)
   const [error, setError] = useState('')
+
+  const term = search.term
+  const tooShort = term.length < MIN_PLAYER_QUERY
+  const isSearching = !tooShort && outcome.id !== search.id
 
   async function refreshFriendships() {
     const { data, error: requestError } = await supabase.rpc('get_my_friendships')
@@ -56,35 +61,32 @@ function FriendsSearch() {
     }
   }, [session?.user?.id])
 
-  async function search(event) {
-    event.preventDefault()
-    setOpen(true)
-    setError('')
-    setResults([])
+  useEffect(() => {
+    if (!session || tooShort) return
 
-    const term = query.trim()
-    if (term.length < 2) {
-      setHasSearched(false)
-      setError('Enter at least 2 characters to search.')
-      return
+    let cancelled = false
+
+    async function run() {
+      try {
+        const { data, error: searchError } = await supabase.rpc('search_users', {
+          p_query: term,
+        })
+
+        if (searchError) throw searchError
+        if (!cancelled) setOutcome({ id: search.id, results: data ?? [], error: '' })
+      } catch (searchError) {
+        if (!cancelled) {
+          setOutcome({ id: search.id, results: [], error: searchError.message })
+        }
+      }
     }
 
-    setHasSearched(true)
-    setIsSearching(true)
+    run()
 
-    try {
-      const { data, error: searchError } = await supabase.rpc('search_users', {
-        p_query: term,
-      })
-
-      if (searchError) throw searchError
-      setResults(data ?? [])
-    } catch (searchError) {
-      setError(searchError.message)
-    } finally {
-      setIsSearching(false)
+    return () => {
+      cancelled = true
     }
-  }
+  }, [search.id])
 
   async function runAction(action, user, relation) {
     setBusy(true)
@@ -133,19 +135,29 @@ function FriendsSearch() {
 
   if (!session) return null
 
+  const results = outcome.id === search.id ? outcome.results : []
+  const searchError = outcome.id === search.id ? outcome.error : ''
   const incoming = friendships.filter(
     (item) => item.status === 'pending' && item.direction === 'received',
   )
   const accepted = friendships.filter((item) => item.status === 'accepted')
 
-  function renderAction(user) {
+  function renderAction(user, username) {
     const relation = friendships.find(
       (item) => item.other_userdata_id === user.userdata_id,
     )
+    const gold = 'pixel-btn pixel-btn--gold player-search-btn'
+    const ghost = 'pixel-btn pixel-btn--ghost player-search-btn'
 
     if (!relation) {
       return (
-        <button disabled={busy || !ownUserdataId} onClick={() => runAction('send', user)}>
+        <button
+          type="button"
+          className={gold}
+          aria-label={`Add @${username} as a friend`}
+          disabled={busy || !ownUserdataId}
+          onClick={() => runAction('send', user)}
+        >
           Add
         </button>
       )
@@ -153,8 +165,14 @@ function FriendsSearch() {
 
     if (relation.status === 'accepted') {
       return (
-        <button disabled={busy} onClick={() => runAction('remove', user, relation)}>
-          Remove friend
+        <button
+          type="button"
+          className={ghost}
+          aria-label={`Remove @${username} from your friends`}
+          disabled={busy}
+          onClick={() => runAction('remove', user, relation)}
+        >
+          Remove
         </button>
       )
     }
@@ -162,92 +180,111 @@ function FriendsSearch() {
     if (relation.status === 'pending' && relation.direction === 'received') {
       return (
         <>
-          <button disabled={busy} onClick={() => runAction('accept', user, relation)}>
+          <button
+            type="button"
+            className={gold}
+            aria-label={`Accept @${username}'s friend request`}
+            disabled={busy}
+            onClick={() => runAction('accept', user, relation)}
+          >
             Accept
           </button>
-          <button disabled={busy} onClick={() => runAction('decline', user, relation)}>
+          <button
+            type="button"
+            className={ghost}
+            aria-label={`Decline @${username}'s friend request`}
+            disabled={busy}
+            onClick={() => runAction('decline', user, relation)}
+          >
             Decline
           </button>
         </>
       )
     }
 
-    if (relation.status === 'pending') return <span>Request sent</span>
-    return <span>Unavailable</span>
+    if (relation.status === 'pending') {
+      return <span className="player-search-status">Request sent</span>
+    }
+    return <span className="player-search-status">Unavailable</span>
+  }
+
+  function renderRow(key, user, username) {
+    return (
+      <li className="player-search-row" key={key}>
+        <span className="player-search-initial px-round" aria-hidden="true">
+          {username.charAt(0).toUpperCase()}
+        </span>
+        <span className="player-search-name">@{username}</span>
+        <span className="player-search-actions">{renderAction(user, username)}</span>
+      </li>
+    )
   }
 
   return (
-    <div className="friend-search">
-      <form className="friend-search-form" onSubmit={search}>
-        <input
-          aria-label="Search users by username"
-          placeholder="Search users..."
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onFocus={() => setOpen(true)}
-        />
-        <button type="submit" disabled={isSearching}>
-          {isSearching ? 'Searching...' : 'Search'}
+    <section
+      className="player-search pixel-panel px-round px-round--drop"
+      aria-label="Player search results"
+    >
+      <div className="player-search-head">
+        <h2 className="player-search-title">
+          {tooShort ? 'Search players' : `Players matching "${term}"`}
+        </h2>
+        <button
+          type="button"
+          className="pixel-btn pixel-btn--ghost player-search-btn"
+          onClick={onClose}
+        >
+          Close
         </button>
-      </form>
+      </div>
 
-      {open && (
-        <section className="friend-search-panel" aria-label="Friends and search results">
-          <button type="button" className="friend-search-close" onClick={() => setOpen(false)}>
-            Close
-          </button>
-
-          {error && <p role="alert">{error}</p>}
-          {isSearching && <p role="status">Searching usernames...</p>}
-          {hasSearched && !isSearching && !error && results.length === 0 && (
-            <p>No users found matching "{query.trim()}".</p>
-          )}
-
-          {incoming.length > 0 && (
-            <div>
-              <h3>Incoming requests</h3>
-              {incoming.map((item) => (
-                <div className="friend-search-row" key={item.friendship_id}>
-                  <span>{item.username}</span>
-                  <span>{renderAction({ userdata_id: item.other_userdata_id })}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {accepted.length > 0 && (
-            <div>
-              <h3>Friends</h3>
-              {accepted.map((item) => (
-                <div className="friend-search-row" key={item.friendship_id}>
-                  <span>{item.username}</span>
-                  <span>{renderAction({ userdata_id: item.other_userdata_id })}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {results.length > 0 && (
-            <div className="friend-search-results">
-              <h3>Search results</h3>
-              {results.map((user) => (
-                <article className="friend-search-preview" key={user.userdata_id}>
-                  <div className="friend-search-avatar" aria-hidden="true">
-                    {user.username.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="friend-search-preview-username">
-                    @{user.username}
-                  </span>
-                  <div className="friend-search-preview-action">
-                    {renderAction(user)}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
+      {(error || searchError) && (
+        <p className="player-search-error" role="alert">
+          {error || searchError}
+        </p>
       )}
-    </div>
+      {tooShort && (
+        <p className="player-search-note">
+          Enter at least {MIN_PLAYER_QUERY} characters to search.
+        </p>
+      )}
+      {isSearching && (
+        <p className="player-search-note" role="status">
+          Searching usernames...
+        </p>
+      )}
+      {!tooShort && !isSearching && !searchError && results.length === 0 && (
+        <p className="player-search-note">No players found matching "{term}".</p>
+      )}
+
+      {results.length > 0 && (
+        <ul className="player-search-list">
+          {results.map((user) => renderRow(user.userdata_id, user, user.username))}
+        </ul>
+      )}
+
+      {incoming.length > 0 && (
+        <>
+          <h3 className="player-search-subtitle">Friend requests</h3>
+          <ul className="player-search-list">
+            {incoming.map((item) =>
+              renderRow(item.friendship_id, { userdata_id: item.other_userdata_id }, item.username),
+            )}
+          </ul>
+        </>
+      )}
+
+      {accepted.length > 0 && (
+        <>
+          <h3 className="player-search-subtitle">Your friends</h3>
+          <ul className="player-search-list">
+            {accepted.map((item) =>
+              renderRow(item.friendship_id, { userdata_id: item.other_userdata_id }, item.username),
+            )}
+          </ul>
+        </>
+      )}
+    </section>
   )
 }
 
