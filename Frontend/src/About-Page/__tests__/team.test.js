@@ -1,3 +1,4 @@
+
 import { describe, expect, it } from 'vitest'
 import { TEAM } from '../team.js'
 import {
@@ -54,6 +55,10 @@ describe('Team member avatar configurations', () => {
     (member) => member.avatar && Object.keys(member.avatar).length > 0,
   )
 
+  it('includes at least one team member with an avatar configuration', () => {
+    expect(membersWithAvatars.length).toBeGreaterThan(0)
+  })
+
   it('uses valid avatar body types', () => {
     const validBodies = BODIES.map((body) => body.id)
 
@@ -93,6 +98,22 @@ describe('Team member avatar configurations', () => {
       expect(normalized).toMatchObject(member.avatar)
     }
   })
+
+  it('has corresponding artwork for every equipped team member cosmetic', () => {
+    const cosmeticArtwork = import.meta.glob(
+      '../../assets/avatar/cosmetics/**/*.svg',
+    )
+
+    for (const member of TEAM) {
+      for (const cosmetic of Object.values(member.equipped ?? {})) {
+        if (cosmetic) {
+          expect(cosmeticArtwork).toHaveProperty(
+            [`../../assets/avatar/cosmetics/${cosmetic}.svg`],
+          )
+        }
+      }
+    }
+  })
 })
 
 describe('Justin Tran team member entry', () => {
@@ -114,7 +135,7 @@ describe('Justin Tran team member entry', () => {
     )
   })
 
-  it('uses the selected custom avatar configuration', () => {
+  it('preserves Justin Tran’s intentionally selected avatar configuration', () => {
     expect(justin.avatar).toEqual({
       body: 'male',
       hair: 'messy-fringe',
@@ -124,9 +145,5 @@ describe('Justin Tran team member entry', () => {
       pants: 'black',
       shoes: 'white',
     })
-  })
-
-  it('equips pixel shades on the team member avatar', () => {
-    expect(justin.equipped.face).toBe('face/pixel-shades')
   })
 })

@@ -59,7 +59,7 @@ export const TEAM = [
       'Player profiles',
       'Achievements and titles',
       'Database development',
-      'Unit tests and CI',
+      'XP and currency tests',
     ],
   },
 ]
