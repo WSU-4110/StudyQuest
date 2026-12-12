@@ -48,6 +48,10 @@ create table users(
   quiz_id integer not null unique references quiz_attempts(quiz_id)
 );
 
+-- Avatar customization (see migrations/20261205_add_avatar_to_users.sql)
+alter table public.users
+add column if not exists avatar jsonb not null default '{}'::jsonb;
+
 -- Track completed activities that have received rewards.
 -- A completion ID can only receive rewards once.
 create table if not exists public.reward_completions (
