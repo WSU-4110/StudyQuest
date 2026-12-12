@@ -16,6 +16,7 @@ import { getLevelProgress } from '../lib/levelProgress.js'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import ProfileFriendActions from '../components/ProfileFriendActions.jsx'
 
+
 import quizIcon from '../assets/game-modes/race-book.svg'
 import scoreIcon from '../assets/game-modes/dizzy-star.svg'
 import streakIcon from '../assets/game-modes/rule-flame.svg'
@@ -44,6 +45,7 @@ export default function ProfilePage() {
   const { username } = useParams()
   const { session } = useAuth()
   const userId = session?.user?.id
+  
 
   const [profile, setProfile] = useState(null)
   const [isOwnProfile, setIsOwnProfile] = useState(false)
@@ -252,6 +254,7 @@ export default function ProfilePage() {
       <section className="profile-header">
         <div className="profile-avatar">
           <PixelAvatar
+            avatar={profile.avatar}
             equipped={profile.equipped ?? {}}
             size={128}
           />

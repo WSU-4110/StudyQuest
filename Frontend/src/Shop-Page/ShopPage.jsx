@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import { getPlayerRewards } from '../services/rewards.js'
+import useMyAvatar from '../lib/useMyAvatar.js'
 import {
   equipItem,
   getUserId,
@@ -19,6 +20,8 @@ import './ShopPage.css'
 export default function ShopPage() {
   const { session } = useAuth()
   const authId = session?.user?.id ?? null
+  const { avatar } = useMyAvatar()
+  
 
   const [items, setItems] = useState([])
   const [owned, setOwned] = useState(new Set())
@@ -98,7 +101,7 @@ export default function ShopPage() {
               key={item.id}
               className={`shop-card rarity-${item.rarity}${locked ? ' is-locked' : ''}`}
             >
-              <PixelAvatar equipped={preview} size={96} />
+              <PixelAvatar avatar={avatar} equipped={preview} size={96} />
               <h2>{item.name}</h2>
               <p className="shop-rarity">{item.rarity}</p>
 

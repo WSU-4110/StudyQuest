@@ -21,6 +21,7 @@ import ShopPage from './Shop-Page/ShopPage.jsx'
 import InventoryPage from './Inventory-Page/InventoryPage.jsx'
 import ProfilePage from './Profile-Page/ProfilePage.jsx'
 import EditProfilePage from './Profile-Page/EditProfilePage.jsx'
+import AvatarPage from './Avatar-Page/AvatarPage.jsx'
 import './App.css'
 
 function RedirectToStudySet() {
@@ -92,6 +93,14 @@ function App() {
               element={
                 <RequireAuth>
                   <InventoryPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/avatar"
+              element={
+                <RequireAuth>
+                  <AvatarPage />
                 </RequireAuth>
               }
             />

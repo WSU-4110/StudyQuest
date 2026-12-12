@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import useMyAvatar from '../lib/useMyAvatar.js'
 import {
   equipItem,
   getUserId,
@@ -26,6 +27,7 @@ const SLOT_LABELS = {
 export default function InventoryPage() {
   const { session } = useAuth()
   const authId = session?.user?.id ?? null
+  const { avatar } = useMyAvatar()
 
   const [inventory, setInventory] = useState([])
   const [equippedRows, setEquippedRows] = useState([])
@@ -76,9 +78,14 @@ export default function InventoryPage() {
     <section className="inventory-page">
       <header className="inventory-header">
         <h1>Inventory</h1>
-        <Link className="pixel-btn pixel-btn--gold" to="/shop">
-          Shop
-        </Link>
+        <div>
+          <Link className="pixel-btn pixel-btn--ghost" to="/avatar">
+            Edit character
+          </Link>{' '}
+          <Link className="pixel-btn pixel-btn--gold" to="/shop">
+            Shop
+          </Link>
+        </div>
       </header>
 
       <p className="inventory-message" role="status">
@@ -87,7 +94,7 @@ export default function InventoryPage() {
 
       <div className="inventory-layout">
         <div className="inventory-preview">
-          <PixelAvatar equipped={equippedAssets} size={192} />
+          <PixelAvatar avatar={avatar} equipped={equippedAssets} size={192} />
           <p>Equipped: {equippedRows.length}</p>
         </div>
 
@@ -111,6 +118,7 @@ export default function InventoryPage() {
                       className={`inventory-card rarity-${item.rarity}${isEquipped ? ' is-equipped' : ''}`}
                     >
                       <PixelAvatar
+                        avatar={avatar}
                         equipped={item.asset ? { [item.slot]: item.asset } : {}}
                         size={64}
                       />

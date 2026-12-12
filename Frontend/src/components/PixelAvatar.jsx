@@ -1,3 +1,6 @@
+import { avatarCssVars, normalizeAvatar } from '../lib/avatarSwatches.js'
+import './PixelAvatar.css'
+
 const svgs = import.meta.glob('../assets/avatar/**/*.svg', {
   query: '?raw',
   import: 'default',
@@ -6,12 +9,12 @@ const svgs = import.meta.glob('../assets/avatar/**/*.svg', {
 
 const art = (path) => svgs[`../assets/avatar/${path}.svg`] ?? ''
 
-// avatar:   users.avatar JSON (body, hair); {} falls back to defaults
+// avatar:   users.avatar JSON; missing or unknown values fall back to defaults
 // equipped: { hat: 'head/crown', face: 'face/sunglasses', back: 'back/cape' }
 // size:     use a multiple of 32 to keep the pixels sharp
-export default function PixelAvatar({ avatar = {}, equipped = {}, size = 64, style }) {
-  const body = avatar.body === 'male' ? 'male' : 'female'
-  const hair = avatar.hair ?? (body === 'male' ? 'short' : 'wavy')
+export default function PixelAvatar({ avatar, equipped = {}, size = 64, style }) {
+  const look = normalizeAvatar(avatar)
+  const { body, hair } = look
   const hairPath = equipped.hat ? `hair/under-hat/${hair}` : `hair/${hair}`
 
   // bottom first; the cape sits behind the body
@@ -35,7 +38,7 @@ export default function PixelAvatar({ avatar = {}, equipped = {}, size = 64, sty
       shapeRendering="crispEdges"
       role="img"
       aria-label="Player avatar"
-      style={{ imageRendering: 'pixelated', ...style }}
+      style={{ imageRendering: 'pixelated', ...avatarCssVars(look), ...style }}
     >
       {layers
         .filter(([, path]) => path && art(path))

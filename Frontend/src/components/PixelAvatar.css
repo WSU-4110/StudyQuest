@@ -1,0 +1,21 @@
+/* Recolors the layered avatar art. Several layers reuse tone names, so every
+   rule is scoped to its layer. Outline tones on skin, pants and shirt, and the
+   ground shadow, stay fixed. */
+
+.avatar [data-layer='skin'] [data-tone='base']      { fill: var(--skin-base); }
+.avatar [data-layer='skin'] [data-tone='highlight'] { fill: var(--skin-highlight); }
+.avatar [data-layer='skin'] [data-tone='shade']     { fill: var(--skin-shade); }
+.avatar [data-layer='skin'] [data-tone='mouth']     { fill: var(--skin-eyes); }
+
+.avatar [data-layer='eyes'] [data-tone='lash']      { fill: var(--skin-eyes); }
+
+.avatar [data-layer='pants'] [data-tone='base']     { fill: var(--pants-base); }
+.avatar [data-layer='pants'] [data-tone='boots']    { fill: var(--shoes-base); }
+
+.avatar [data-layer='shirt'] [data-tone='base']     { fill: var(--shirt-base); }
+.avatar [data-layer='shirt'] [data-tone='shade']    { fill: var(--shirt-shade); }
+
+.avatar [data-layer='hair'] [data-tone='outline']   { fill: var(--hair-outline); }
+.avatar [data-layer='hair'] [data-tone='base']      { fill: var(--hair-base); }
+.avatar [data-layer='hair'] [data-tone='shade']     { fill: var(--hair-shade); }
+.avatar [data-layer='hair'] [data-tone='highlight'] { fill: var(--hair-highlight); }

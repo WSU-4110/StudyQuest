@@ -110,9 +110,9 @@ export function playSound(name, { delayMs = 0 } = {}) {
   else load(name).then(start).catch(() => {})
 }
 
-// The signed-in home page and the game screens.
+// The signed-in home page, the avatar screen and the game screens.
 export function isSoundPage(pathname) {
-  return /^\/home\/?$|^\/studysets\/[^/]+\/play\/[^/]+\/?$/.test(pathname)
+  return /^\/home\/?$|^\/avatar\/?$|^\/studysets\/[^/]+\/play\/[^/]+\/?$/.test(pathname)
 }
 
 // Buttons and links click by default. data-sound="name" picks another sound

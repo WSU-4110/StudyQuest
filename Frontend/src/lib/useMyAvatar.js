@@ -5,7 +5,7 @@ import { supabase } from './supabaseClient.js'
 
 // The avatar customization screen adds a users.avatar column. Until that migration
 // has run in Supabase, leave this false so the app doesn't ask for a missing column.
-const AVATAR_COLUMN_EXISTS = false
+const AVATAR_COLUMN_EXISTS = true
 
 async function loadAvatarJson(authUserId) {
   if (!AVATAR_COLUMN_EXISTS) return {}
