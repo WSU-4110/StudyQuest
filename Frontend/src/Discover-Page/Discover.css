@@ -19,7 +19,7 @@
 
 .discover-header p {
   margin: 0 0 20px;
-  color: var(--text);
+  color:#cfc6e4; ;
 }
 
 .discover-visually-hidden {
@@ -61,7 +61,7 @@
   border: 1px solid #cfc6e4;
   border-radius: 4px;
   background: transparent;
-  color: var(--text-h);
+  color: #cfc6e4;
   cursor: pointer;
   text-decoration: none;
   transition: background-color 0.2s ease;
@@ -89,7 +89,7 @@
   align-items: center;
   gap: 6px;
   font-size: 0.875rem;
-  color: var(--text);
+  color: #cfc6e4;
 }
 
 .discover-sort select {
@@ -148,11 +148,11 @@
   overflow-wrap: anywhere;
 }
 
-.discover-subject,
-.discover-meta {
+.discover-card .discover-subject,
+.discover-card .discover-meta {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--text);
+  color: #1f1b3a;
 }
 
 .discover-tags {

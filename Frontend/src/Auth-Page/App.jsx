@@ -34,9 +34,9 @@ function Logo() {
                 <path d="m15.4 4 .6 1.3 1.4.6-1.4.6-.6 1.3-.6-1.3-1.4-.6 1.4-.6.6-1.3Z" fill="currentColor" />
             </Icon>
         </div>
-        <span className="text-xl font-extrabold tracking-tight">
+        <span className="text-xl font-extrabold tracking-tight text-[#cec5e2]">
             Study <span className="text-violet">Quest</span>
-            </span>
+        </span>
     </div>
     );
 }
@@ -44,7 +44,7 @@ function Logo() {
 function QuestIllustration() {
     return (
         <div className="relative mx-auto aspect-square w-full max-w-xl" aria-hidden="true">
-            <div className="absolute left-[8%] top-[9%] rotate-[-5deg] rounded-2xl border-2 border-ink bg-paper px-5 py-3 shadow-sticker">
+            <div className="absolute left-[8%] top-[9%] rotate-[-5deg] rounded-2xl border-2 border-[#130f2e] bg-paper px-5 py-3 shadow-[3px_3px_0_#130f2e]">
                 <p className="text-xs font-extrabold uppercase tracking-widest text-muted">Today&apos;s quest</p>
                 <p className="mt-1 font-extrabold">Ace chapter 4</p>
             </div>
@@ -53,28 +53,28 @@ function QuestIllustration() {
                 <path
                     d="M110 150c70 6 20 90 96 107 100 9 197-61 249 18 44 67-72 88-30 165"
                     fill="none"
-                    stroke="#272334"
+                    stroke="#443372"
                     strokeDasharray="10 13"
                     strokeLinecap="round"
                     strokeWidth="3"
                 />
-                <path d="m100 140 17 5-12 13Z" fill="#272334" />
-                <path d="m416 397 10 15 10-16Z" fill="#272334" />
+                <path d="m100 140 17 5-12 13Z" fill="#443372" />
+                <path d="m416 397 10 15 10-16Z" fill="#443372" />
             </svg>
 
-            <div className="absolute right-[8%] top-[21%] grid size-24 rotate-[5deg] place-items-center rounded-[2rem] border-2 border-ink bg-coral shadow-card">
+            <div className="absolute right-[8%] top-[21%] grid size-24 rotate-[5deg] place-items-center rounded-[2rem] border-2 border-ink bg-coral shadow-[3px_3px_0_#130f2e]">
                 <Icon className="size-11">
                     <path d="M7 7.5h10M7 11.5h7M5 4h14v16l-3.5-2-3.5 2-3.5-2L5 20V4Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
                 </Icon>
             </div>
 
-            <div className="absolute left-[11%] top-[42%] grid size-20 rotate-[-8deg] place-items-center rounded-full border-2 border-ink bg-blue shadow-card">
+            <div className="absolute left-[11%] top-[42%] grid size-20 rotate-[-8deg] place-items-center rounded-full border-2 border-ink bg-blue shadow-[3px_3px_0_#130f2e]">
                 <Icon className="size-10">
                     <path d="m12 3 2.2 5.8 6.3.3-4.9 4 1.7 6.1-5.3-3.5-5.3 3.5 1.7-6.1-4.9-4 6.3-.3L12 3Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.6" />
                 </Icon>
             </div>
 
-            <div className="absolute bottom-[13%] left-[29%] right-[17%] rounded-[2rem] border-2 border-ink bg-violet p-5 text-white shadow-card">
+            <div className="absolute bottom-[13%] left-[29%] right-[17%] rounded-[2rem] border-2 border-ink bg-violet p-5 text-white shadow-[3px_3px_0_#130f2e]">
                 <div className="flex items-center justify-between">
                     <div>
                         <p className="text-sm font-bold text-white/70">Weekly streak</p>
@@ -96,7 +96,7 @@ function QuestIllustration() {
                 </div>
             </div>
 
-            <div className="absolute right-[5%] top-[51%] rounded-full border-2 border-ink bg-lime p-3 shadow-sticker">
+            <div className="absolute right-[5%] top-[51%] rounded-full border-2 border-ink bg-lime p-3 shadow-[3px_3px_0_#130f2e]">
                 <Icon className="size-7">
                     <path d="m5 13 4 4L19 7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" />
                 </Icon>
@@ -220,14 +220,14 @@ export default function App() {
 
     return (
         <main className="min-h-screen bg-paper text-ink">
-            <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-                <section className="relative hidden overflow-hidden border-r-2 border-ink bg-lilac p-10 lg:flex lg:flex-col xl:p-14">
+            <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr] ">
+                <section className="relative hidden overflow-hidden border-r-2 border-[#1c173f] bg-lilac p-10 lg:flex lg:flex-col xl:p-14">
                     <Logo />
                     <div className="mx-auto mt-14 max-w-2xl text-center">
-                        <p className="mb-5 inline-flex rounded-full border-2 border-ink bg-lime px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] shadow-sticker">
+                        <p className="mb-5 inline-flex rounded-full border-2 border-ink bg-[#130f2e] px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#130f2e] shadow-sticker">
                             Learn. Level up. Repeat.
                         </p>
-                        <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight xl:text-6xl">
+                        <h1 style={{ fontFamily: "'Pixelify Sans', monospace" }} className="text-5xl font-medium leading-[1.05] tracking-tight text-[#cec5e2] xl:text-6xl">
                             Turn study time into <span className="text-violet">quest time.</span>
                         </h1>
                     </div>
@@ -301,7 +301,7 @@ export default function App() {
                         <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
                             {!isLogin && (
                                 <label className="block">
-                                    <span className="mb-2 block text-sm font-extrabold">Username</span>
+                                    <span className="mb-2 block text-sm font-extrabold text-[#cec5e2]">Username</span>
                                     <input
                                         className="field"
                                         autoComplete="username"
@@ -314,14 +314,14 @@ export default function App() {
                                         value={username}
                                         type="text"
                                     />
-                                    <span className="mt-1 block text-xs text-muted">
+                                    <span className="mt-1 block text-xs text-[#6547d7]">
                                         Use 1-18 letters, numbers, or underscores.
                                     </span>
                                 </label>
                             )}
 
                             <label className="block">
-                                <span className="mb-2 block text-sm font-extrabold">Email address</span>
+                                <span className="mb-2 block text-sm font-extrabold text-[#cec5e2]">Email address</span>
                                 <input
                                     autoComplete="email"
                                     className="field"
@@ -335,7 +335,7 @@ export default function App() {
                             </label>
 
                             <label className="block">
-                <span className="mb-2 flex items-center justify-between text-sm font-extrabold">
+                <span className="mb-2 flex items-center justify-between text-sm font-extrabold text-[#cec5e2]">
                   Password
                     {isLogin && (
                         <button className="text-xs text-violet hover:underline" onClick={handleForgotPassword} type="button">
@@ -414,11 +414,11 @@ export default function App() {
 
                         <p className="mt-7 text-center text-xs leading-relaxed text-muted">
                             By continuing, you agree to our{" "}
-                            <button className="font-bold text-ink underline underline-offset-2" type="button">
+                            <button className="font-bold text-[#cec5e2] underline underline-offset-2" type="button">
                                 Terms
                             </button>{" "}
                             and{" "}
-                            <button className="font-bold text-ink underline underline-offset-2" type="button">
+                            <button className="font-bold text-[#cec5e2] underline underline-offset-2" type="button">
                                 Privacy Policy
                             </button>
                             .
