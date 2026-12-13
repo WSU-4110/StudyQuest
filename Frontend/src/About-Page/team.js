@@ -64,7 +64,7 @@ export const TEAM = [
   },
   {
     id: 'mason',
-    name: 'Mason Alhakim',
+    name: 'Mason Alhakim', //adds Name Block
     role: 'Backend Development and Database Management',
     avatar: {
       "body": "male",
@@ -75,7 +75,7 @@ export const TEAM = [
       "shoes": "black",
       "hairColor": "black"
     },
-    equipped: { hat: 'head/crown' },
+    equipped: { hat: 'head/crown' }, //--rounds off the avatar with what equipment i have
     workedOn: [
       'Database Design',
       'Database Management',
