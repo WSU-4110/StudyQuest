@@ -9,8 +9,8 @@ function FriendsSection() {
       </h2>
 
       <div className="dashboard-friends-grid">
-        <FriendsList />
-        <WeeklyXpLeaderboard />
+        <FriendsList className="dashboard-friends-panel" />
+        <WeeklyXpLeaderboard className="dashboard-friends-panel" />
       </div>
     </section>
   )

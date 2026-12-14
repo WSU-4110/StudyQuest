@@ -9,6 +9,7 @@ vi.mock('../../Auth-Page/AuthContext.jsx', () => ({
 vi.mock('../../lib/supabaseClient.js', () => ({ supabase: null }))
 vi.mock('../../services/rewards.js', () => ({ getPlayerRewards: vi.fn() }))
 vi.mock('../../lib/userProfile.js', () => ({ ensureUserProfile: vi.fn() }))
+vi.mock('../HeroSection', () => ({ default: () => null }))
 
 import HomePage from '../HomePage.jsx'
 

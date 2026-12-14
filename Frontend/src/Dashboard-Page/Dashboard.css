@@ -838,7 +838,10 @@
   align-items: start;
 }
 
+/* HeroSection.css styles these lists for the home page's grid; undo its grid
+   areas and rounded rows here. */
 .dashboard .dashboard-friends-panel {
+  grid-area: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -879,6 +882,8 @@
 .dashboard .friends-list-item,
 .dashboard .weekly-leaderboard-entry {
   --notch: 3px;
+  border: 0;
+  border-radius: 0;
   display: flex;
   align-items: center;
   gap: 12px;

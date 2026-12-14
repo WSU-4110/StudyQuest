@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DungeonScene from "./dungeon/DungeonScene.jsx";
+import HeroSection from "./HeroSection";
 import { getPlayerRewards } from "../services/rewards.js";
 import './Homepage.css';
 import { useAuth } from "../Auth-Page/AuthContext.jsx";
@@ -125,6 +126,8 @@ function Homepage() {
 
 
       </header>
+
+      <HeroSection />
     </div>
   );
 }
