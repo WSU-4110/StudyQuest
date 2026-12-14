@@ -64,6 +64,27 @@ export const TEAM = [
   },
 
   {
+    id: 'salvador',
+    name: 'Salvador Sanchez',
+    role: 'API integration and Backend development',
+    avatar: {
+      body: 'male',
+      hair: 'textured-crop',
+      hairColor: 'black',
+      skin: 'tan',
+      shirt: 'cream',
+      pants: 'slate',
+      shoes: 'black',
+    },
+    equipped: { hat: 'head/helicopter-hat' },
+    workedOn: [
+      'Gemini integration',
+      'Study set document upload',
+      'Study set discovery',
+      'Authentication',
+    ],
+  },
+  {
     id: 'mason',
     name: 'Mason Alhakim', //adds Name Block
     role: 'Backend Development and Database Management',
