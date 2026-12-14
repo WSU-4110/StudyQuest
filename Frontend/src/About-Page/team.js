@@ -62,6 +62,7 @@ export const TEAM = [
       'XP and currency tests',
     ],
   },
+
   {
     id: 'mason',
     name: 'Mason Alhakim', //adds Name Block
@@ -83,6 +84,30 @@ export const TEAM = [
       'Gemini API Integration',
       'User Data Management',
       'Presenting'
+    ],
+  },
+  
+  {
+    id: 'alan',
+    name: 'Alan Nguyen',
+    role: 'Practice quizzes, shop, inventory, and avatars',
+    avatar: {
+      body: 'male',
+      hair: 'surfer',
+      hairColor: 'black',
+      skin: 'light',
+      shirt: 'charcoal',
+      pants: 'olive',
+      shoes: 'cream',
+    },
+    equipped: { face: 'face/sunglasses' },
+    workedOn: [
+      'Practice quizzes and scoring',
+      'Shop and inventory',
+      'Avatar editor',
+      'Strategy pattern',
+      'Unit tests',
+      'Bug testing and docs',
     ],
   },
 ]
