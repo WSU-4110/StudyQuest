@@ -13,6 +13,8 @@
   margin: 0 0 24px;
   letter-spacing: -0.02em;
   color: var(--text-heading);
+    font-family: var(--font-pixel);
+
 }
 
 .create-study-set .field {
@@ -225,6 +227,7 @@
 .form-message {
   margin-top: 16px;
   color: var(--text-h);
+  font-family: var(--font-pixel);
 }
 
 @media (max-width: 640px) {
@@ -277,6 +280,7 @@
   padding: 16px;
   border: 1px dashed var(--border);
   border-radius: 4px;
+  font-family: var(--font-pixel);
 }
 
 .generate-panel h2 {

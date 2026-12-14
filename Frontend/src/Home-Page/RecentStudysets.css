@@ -7,11 +7,13 @@
     min-width: 0;
     min-height: 0px;
     box-sizing: border-box;
-    border-radius: 12px;
+    border: none;
+    border-radius: 0;
     padding: 10px 12px;
-    background: rgba(117,85,175,0.2);
-    border: 1px solid rgba(215,184,255,0.30);
+    background: #3a2f66;
+    box-shadow: 0 -2px 0 0 #7555af, 0 2px 0 0 #7555af, -2px 0 0 0 #7555af, 2px 0 0 0 #7555af;
     transition: background-color 0.3s ease, transform 0.3s ease;
+    margin: 2px;
 
 }
 

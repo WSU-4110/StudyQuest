@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Nunito:wght@400;600;700;800;900&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pixelify+Sans:wght@500;600&display=swap');
 
 .homepage-container {
   background-color: #1c173f;
+  font-family: 'Pixelify Sans', monospace;
   min-height: 100vh;
   width: 100%;
   margin: 0;
@@ -30,8 +30,8 @@
 .homepage-header h2{
   text-align: center;
   margin-bottom: 4rem;
-  font-family: "Bungee", sans-serif;
-  font-size: 1.5rem;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 2rem;
   font-weight:900;
   margin: 0 0 3rem;
   color: #7555af;
@@ -47,8 +47,8 @@
   color: white;
   border: none;
   border-radius: 5px;
-  font-family: 'Bungee', sans-serif;
-  font-size: 1rem;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 1.25rem;
   cursor: pointer;
 
   box-shadow:
@@ -78,6 +78,7 @@
  justify-content: center;
   gap: 15px;
   margin-top: 0;
+  
 }
 
 /* Phones: one full-width button per row, so the labels don't wrap. */
@@ -87,6 +88,8 @@
     width: 100%;
     max-width: 320px;
     gap: 18px;
+    
+
   }
 }
 
@@ -99,10 +102,13 @@
   margin: 3rem 20px auto;
   padding: 15px 25px;
   width: fit-content;
-  background-color: #2b2250;
+  /* background-color: #2b2250;
   border: 1px solid #7653ad;
   border-radius: 12px;
-  color: #ffffff;
+  color: #ffffff; */
+  --r-s: 3px;
+  --r-fill: #2b2250;
+  --r-line: #7653ad;
 }
 
 .player-rewards p {

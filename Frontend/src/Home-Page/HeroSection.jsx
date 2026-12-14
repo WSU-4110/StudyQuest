@@ -59,11 +59,11 @@ function HeroSection() {
 
     return (
         <div className="hero-section">
-            <div className="hero-box recent-studysets-box">
+            <div className="hero-box recent-studysets-box pixel-panel">
                 <h3>Recent Study Sets</h3>
                 <RecentStudysets />
             </div>
-            <div className="hero-box2 progress-box">
+            <div className="hero-box2 progress-box pixel-panel">
                 <h3>Your Progress</h3>
                 {session ? (
                     <div className="hero-stats">

@@ -48,6 +48,7 @@ function RewardPanel({ reward }) {
           +{reward.earned.xp} XP
         </span>
         <span className="reward-currency">
+          <span className="coin-animation" aria-hidden="true" />
           +{reward.earned.currency} Coins
         </span>
       </div>

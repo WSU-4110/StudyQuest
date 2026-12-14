@@ -103,7 +103,7 @@ function Homepage() {
         </div>
 
         {rewards && (
-          <div className="player-rewards">
+          <div className="player-rewards px-round px-round--drop">
             <p>Level: {rewards.level}</p>
             <p>Total XP: {rewards.xp}</p>
             <p>Coins: {rewards.currency}</p>

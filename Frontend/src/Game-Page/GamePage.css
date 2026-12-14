@@ -138,8 +138,9 @@
 
 .pair-picker-label {
   font-weight: 600;
-  color: var(--text-h);
+  color: #e7ddf8;
 }
+
 
 .pair-stepper {
   display: flex;
@@ -322,13 +323,13 @@
   padding: 12px;
   text-align: left;
   word-break: break-word;
-  cursor: pointer;
+  cursor: pointer;  
 }
 
 .answer-option:not(:disabled):hover,
 .answer-option.selected {
   border-color: var(--accent-border);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: #e9e3ff;
 }
 
 .answer-option:disabled {
@@ -337,14 +338,16 @@
 
 .answer-option.correct,
 .answer-input.correct {
-  border-color: var(--correct);
-  background: color-mix(in srgb, var(--correct) 12%, transparent);
+  border-color: #1f9d55;
+  background: #c9f0d6;
+  color: #1f1a2e;
 }
 
 .answer-option.wrong,
 .answer-input.wrong {
-  border-color: var(--wrong);
-  background: color-mix(in srgb, var(--wrong) 12%, transparent);
+  border-color: #d64545;
+  background: #f8d4d4;
+  color: #1f1a2e;
 }
 
 .short-answer-form {
@@ -371,14 +374,14 @@
 }
 
 .feedback-answer {
-  color: var(--text-h);
+  color: #cec5e2;
 }
 
 .feedback-line {
   min-height: 1.5em;
   text-align: center;
   font-weight: 700;
-  color: var(--text-h);
+  color: #cec5e2;
 }
 
 .quit-btn {
@@ -530,6 +533,25 @@
 
 .reward-xp {
   color: var(--accent);
+}
+
+.reward-currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coin-animation {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: url('../assets/game-modes/coin_animation.png') 0 0 / 32px 160px no-repeat;
+  image-rendering: pixelated;
+  animation: coin-animation 0.6s steps(5) infinite;
+}
+
+@keyframes coin-animation {
+  to { background-position: 0 -160px; }
 }
 
 .reward-error {
@@ -1915,6 +1937,8 @@
 
 .match-status {
   font-weight: 700;
+  color: #1f1a2e;
+  text-shadow: none;
 }
 
 .match-line {
@@ -1923,6 +1947,8 @@
   gap: 6px;
   font-size: 0.9rem;
   word-break: break-word;
+  text-shadow:none;
+  color: #1f1a2e;
 }
 
 .match-line img {
@@ -2139,14 +2165,20 @@
   border: 2px dashed #c98a00;
   border-radius: 6px;
   background: #fff8e1;
-  color: var(--ink);
+  color: #1c173f;
   font-size: 0.9rem;
+}
+
+.pickup-hint,
+.pickup-hint * {
+  color: #1c173f !important;
 }
 
 .pickup-hint img {
   flex: none;
   width: 22px;
   height: 22px;
+
 }
 
 .race-actions {
@@ -2720,7 +2752,8 @@
   .heart.regen,
   .checkpoint-banner,
   .perk-btn,
-  .new-best {
+  .new-best,
+  .coin-animation {
     animation: none !important;
   }
 }
@@ -2877,13 +2910,38 @@
     line-clamp: 2;
   }
 
-  .match-textbox {
-    min-height: 0;
-    padding: 6px 12px;
-  }
 }
 
 .missed-times {
   color: #d64545;
   font-weight: 700;
+}
+
+.question-card.is-correct .answer-input {
+  background: rgba(31, 157, 85, 0.35);
+  border-color: #1f9d55;
+  color: #e7ddf8;
+  -webkit-text-fill-color: #e7ddf8;
+}
+
+.question-card.is-wrong .answer-input {
+  background: rgba(214, 69, 69, 0.35);
+  border-color: #d64545;
+  color: #e7ddf8;
+  -webkit-text-fill-color: #e7ddf8;
+}
+
+.question-card.is-correct .answer-input:focus,
+.question-card.is-wrong .answer-input:focus {
+  outline: none;
+}
+
+
+.match-textbox,
+.match-textbox * {
+  color: #1f1a2e !important;
+  -webkit-text-fill-color: #1f1a2e !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
 }

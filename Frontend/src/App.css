@@ -9,6 +9,8 @@
 
 .theme-purp {
   flex: 1;
+    font-family: var(--font-pixel);
+
 }
 
 .app-nav {
