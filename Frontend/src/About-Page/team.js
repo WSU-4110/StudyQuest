@@ -107,6 +107,29 @@ export const TEAM = [
       'Presenting'
     ],
   },
+  {
+    id: 'zlata',
+    name: 'Zlata Martova', 
+    role: 'Frontend Development and UI Design',
+    avatar: {
+      "body": "female",
+      "hair": "long-side-part",
+      "skin": "fair",
+      "pants": "black",
+      "shirt": "blue",
+      "shoes": "white",
+      "hairColor": "brown"
+    },
+    equipped: { hat: 'head/helicopter-hat' , face: 'face/pixel-shades' }, 
+    workedOn: [
+      'Frontend Development',
+      'UI Design',
+      'Responsive Design',
+      'Accessibility',
+      'Performance Optimization',
+      'Testing'
+      ],
+  },
   
   {
     id: 'alan',
