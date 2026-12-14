@@ -62,4 +62,27 @@ export const TEAM = [
       'XP and currency tests',
     ],
   },
+  {
+    id: 'mason',
+    name: 'Mason Alhakim', //adds Name Block
+    role: 'Backend Development and Database Management',
+    avatar: {
+      "body": "male",
+      "hair": "messy",
+      "skin": "tan",
+      "pants": "black",
+      "shirt": "charcoal",
+      "shoes": "black",
+      "hairColor": "black"
+    },
+    equipped: { hat: 'head/crown' }, //--rounds off the avatar with what equipment i have
+    workedOn: [
+      'Database Design',
+      'Database Management',
+      'Backend Logic and Development',
+      'Gemini API Integration',
+      'User Data Management',
+      'Presenting'
+    ],
+  },
 ]
