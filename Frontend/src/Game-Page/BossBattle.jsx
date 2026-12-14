@@ -291,7 +291,7 @@ function BossBattle({ questions, settings, onFinish }) {
 
       <button
         type="button"
-        className="battle-textbox"
+        className="battle-textbox px-round px-round--drop"
         onClick={() => dispatch({ type: 'next-message' })}
         disabled={state.phase !== 'messages'}
         aria-live="polite"
@@ -312,7 +312,7 @@ function BossBattle({ questions, settings, onFinish }) {
               <button
                 key={move.id}
                 type="button"
-                className={`move-btn ${move.kind}`}
+                className={`move-btn px-round px-round--raise ${move.kind}`}
                 disabled={usesLeft === 0}
                 onClick={() => dispatch({ type: 'choose-move', move })}
               >
@@ -340,8 +340,7 @@ function BossBattle({ questions, settings, onFinish }) {
       {state.phase !== 'over' ? (
         <button
           type="button"
-          className="quit-btn"
-          data-sound="none"
+          className="quit-btn pixel-btn pixel-btn--ghost"
           onClick={handleFlee}
         >
           Flee

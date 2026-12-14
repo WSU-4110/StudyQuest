@@ -5,6 +5,7 @@ import {
   discoverStudySets,
   formatCount,
 } from '../lib/studySets.js'
+import BookIcon from '../Study-Set-Page/BookIcon.jsx'
 import './Discover.css'
 
 const PAGE_SIZE = 24
@@ -121,7 +122,7 @@ function DiscoverPage() {
   return (
     <main className="discover-page">
       <div className="discover-header">
-        <h1>Discover</h1>
+        <h1 className="pixel-heading">Discover</h1>
         <p>Find study sets other players have made public.</p>
       </div>
 
@@ -132,17 +133,21 @@ function DiscoverPage() {
         <input
           id="discover-search"
           type="search"
-          className="discover-search-input"
+          className="discover-search-input px-round"
           placeholder="Search by title, subject or tag…"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           autoComplete="off"
         />
-        <button type="submit" className="discover-button">
+        <button type="submit" className="discover-button pixel-btn">
           Search
         </button>
         {query || searchText ? (
-          <button type="button" className="discover-button" onClick={handleClear}>
+          <button
+            type="button"
+            className="discover-button pixel-btn pixel-btn--ghost"
+            onClick={handleClear}
+          >
             Clear
           </button>
         ) : null}
@@ -165,30 +170,40 @@ function DiscoverPage() {
       {loading ? <p className="discover-note">Searching study sets…</p> : null}
 
       {showEmpty ? (
-        <div className="empty-state">
+        <div className="empty-state pixel-panel">
           <p>
             {query
               ? `No public study sets match "${query}".`
               : 'No public study sets yet.'}
           </p>
-          <Link to="/create">Make one of yours public</Link>
+          <Link className="pixel-btn pixel-btn--gold" to="/create">
+            Make one of yours public
+          </Link>
         </div>
       ) : null}
 
       {sets.length > 0 ? (
         <ul className="discover-list">
-          {sets.map((set) => (
+          {sets.map((set, index) => (
             <li key={set.id}>
-              <Link className="discover-card" to={`/discover/${set.id}`}>
-                <h2>{set.title}</h2>
-                {set.subject ? (
-                  <p className="discover-subject">{set.subject}</p>
-                ) : null}
-                <p className="discover-meta">
-                  By {set.creator} · {formatCount(set.questionCount, 'question')} ·{' '}
-                  {formatCount(set.playCount, 'play')}
-                </p>
-                <SetTags tags={set.tags} />
+              <Link
+                className="discover-card px-round px-round--drop"
+                to={`/discover/${set.id}`}
+              >
+                <span className="discover-book" aria-hidden="true">
+                  <BookIcon index={index} />
+                </span>
+                <div className="discover-card-text">
+                  <h2>{set.title}</h2>
+                  {set.subject ? (
+                    <p className="discover-subject">{set.subject}</p>
+                  ) : null}
+                  <p className="discover-meta">
+                    By {set.creator} · {formatCount(set.questionCount, 'question')} ·{' '}
+                    {formatCount(set.playCount, 'play')}
+                  </p>
+                  <SetTags tags={set.tags} />
+                </div>
               </Link>
             </li>
           ))}
@@ -199,7 +214,7 @@ function DiscoverPage() {
         <div className="discover-more">
           <button
             type="button"
-            className="discover-button"
+            className="discover-button pixel-btn pixel-btn--ghost"
             onClick={handleLoadMore}
             disabled={loadingMore}
           >

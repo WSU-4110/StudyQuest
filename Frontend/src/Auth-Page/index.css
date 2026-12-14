@@ -40,20 +40,6 @@
     }
 }
 
-@layer components {
-    .safe-area-top {
-        padding-top: calc(var(--spacing) * 6 + env(safe-area-inset-top, 0px));
-    }
-
-    .field {
-        @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-3.5 font-semibold text-ink outline-none transition placeholder:font-normal placeholder:text-muted/60 hover:border-muted focus:border-violet focus:ring-4 focus:ring-violet/10;
-    }
-
-    .primary-button {
-        @apply flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-violet px-5 py-4 font-extrabold text-white shadow-sticker transition hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 active:shadow-sticker;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

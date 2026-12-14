@@ -62,7 +62,7 @@ function FriendsList() {
   }, [session?.user?.id, profileLoading, isPersisted])
 
   return (
-    <section className="hero-box friends-list" aria-labelledby="friends-list-heading">
+    <section className="pixel-panel dashboard-friends-panel friends-list" aria-labelledby="friends-list-heading">
       <h3 id="friends-list-heading">Friends</h3>
 
       {!session ? (

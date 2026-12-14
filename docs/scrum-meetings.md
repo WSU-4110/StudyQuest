@@ -2,6 +2,35 @@
 
 Most recent first.
 
+## November 30, 2026
+
+### Work completed
+
+- Discussed Sprint 3 planning and development goals.
+- Divided Sprint 3 development tasks among all six team members.
+- Reviewed the features and requirements that will be implemented during Sprint 3.
+- Discussed Assignment 5 and its requirements.
+- Began identifying which team members are responsible for each method for Assignment 5.
+
+### Current progress
+
+- Sprint 3 development responsibilities have been assigned:
+  - **Zlata Martova:** 8-bit theme
+  - **Alan Nguyen:** shop and inventory
+  - **Justin Tran:** profile page
+  - **Salvador Sanchez:** study set discovery
+  - **Mason Alhakim:** friends and social
+  - **Jordan Luong:** asset creation and frontend UI fixes
+
+### Blockers
+
+- Some Sprint 3 features depend on the completion of other team members' tasks.
+
+### Next steps
+
+- Begin development of assigned Sprint 3 tasks.
+- Continue tracking development progress through GitHub issues and pull requests.
+
 ## October 22, 2026
 
 ### Work completed

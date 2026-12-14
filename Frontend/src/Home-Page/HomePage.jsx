@@ -1,9 +1,8 @@
 ﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import HeroSection from "./HeroSection";
+import DungeonScene from "./dungeon/DungeonScene.jsx";
 import { getPlayerRewards } from "../services/rewards.js";
 import './Homepage.css';
-import NavButton from "./NavButton";
 import { useAuth } from "../Auth-Page/AuthContext.jsx";
 import { ensureUserProfile } from "../lib/userProfile.js";
 import { supabase } from "../lib/supabaseClient.js";
@@ -83,10 +82,11 @@ function Homepage() {
   return (
     <div className="homepage-container">
       <header className="homepage-header">
+        <DungeonScene />
         <h1>Study Quest</h1>
         <h2>
           {session && username
-            ? `Welcome to StudyQuest, ${username}!`
+            ? `Welcome, ${username}!`
             : "Welcome to StudyQuest!"}
         </h2>
 
@@ -96,18 +96,27 @@ function Homepage() {
 
         <div className="button-container">
           {!authLoading && !session ? (
-          <button className="signUp-button" onClick={() => navigate("/login")}>Create Account</button>
+          <button className="pixel-btn pixel-btn--gold home-cta" onClick={() => navigate("/login")}>Create Account</button>
           ): null}
-          <button className="createSet-button" onClick={() => navigate("/create")}>Begin a Study Set</button>
-          <button className="team-button" onClick={() => navigate("/about")}>Meet the Team</button>
+          <button className="pixel-btn home-cta" onClick={() => navigate("/create")}>Begin a Study Set</button>
+          <button className="pixel-btn pixel-btn--ghost home-cta" onClick={() => navigate("/about")}>Meet the Team</button>
         </div>
 
         {rewards && (
-          <div className="player-rewards">
-            <p>Level: {rewards.level}</p>
-            <p>Total XP: {rewards.xp}</p>
-            <p>Coins: {rewards.currency}</p>
-          </div>
+          <dl className="player-rewards pixel-panel">
+            <div className="player-reward">
+              <dt>Level</dt>
+              <dd>{rewards.level}</dd>
+            </div>
+            <div className="player-reward">
+              <dt>Total XP</dt>
+              <dd>{rewards.xp}</dd>
+            </div>
+            <div className="player-reward">
+              <dt>Coins</dt>
+              <dd>{rewards.currency}</dd>
+            </div>
+          </dl>
         )}
 
         {rewardsError && (
@@ -116,9 +125,6 @@ function Homepage() {
 
 
       </header>
-
-
-      <HeroSection />
     </div>
   );
 }

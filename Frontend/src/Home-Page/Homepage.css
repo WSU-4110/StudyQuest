@@ -10,21 +10,77 @@
 }
 
 .homepage-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
+  min-height: 480px; /* the dungeon art's height */
   padding: 4rem 1rem;
+  background-color: #07051a;
 }
 
+/* Keeps the header content above the dungeon art. */
+.homepage-header > :not(.home-dungeon) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Fades the dungeon into the page below. */
+.homepage-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 72px;
+  background: linear-gradient(to bottom, rgba(28, 23, 63, 0), #1c173f);
+  pointer-events: none;
+}
+
+/* The fill is a sweeping shine band over a two-tone fill, clipped to the
+   text. drop-shadow because text-shadow would paint over a clipped background. */
 .homepage-header h1 {
+  margin: 0 0 60px;
+  padding: 0 12px 12px 0;
   text-align: center;
-  margin-bottom: 1.5rem;
-  font-family: 'Bungee Shade', sans-serif ;
-  font-size: 5rem;
-  margin: 0;
-  margin-bottom: 60px;
-  color:rgb(231, 221, 248);
-  line-height: 1.2;
+  font-family: var(--font-pixel);
+  font-size: clamp(3rem, 1.5rem + 6vw, 6rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: rgb(231, 221, 248);
+  background-image:
+    linear-gradient(110deg,
+      transparent 0 42%,
+      #ffffff 40% 47%,
+      transparent 47% 50.5%,
+      #ffffff 50.5% 53%,
+      transparent 53%),
+    linear-gradient(180deg, #ddd0f7 0 55%, #ab92e2 55%);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 4px 0 #7555af)
+    drop-shadow(4px 4px 0 #0b0820);
+  animation: title-shine 4s steps(24) infinite;
+}
+
+/* Sweeps in the first half, then pauses. */
+@keyframes title-shine {
+  0% { background-position: 100% 0, 0 0; }
+  50%, 100% { background-position: 0% 0, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage-header h1 { animation: none; }
 }
 
 .homepage-header h2{
@@ -34,42 +90,20 @@
   font-size: 1.5rem;
   font-weight:900;
   margin: 0 0 3rem;
-  color: #7555af;
+  color: #a68bdc;
+  /* Outline for readability over the dungeon. */
+  text-shadow:
+    2px 0 0 #07051a,
+    -2px 0 0 #07051a,
+    0 2px 0 #07051a,
+    0 -2px 0 #07051a,
+    3px 3px 0 #07051a;
 }
 
- .signUp-button,
-.createSet-button,
-.team-button {
-  position: relative;
-  display: inline-block;
-  padding: 14px 24px;
-  background-color: #7555af;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  font-family: 'Bungee', sans-serif;
-  font-size: 1rem;
-  cursor: pointer;
-
-  box-shadow:
-    inset 0 1px 0 #e9e3ff,
-    0 9px 0 #543986;
-
-  text-shadow: 0 1px 0 #000;
-  transition: background-color 0.2s ease;
-}
-
-.signUp-button:hover,
-.createSet-button:hover,
-.team-button:hover {
-  background-color: #998dc4;
-}
-
-.signUp-button:active,
-.createSet-button:active,
-.team-button:active {
-  transform: translateY(7px);
-  box-shadow: inset 0 1px 0 #e9e3ff;
+.home-cta {
+  min-height: 52px;
+  padding: 12px 24px;
+  font-size: 1.15rem;
 }
 
 .button-container {
@@ -94,20 +128,48 @@
 .player-rewards {
   display: flex;
   justify-content: center;
-  align-items: center;
-  gap: 30px;
+  align-items: stretch;
+  gap: 0;
   margin: 3rem 20px auto;
-  padding: 15px 25px;
+  padding: 10px 6px;
   width: fit-content;
-  background-color: #2b2250;
-  border: 1px solid #7653ad;
-  border-radius: 12px;
-  color: #ffffff;
 }
 
-.player-rewards p {
+.player-reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 22px;
+}
+
+.player-reward + .player-reward {
+  border-left: 3px dotted var(--px-border);
+}
+
+.player-reward dt {
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.player-reward dd {
   margin: 0;
-  font-size: 16px;
-  font-weight: bold;
-  color: #ffffff;
+  color: var(--px-gold);
+  font-family: var(--font-pixel);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  text-shadow: 2px 2px 0 var(--px-shadow);
+}
+
+@media (max-width: 420px) {
+  .player-reward {
+    padding: 2px 12px;
+  }
+
+  .player-reward dd {
+    font-size: 1.3rem;
+  }
 }

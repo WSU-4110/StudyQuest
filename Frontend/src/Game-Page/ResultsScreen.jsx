@@ -13,7 +13,7 @@ function RewardPanel({ reward }) {
 
   if (reward.status === 'none') {
     return (
-      <div className="reward-panel">
+      <div className="reward-panel pixel-panel">
         <p>No rewards this round. Get an answer right to earn XP.</p>
       </div>
     )
@@ -21,7 +21,7 @@ function RewardPanel({ reward }) {
 
   if (reward.status === 'saving') {
     return (
-      <div className="reward-panel">
+      <div className="reward-panel pixel-panel">
         <p>Saving rewards...</p>
       </div>
     )
@@ -29,7 +29,7 @@ function RewardPanel({ reward }) {
 
   if (reward.status === 'error') {
     return (
-      <div className="reward-panel">
+      <div className="reward-panel pixel-panel">
         <p className="reward-error">
           Couldn't save rewards: {reward.error}
         </p>
@@ -40,7 +40,7 @@ function RewardPanel({ reward }) {
   if (reward.status !== 'saved') return null
 
   return (
-    <div className="reward-panel">
+    <div className="reward-panel pixel-panel">
       <h2>Rewards Earned</h2>
 
       <div className="reward-amounts">
@@ -76,7 +76,7 @@ function MissedList({ missed }) {
       <h2>Review your misses ({missed.length})</h2>
       <ol className="missed-list">
         {missed.map(({ question, response, responseText, times }, index) => (
-          <li key={`${question.id}-${index}`} className="missed-item">
+          <li key={`${question.id}-${index}`} className="missed-item px-round">
             <p className="missed-prompt">
               {question.prompt}
               {times > 1 ? (
@@ -106,11 +106,11 @@ function ResultsScreen({ result, mode, reward, resultSave, studySetId, onPlayAga
 
   return (
     <section className="results-screen">
-      <h1>{TITLES[result.outcome] ?? 'Round over'}</h1>
+      <h1 className="pixel-heading">{TITLES[result.outcome] ?? 'Round over'}</h1>
       <p className="summary-score">{result.score}</p>
       <p className="summary-score-label">{mode.scoreLabel}</p>
       {result.newBest ? (
-        <p className="new-best">
+        <p className="new-best px-round">
           {result.previousBest !== null && result.previousBest !== undefined
             ? `New personal best! Previous: ${result.previousBest} ${mode.scoreLabel}`
             : 'Personal best set! Beat it next time.'}
@@ -124,17 +124,17 @@ function ResultsScreen({ result, mode, reward, resultSave, studySetId, onPlayAga
       )}
 
       <dl className="summary-stats">
-        <div>
+        <div className="pixel-panel">
           <dt>Correct</dt>
           <dd>
             {result.correct} / {result.answered}
           </dd>
         </div>
-        <div>
+        <div className="pixel-panel">
           <dt>Accuracy</dt>
           <dd>{accuracy}%</dd>
         </div>
-        <div>
+        <div className="pixel-panel">
           <dt>Best streak</dt>
           <dd>{result.bestStreak}</dd>
         </div>
@@ -150,13 +150,17 @@ function ResultsScreen({ result, mode, reward, resultSave, studySetId, onPlayAga
       <div className="summary-actions">
         <button
           type="button"
-          className="start-btn"
+          className="start-btn pixel-btn pixel-btn--gold"
           onClick={onPlayAgain}
-          data-sound="continue-quest"
         >
           Play again
         </button>
-        <Link to={`/studysets/${studySetId}`}>Try another mode</Link>
+        <Link
+          className="pixel-btn pixel-btn--ghost"
+          to={`/studysets/${studySetId}`}
+        >
+          Try another mode
+        </Link>
       </div>
     </section>
   )

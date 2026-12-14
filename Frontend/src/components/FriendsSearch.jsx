@@ -10,6 +10,7 @@ export const MIN_PLAYER_QUERY = 2
 // `search` is { term, id }: each new id runs the search again.
 function FriendsSearch({ search, onClose }) {
   const { session } = useAuth()
+  const authId = session?.user?.id
   const [ownUserdataId, setOwnUserdataId] = useState(null)
   const [friendships, setFriendships] = useState([])
   const [outcome, setOutcome] = useState({ id: null, results: [], error: '' })
@@ -62,7 +63,7 @@ function FriendsSearch({ search, onClose }) {
   }, [session?.user?.id])
 
   useEffect(() => {
-    if (!session || tooShort) return
+    if (!authId || tooShort) return
 
     let cancelled = false
 
@@ -86,7 +87,7 @@ function FriendsSearch({ search, onClose }) {
     return () => {
       cancelled = true
     }
-  }, [search.id])
+  }, [authId, search.id, term, tooShort])
 
   async function runAction(action, user, relation) {
     setBusy(true)

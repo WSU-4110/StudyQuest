@@ -1,37 +1,51 @@
-# React + Vite
+# StudyQuest frontend
 
-## Gemini study tips (Supabase Edge Function)
+The React app for StudyQuest. To set it up (Supabase keys, the database, and the Edge Functions), follow [docs/installation.md](../docs/installation.md).
 
-The Quiz Results history page can generate tips for each saved attempt using the
-`study-tips` Supabase Edge Function. Generation is on demand. Keep the Gemini
-API key in Supabase Function secrets; do not add it to frontend environment
-variables.
+## Commands
 
-1. In Supabase Dashboard, open **Edge Functions** and create a function named
-   `study-tips`. Paste in `supabase/functions/study-tips/index.ts` and deploy.
-2. In **Edge Functions → Secrets**, add:
-   - `GEMINI_API_KEY`: your Gemini API key
-   - The function uses the stable `gemini-3.5-flash-lite` model; no model secret
-     is needed.
-3. If `game_attempts` already exists, run
-   `Backend/migrations/20261112_add_missed_questions_to_game_attempts.sql` in
-   the Supabase SQL Editor. Do not rerun the full schema file on a populated
-   database because it drops existing tables.
-4. Ensure JWT verification is enabled for the function. The Quiz Results page
-   calls it through the authenticated Supabase client. New practice quiz and
-   game attempts save missed-question details; old attempts lack that data.
+Run these from this folder:
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server at <http://localhost:5173> |
+| `npm test` | Runs all the tests once with Vitest |
+| `npm run test:watch` | Reruns the tests each time you save a file |
+| `npm run build` | Builds the production site into `dist/` |
+| `npm run preview` | Serves the built site at <http://localhost:4173> |
+| `npm run lint` | Checks the code with Oxlint |
 
-Currently, two official plugins are available:
+## Where things are
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Path | What's in it |
+| --- | --- |
+| `src/<Name>-Page/` | One folder per page: the page component, its CSS, and its tests |
+| `src/Game-Page/` | The game modes. Each mode's settings are in `modes/`, its rules in a `*Engine.js` file, and its screen in a component such as `SpeedRound.jsx`. |
+| `src/components/` | Parts shared across pages: the navbar, route guards, the pixel avatar, the pager, and friend search and notifications |
+| `src/lib/` | Helpers: the Supabase client, study set data, avatar options, and reading uploaded files |
+| `src/services/` | Supabase calls for rewards, friends, profiles, the shop, avatars, and achievements |
+| `src/style/` | The site-wide theme. Colors and fonts are in `StudyQuest-theme.css`, and the pixel-art boxes and buttons are in `StudyQuest-pixel.css`. |
+| `src/assets/` | Images and fonts |
 
-## React Compiler
+Tests sit next to the code they test, either beside the file or in a `__tests__/` or `tests/` folder. `src/test/setup.js` runs before them.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Pixel theme
 
-## Expanding the Oxlint configuration
+Every page uses the classes in `src/style/StudyQuest-pixel.css`:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Class | Use it for |
+| --- | --- |
+| `.pixel-panel` | A box with a drop shadow |
+| `.pixel-btn` | A raised button that presses down when clicked. Add `.pixel-btn--gold` for the main action on a screen, or `.pixel-btn--ghost` for a quieter one. |
+| `.pixel-heading` | Page titles in the pixel font |
+| `.px-round` | Stepped pixel corners on any other box, such as an input or a card. Add `.px-round--drop` for a drop shadow, or `.px-round--raise` for a button-style shadow. |
+| `.pixel-progress` | A progress bar. Set the fill width on the inner `<span>`. |
+
+These boxes draw their corners with their background, so a few rules are easy to trip on:
+
+- Don't set `background`, `border`, or `box-shadow` on them. Set the colors with custom properties instead: `--r-fill` for the inside, `--r-line` for the border, and `--r-drop` for the shadow.
+- Write `0px`, not `0`, when you set one of the `--r-*` sizes (for example `--r-e: 0px`). A bare `0` breaks the corner shape.
+- An outline gets cut off by the corners, so show keyboard focus by changing `--r-line`, usually to `var(--px-gold)`.
+- Use the color variables, such as `--px-surface`, `--px-ink`, `--px-muted`, `--px-gold`, and `--px-mint`, instead of new color values.
+
+All CSS is global, whichever file it's in. Put a page's rules under its root class (for example `.study-set-detail .card-count`), and search for a class name before restyling it, since another page may use it too.

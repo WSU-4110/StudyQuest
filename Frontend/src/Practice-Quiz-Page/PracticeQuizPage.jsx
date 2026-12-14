@@ -28,7 +28,7 @@ function QuestionField({ question, value, onChange }) {
     return (
       <div className="quiz-choices">
         {[true, false].map((option) => (
-          <label key={String(option)} className="quiz-choice">
+          <label key={String(option)} className="quiz-choice px-round">
             <input
               type="radio"
               name={name}
@@ -49,7 +49,7 @@ function QuestionField({ question, value, onChange }) {
       <div className="quiz-choices">
         {multi ? <p className="quiz-hint">Select all that apply.</p> : null}
         {question.options.map((option, optionIndex) => (
-          <label key={`${option}-${optionIndex}`} className="quiz-choice">
+          <label key={`${option}-${optionIndex}`} className="quiz-choice px-round">
             <input
               type={multi ? 'checkbox' : 'radio'}
               name={name}
@@ -72,7 +72,7 @@ function QuestionField({ question, value, onChange }) {
 
   return (
     <input
-      className="quiz-text-input"
+      className="quiz-text-input px-round"
       type="text"
       value={value ?? ''}
       onChange={(event) => onChange(event.target.value)}
@@ -121,7 +121,7 @@ function PracticeQuizPage() {
   if (questions.length === 0) {
     return (
       <main className="practice-quiz">
-        <h1>{studySet.title}</h1>
+        <h1 className="pixel-heading">{studySet.title}</h1>
         <p>This set has no questions that can be quizzed yet.</p>
         <Link to={`/studysets/${studySet.id}`}>Back to study set</Link>
       </main>
@@ -209,7 +209,7 @@ function PracticeQuizPage() {
         <Link className="back-link" to={`/studysets/${studySet.id}`}>
           Back to study set
         </Link>
-        <h1>{studySet.title}</h1>
+        <h1 className="pixel-heading">{studySet.title}</h1>
         <p className="quiz-score" role="status">
           Score: {result.score} / {result.total} ({result.percent}%)
         </p>
@@ -235,28 +235,41 @@ function PracticeQuizPage() {
         ))}
 
         <ol className="quiz-review">
-          {result.results.map(({ question, response, correct }) => (
+          {result.results.map(({ question, response, correct }, index) => (
             <li
               key={question.id}
-              className={correct ? 'quiz-item correct' : 'quiz-item incorrect'}
+              className={`quiz-item pixel-panel ${correct ? 'correct' : 'incorrect'}`}
             >
-              <p className="quiz-prompt">{question.prompt}</p>
-              <p>
-                Your answer: {formatResponse(question, response)}{' '}
-                <strong>{correct ? '(Correct)' : '(Incorrect)'}</strong>
-              </p>
-              {correct ? null : (
-                <p>Correct answer: {formatCorrectAnswer(question)}</p>
-              )}
+              <span className="card-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <div className="quiz-body">
+                <p className="quiz-prompt">{question.prompt}</p>
+                <p className="quiz-yours">
+                  Your answer: {formatResponse(question, response)}{' '}
+                  <strong>{correct ? '(Correct)' : '(Incorrect)'}</strong>
+                </p>
+                {correct ? null : (
+                  <p className="quiz-correct">
+                    Correct answer: {formatCorrectAnswer(question)}
+                  </p>
+                )}
+              </div>
             </li>
           ))}
         </ol>
 
         <div className="quiz-actions">
-          <button type="button" onClick={handleRetake}>
+          <button
+            type="button"
+            className="pixel-btn pixel-btn--gold"
+            onClick={handleRetake}
+          >
             Retake quiz
           </button>
-          <Link to="/studysets">Back to library</Link>
+          <Link className="pixel-btn pixel-btn--ghost" to="/studysets">
+            Back to library
+          </Link>
         </div>
       </main>
     )
@@ -267,29 +280,38 @@ function PracticeQuizPage() {
       <Link className="back-link" to={`/studysets/${studySet.id}`}>
         Back to study set
       </Link>
-      <h1>Practice quiz: {studySet.title}</h1>
+      <h1 className="pixel-heading">Practice quiz: {studySet.title}</h1>
       <p className="card-count">
         {questions.length} {questions.length === 1 ? 'question' : 'questions'}
       </p>
 
       <form onSubmit={handleSubmit}>
         <ol className="quiz-list">
-          {questions.map((question) => (
-            <li key={question.id} className="quiz-item">
-              <p className="quiz-prompt">{question.prompt}</p>
-              <QuestionField
-                question={question}
-                value={responses[question.id]}
-                onChange={(value) =>
-                  setResponses((prev) => ({ ...prev, [question.id]: value }))
-                }
-              />
+          {questions.map((question, index) => (
+            <li key={question.id} className="quiz-item pixel-panel">
+              <span className="card-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <div className="quiz-body">
+                <p className="quiz-prompt">{question.prompt}</p>
+                <QuestionField
+                  question={question}
+                  value={responses[question.id]}
+                  onChange={(value) =>
+                    setResponses((prev) => ({ ...prev, [question.id]: value }))
+                  }
+                />
+              </div>
             </li>
           ))}
         </ol>
 
         <div className="quiz-actions">
-          <button type="submit" disabled={submitting}>
+          <button
+            type="submit"
+            className="pixel-btn pixel-btn--gold"
+            disabled={submitting}
+          >
             {submitting ? 'Submitting...' : 'Submit quiz'}
           </button>
           <span className="quiz-progress">

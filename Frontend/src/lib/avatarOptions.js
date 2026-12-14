@@ -11,10 +11,12 @@ export const HAIR_STYLES = {
   female: [
     'wavy', 'swept', 'straight', 'pin', 'curtain-bangs',
     'layered', 'wolf-cut', 'long-side-part', 'shoulder-length', 'bob',
+    'long-straight',
   ],
   male: [
     'short', 'shaggy', 'curtains', 'mohawk', 'mullet',
     'surfer', 'messy', 'messy-long', 'messy-fringe', 'textured-crop',
+    'curly-top',
   ],
 }
 
@@ -119,13 +121,14 @@ export function sameAvatar(a, b) {
   return Object.keys(left).every((key) => left[key] === right[key])
 }
 
-// Keeps the colours and takes the hairstyle in the same position on the new list.
+// Keeps the colours and the hairstyle's position, clamped to the new list's length.
 export function switchBody(raw, body) {
   const avatar = normalizeAvatar(raw)
   const next = body === 'male' ? 'male' : 'female'
   if (next === avatar.body) return avatar
+  const styles = HAIR_STYLES[next]
   const index = HAIR_STYLES[avatar.body].indexOf(avatar.hair)
-  return { ...avatar, body: next, hair: HAIR_STYLES[next][Math.max(index, 0)] }
+  return { ...avatar, body: next, hair: styles[Math.min(Math.max(index, 0), styles.length - 1)] }
 }
 
 // step is +1 or -1; wraps at both ends.

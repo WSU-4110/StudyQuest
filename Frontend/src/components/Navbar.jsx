@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { getPlayerRewards } from '../services/rewards.js'
 import { getLevelProgress } from '../lib/levelProgress.js'
-import { isMuted, isSoundPage, playSound, setMuted } from '../lib/sound.js'
 import { SIGNED_IN_HOME, SIGNED_OUT_HOME } from './RouteGuards.jsx'
 import coinIcon from '../assets/game-modes/coin.svg'
 import FriendNotifications from './FriendNotifications.jsx'
@@ -14,26 +13,6 @@ const MENU_ID = 'sq-nav-menu'
 function navLinkClass({ isActive }) {
   const base = 'sq-nav-link px-round px-round--raise'
   return isActive ? `${base} active` : base
-}
-
-function SpeakerIcon({ muted }) {
-  return (
-    <svg
-      viewBox="0 0 12 12"
-      width="22"
-      height="22"
-      fill="currentColor"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
-      <path d="M0 4h2v4H0zM2 3h1v6H2zM3 2h1v8H3zM4 1h1v10H4z" />
-      {muted ? (
-        <path d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z" />
-      ) : (
-        <path d="M7 4h1v4H7zM9 2h1v1H9zM10 3h1v6h-1zM9 9h1v1H9z" />
-      )}
-    </svg>
-  )
 }
 
 function Navbar() {
@@ -50,16 +29,6 @@ function Navbar() {
   const [menuOpenedAt, setMenuOpenedAt] = useState(null)
   const menuOpen = menuOpenedAt === pathname
   const setMenuOpen = (open) => setMenuOpenedAt(open ? pathname : null)
-
-  const [muted, setMutedState] = useState(isMuted)
-  const hasSound = isSoundPage(pathname)
-
-  function toggleSound() {
-    setMuted(!muted)
-    setMutedState(!muted)
-    // Confirms that sound is back.
-    if (muted) playSound('click')
-  }
 
   useEffect(() => {
     if (loading || !userId) return
@@ -145,7 +114,6 @@ function Navbar() {
       <button
         type="button"
         className="pixel-btn pixel-btn--ghost"
-        data-sound="menu-close"
         onClick={signOut}
       >
         Sign out
@@ -192,20 +160,6 @@ function Navbar() {
 
           <FriendNotifications />
 
-          {hasSound && (
-            <button
-              type="button"
-              className="pixel-btn pixel-btn--ghost pixel-btn--icon sq-nav-sound"
-              aria-label="Mute sounds"
-              aria-pressed={muted}
-              title={muted ? 'Sound is off' : 'Sound is on'}
-              data-sound="none"
-              onClick={toggleSound}
-            >
-              <SpeakerIcon muted={muted} />
-            </button>
-          )}
-
           <div className="sq-nav-account">{renderAccountButton()}</div>
 
           <button
@@ -214,7 +168,6 @@ function Navbar() {
             aria-expanded={menuOpen}
             aria-controls={MENU_ID}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            data-sound={menuOpen ? 'menu-close' : 'menu-open'}
             onClick={() => setMenuOpen(!menuOpen)}
           >
             <span className="sq-nav-toggle-bars" aria-hidden="true">
@@ -239,20 +192,6 @@ function Navbar() {
         )}
 
         {renderLinks('sq-nav-menu-links')}
-
-        {hasSound && (
-          <button
-            type="button"
-            className="pixel-btn pixel-btn--ghost sq-nav-menu-sound"
-            aria-label="Mute sounds"
-            aria-pressed={muted}
-            data-sound="none"
-            onClick={toggleSound}
-          >
-            <SpeakerIcon muted={muted} />
-            Sound {muted ? 'off' : 'on'}
-          </button>
-        )}
 
         <div className="sq-nav-menu-account">{renderAccountButton()}</div>
       </div>

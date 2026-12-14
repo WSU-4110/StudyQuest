@@ -3,20 +3,28 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import { SIGNED_IN_HOME } from '../components/RouteGuards.jsx'
+import { readAvatarCache, writeAvatarCache } from '../lib/avatarCache.js'
 import {
   BODIES,
   COLOR_ROWS,
   HAIR_STYLES,
   cycleHair,
-  getDefaultAvatar,
   hairLabel,
   normalizeAvatar,
   randomAvatar,
   switchBody,
 } from '../lib/avatarOptions.js'
+import { HIDDEN } from '../lib/useMyAvatar.js'
 import { ensureUserProfile } from '../lib/userProfile.js'
 import { loadMyAvatar, saveMyAvatar } from '../services/avatar.js'
 import './AvatarPage.css'
+
+// Keeps the cached avatar other pages draw from up to date. Only an existing
+// entry is updated, since a new one wouldn't know the equipped items.
+function updateCachedAvatar(authId, avatar) {
+  const cached = readAvatarCache(authId)
+  if (cached) writeAvatarCache({ ...cached, avatar })
+}
 
 export default function AvatarPage() {
   const { session } = useAuth()
@@ -24,7 +32,10 @@ export default function AvatarPage() {
   const navigate = useNavigate()
   const firstTime = useLocation().state?.firstTime === true
 
-  const [look, setLook] = useState(() => getDefaultAvatar())
+  // The cached look draws straight away. With none, the preview stays hidden
+  // until the saved look loads, so the default avatar never flashes.
+  const [cached] = useState(() => readAvatarCache(authId))
+  const [look, setLook] = useState(() => normalizeAvatar(cached?.avatar))
   const [status, setStatus] = useState('loading') // loading | ready | saving
   const [message, setMessage] = useState('')
   const loadedFor = useRef(null)
@@ -44,7 +55,10 @@ export default function AvatarPage() {
     }
 
     load()
-      .then((stored) => setLook(normalizeAvatar(stored)))
+      .then((stored) => {
+        setLook(normalizeAvatar(stored))
+        updateCachedAvatar(authId, stored)
+      })
       .catch((error) => setMessage(error.message))
       .finally(() => setStatus('ready'))
   }, [authId, session])
@@ -62,7 +76,7 @@ export default function AvatarPage() {
     setStatus('saving')
     setMessage('')
     try {
-      await saveMyAvatar(authId, look)
+      updateCachedAvatar(authId, await saveMyAvatar(authId, look))
       if (firstTime) navigate(SIGNED_IN_HOME)
       else setMessage('Avatar saved!')
     } catch (error) {
@@ -77,9 +91,13 @@ export default function AvatarPage() {
       <h1>{firstTime ? 'Welcome! Create your character' : 'Create your character'}</h1>
 
       <div className="avatar-layout">
-        <div className="avatar-panel avatar-preview">
+        <div className="avatar-panel pixel-panel avatar-preview">
           <div className="avatar-stage">
-            <PixelAvatar avatar={look} size={256} />
+            <PixelAvatar
+              avatar={look}
+              size={256}
+              style={cached || status !== 'loading' ? undefined : HIDDEN}
+            />
           </div>
           <p className="avatar-caption">Live preview</p>
 
@@ -99,7 +117,7 @@ export default function AvatarPage() {
           </div>
         </div>
 
-        <div className="avatar-panel avatar-controls">
+        <div className="avatar-panel pixel-panel avatar-controls">
           <div className="avatar-row">
             <span className="avatar-row-label">Hairstyle</span>
             <div className="avatar-carousel">
@@ -107,7 +125,6 @@ export default function AvatarPage() {
                 type="button"
                 className="pixel-btn pixel-btn--ghost"
                 aria-label="Previous hairstyle"
-                data-sound="carousel-prev"
                 disabled={busy}
                 onClick={() => update(cycleHair(look, -1))}
               >
@@ -120,7 +137,6 @@ export default function AvatarPage() {
                 type="button"
                 className="pixel-btn pixel-btn--ghost"
                 aria-label="Next hairstyle"
-                data-sound="carousel-next"
                 disabled={busy}
                 onClick={() => update(cycleHair(look, 1))}
               >

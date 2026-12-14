@@ -1,0 +1,74 @@
+@startuml
+' Text version of game-modes-class-diagram-jordan.png.
+title StudyQuest Game Modes: Class Diagram
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+class GamePage <<React page>> {
+  -phase : string
+  -result : object
+  -reward : object
+  +startRound() : void
+  +finishRound(stats) : void
+  -saveGameResult(stats) : Promise
+}
+
+class gameModes <<module>> {
+  +GAME_MODES : GameModeStrategy[]
+  +getGameMode(modeId) : GameModeStrategy
+  +getEligibleCards(mode, cards) : Card[]
+}
+
+class rewards <<module>> {
+  +MAX_XP_PER_GAME : number = 500
+  +calculateRewards(mode, result) : Reward
+}
+
+interface GameModeStrategy {
+  +id : string
+  +name : string
+  +settings : object
+  +minCards : number
+  +Component : ReactComponent
+  +isEligibleCard(card) : boolean
+  +calculateXp(result) : number
+}
+
+class speedRound <<strategy>> {
+  +calculateXp(result) : score
+}
+
+class survival <<strategy>> {
+  +calculateXp(result) : correct x 15
+}
+
+class bossBattle <<strategy>> {
+  +calculateXp(result) : correct x 10 + 100 if won
+}
+
+class memoryFlip <<strategy>> {
+  +calculateXp(result) : pairs x 20 - misses x 5
+}
+
+class SpeedRound <<React component>>
+class Survival <<React component>>
+class BossBattle <<React component>>
+class MemoryFlip <<React component>>
+
+GamePage --> gameModes : getGameMode()
+GamePage --> rewards : calculateRewards()
+GamePage --> GameModeStrategy : uses
+gameModes o-- "4" GameModeStrategy : GAME_MODES
+rewards ..> GameModeStrategy : calculateXp()
+
+GameModeStrategy <|.. speedRound
+GameModeStrategy <|.. survival
+GameModeStrategy <|.. bossBattle
+GameModeStrategy <|.. memoryFlip
+
+speedRound --> SpeedRound : Component
+survival --> Survival : Component
+bossBattle --> BossBattle : Component
+memoryFlip --> MemoryFlip : Component
+@enduml

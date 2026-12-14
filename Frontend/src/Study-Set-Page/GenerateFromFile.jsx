@@ -35,7 +35,7 @@ function GenerateFromFile({ disabled, onGenerated }) {
   }
 
   return (
-    <section className="generate-panel" aria-labelledby="generate-heading">
+    <section className="generate-panel pixel-panel" aria-labelledby="generate-heading">
       <h2 id="generate-heading">Generate questions from a file</h2>
       <p className="generate-hint">
         Upload a PDF, Word (.docx) file, or photo of your notes (max 10 MB).
@@ -70,7 +70,12 @@ function GenerateFromFile({ disabled, onGenerated }) {
               ))}
             </select>
           </label>
-          <button type="button" onClick={handleGenerate} disabled={!file || busy}>
+          <button
+            type="button"
+            className="pixel-btn"
+            onClick={handleGenerate}
+            disabled={!file || busy}
+          >
             {busy ? 'Generating…' : 'Generate'}
           </button>
         </div>

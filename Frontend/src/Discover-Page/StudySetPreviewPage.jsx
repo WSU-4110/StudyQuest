@@ -73,7 +73,7 @@ function StudySetPreviewPage() {
         <Link to="/discover">Back to Discover</Link>
       </div>
 
-      <h1>{preview.title}</h1>
+      <h1 className="pixel-heading">{preview.title}</h1>
       <p className="preview-creator">
         By {preview.isOwner ? 'you' : preview.creator}
         {preview.subject ? ` · ${preview.subject}` : ''}
@@ -83,11 +83,11 @@ function StudySetPreviewPage() {
       </p>
 
       <dl className="preview-stats">
-        <div>
+        <div className="pixel-panel">
           <dt>Questions</dt>
           <dd>{preview.questionCount}</dd>
         </div>
-        <div>
+        <div className="pixel-panel">
           <dt>Plays</dt>
           <dd>{preview.playCount}</dd>
         </div>
@@ -104,20 +104,23 @@ function StudySetPreviewPage() {
       <div className="preview-actions">
         {preview.questionCount > 0 ? (
           <Link
-            className="preview-button primary"
+            className="preview-button pixel-btn pixel-btn--gold"
             to={`/studysets/${preview.id}`}
           >
             Play
           </Link>
         ) : null}
         {preview.isOwner ? (
-          <Link className="preview-button" to={`/studysets/${preview.id}/edit`}>
+          <Link
+            className="preview-button pixel-btn pixel-btn--ghost"
+            to={`/studysets/${preview.id}/edit`}
+          >
             Edit
           </Link>
         ) : (
           <button
             type="button"
-            className="preview-button"
+            className="preview-button pixel-btn pixel-btn--ghost"
             onClick={handleClone}
             disabled={cloning}
           >

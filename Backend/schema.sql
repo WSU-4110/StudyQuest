@@ -1,4 +1,6 @@
 
+drop view if exists public.public_profiles;
+drop table if exists public.profile_titles, public.user_achievements, public.achievements cascade;
 drop table if exists public.equipped, public.inventory, public.shop_items cascade;
 drop function if exists public.ensure_app_user(text);
 drop table if exists friendships;
@@ -52,7 +54,10 @@ create table users(
   avatar jsonb not null default '{}'::jsonb
     constraint users_avatar_shape check (
       jsonb_typeof(avatar) = 'object' and pg_column_size(avatar) <= 1024
-    )
+    ),
+  bio varchar(250) not null default '',
+  -- Join date shown on profiles, kept here so public_profiles doesn't need auth.users.
+  created_at timestamptz not null default now()
 );
 
 create unique index if not exists users_username_ci_uniq
@@ -91,12 +96,17 @@ create table if not exists public.game_attempts (
   total integer not null,
   missed_questions jsonb not null default '[]'::jsonb,
   completed_at timestamptz not null default now(),
+  -- Longest run of correct answers in a game; null when it wasn't recorded.
+  best_streak integer check (best_streak >= 0),
   constraint game_attempts_counts_valid
     check (correct >= 0 and total >= 0)
 );
 
 alter table public.game_attempts
   add column if not exists missed_questions jsonb not null default '[]'::jsonb;
+
+alter table public.game_attempts
+  add column if not exists best_streak integer check (best_streak >= 0);
 
 alter table public.game_attempts enable row level security;
 
@@ -283,6 +293,11 @@ create policy users_select_own on users
   for select using (auth_user_id = auth.uid());
 create policy users_update_own on users
   for update using (auth_user_id = auth.uid());
+
+-- Players may only edit their username, bio and avatar, not IDs or join date.
+-- users_update_own still limits them to their own row.
+revoke update on users from anon, authenticated;
+grant update (username, bio, avatar) on users to authenticated;
 
 drop policy if exists userdata_select_own on userdata;
 drop policy if exists userdata_update_own on userdata;
@@ -1385,3 +1400,539 @@ $$;
 
 revoke all on function public.get_study_set_preview(uuid) from public, anon;
 grant execute on function public.get_study_set_preview(uuid) to authenticated;
+
+
+-- Player profiles: profile editing, achievements and titles, and the
+-- public_profiles view. Same end result as running the profile migrations
+-- (20261206_add_public_profiles.sql to 20261208_user_avatars.sql), so a fresh
+-- database gets them too. Their columns are in the users and game_attempts
+-- tables above.
+
+-- ---------------------------------------------------------------------------
+-- Editing your profile
+-- ---------------------------------------------------------------------------
+
+-- Changes the signed-in player's username and bio.
+create or replace function public.update_profile(
+  p_username text,
+  p_bio text
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_username text := trim(coalesce(p_username, ''));
+  v_bio text := trim(coalesce(p_bio, ''));
+begin
+  -- Require an authenticated user.
+  if auth.uid() is null then
+    raise exception 'You must be signed in.';
+  end if;
+
+  -- Validate username.
+  if v_username !~ '^[A-Za-z0-9_]{1,18}$' then
+    raise exception
+      'Username must contain 1-18 letters, numbers, or underscores.';
+  end if;
+
+  -- Validate bio length.
+  if char_length(v_bio) > 250 then
+    raise exception 'Bio cannot exceed 250 characters.';
+  end if;
+
+  -- Update only the authenticated user's profile.
+  update public.users
+  set
+    username = v_username,
+    bio = v_bio
+  where auth_user_id = auth.uid();
+
+  if not found then
+    raise exception 'Your profile could not be found.';
+  end if;
+
+exception
+  when unique_violation then
+    raise exception
+      'That username is already taken. Please choose another one.';
+end;
+$$;
+
+revoke all on function public.update_profile(text, text)
+from public, anon, authenticated;
+
+grant execute on function public.update_profile(text, text)
+to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Achievements and titles
+-- ---------------------------------------------------------------------------
+
+-- Every achievement and the title it unlocks. metric names the statistic
+-- that's compared with threshold.
+create table public.achievements (
+  achievement_id text primary key,
+  name text not null,
+  description text not null,
+  title text not null unique,
+  metric text not null,
+  threshold integer not null check (threshold > 0),
+  display_order integer not null unique,
+
+  constraint achievements_valid_metric check (
+    metric in (
+      'quizzes_taken',
+      'games_played',
+      'best_streak',
+      'level',
+      'study_sets_created'
+    )
+  )
+);
+
+-- Achievements each player has earned.
+create table public.user_achievements (
+  user_id integer not null
+    references public.users(user_id)
+    on delete cascade,
+
+  achievement_id text not null
+    references public.achievements(achievement_id)
+    on delete restrict,
+
+  unlocked_at timestamptz not null default now(),
+
+  primary key (user_id, achievement_id)
+);
+
+-- The earned title each player shows. No row means the default, Novice.
+create table public.profile_titles (
+  user_id integer primary key
+    references public.users(user_id)
+    on delete cascade,
+
+  achievement_id text not null,
+
+  selected_at timestamptz not null default now(),
+
+  constraint profile_titles_earned_achievement_fkey
+    foreign key (user_id, achievement_id)
+    references public.user_achievements(
+      user_id,
+      achievement_id
+    )
+    on delete cascade
+);
+
+-- No direct table access; the functions below read and write these tables.
+alter table public.achievements
+  enable row level security;
+
+alter table public.user_achievements
+  enable row level security;
+
+alter table public.profile_titles
+  enable row level security;
+
+revoke all on table
+  public.achievements,
+  public.user_achievements,
+  public.profile_titles
+from public, anon, authenticated;
+
+insert into public.achievements (
+  achievement_id, name, description, title, metric, threshold, display_order
+) values
+  ('first_steps',     'First Steps',     'Complete your first quiz.', 'Apprentice',    'quizzes_taken',       1,  1),
+  ('quiz_enthusiast', 'Quiz Enthusiast', 'Complete 10 quizzes.',      'Scholar',       'quizzes_taken',      10,  2),
+  ('quiz_master',     'Quiz Master',     'Complete 50 quizzes.',      'Quiz Master',   'quizzes_taken',      50,  3),
+  ('game_beginner',   'Game Beginner',   'Complete your first game.', 'Adventurer',    'games_played',        1,  4),
+  ('game_veteran',    'Game Veteran',    'Complete 25 games.',        'Veteran',       'games_played',       25,  5),
+  ('on_a_roll',       'On a Roll',       'Achieve a streak of 5.',    'Streak Seeker', 'best_streak',         5,  6),
+  ('unstoppable',     'Unstoppable',     'Achieve a streak of 10.',   'Unstoppable',   'best_streak',        10,  7),
+  ('rising_star',     'Rising Star',     'Reach level 5.',            'Rising Star',   'level',               5,  8),
+  ('study_legend',    'Study Legend',    'Reach level 10.',           'Study Legend',  'level',              10,  9),
+  ('study_creator',   'Study Creator',   'Own 5 study sets.',         'Creator',       'study_sets_created',  5, 10);
+
+-- Unlocks every achievement the signed-in player now qualifies for and
+-- returns how many were new.
+create or replace function public.refresh_my_achievements()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := auth.uid();
+  v_user_id integer;
+  v_level integer;
+  v_quizzes_taken bigint;
+  v_games_played bigint;
+  v_best_streak integer;
+  v_study_sets_created bigint;
+  v_unlocked_count integer;
+begin
+  -- Require an authenticated player.
+  if v_auth_user_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  -- Retrieve the player's ID and current level.
+  select
+    u.user_id,
+    coalesce(c.level, 1)
+  into
+    v_user_id,
+    v_level
+  from public.users as u
+  left join public.currencycosmetics as c
+    on c.currency_id = u.currency_id
+  where u.auth_user_id = v_auth_user_id;
+
+  if v_user_id is null then
+    raise exception 'Player profile not found';
+  end if;
+
+  -- Calculate quiz, game, and streak statistics.
+  select
+    count(*) filter (
+      where g.mode_id = 'practice-quiz'
+    ),
+    count(*) filter (
+      where g.mode_id <> 'practice-quiz'
+    ),
+    coalesce(
+      max(g.best_streak) filter (
+        where g.mode_id <> 'practice-quiz'
+      ),
+      0
+    )
+  into
+    v_quizzes_taken,
+    v_games_played,
+    v_best_streak
+  from public.game_attempts as g
+  where g.auth_user_id = v_auth_user_id;
+
+  -- Count study sets owned by the player.
+  select count(*)
+  into v_study_sets_created
+  from public.study_sets as s
+  where s.owner_id = v_auth_user_id;
+
+  -- Unlock every achievement whose requirement is met.
+  insert into public.user_achievements (
+    user_id,
+    achievement_id
+  )
+  select
+    v_user_id,
+    a.achievement_id
+  from public.achievements as a
+  where
+    case a.metric
+      when 'quizzes_taken'
+        then v_quizzes_taken
+      when 'games_played'
+        then v_games_played
+      when 'best_streak'
+        then v_best_streak
+      when 'level'
+        then v_level
+      when 'study_sets_created'
+        then v_study_sets_created
+      else 0
+    end >= a.threshold
+  on conflict (user_id, achievement_id)
+  do nothing;
+
+  -- Return the number of newly unlocked achievements.
+  get diagnostics v_unlocked_count = row_count;
+
+  return v_unlocked_count;
+end;
+$function$;
+
+revoke all on function public.refresh_my_achievements()
+from public, anon, authenticated;
+
+grant execute on function public.refresh_my_achievements()
+to authenticated;
+
+-- The signed-in player's earned titles, marking the one they've selected.
+create or replace function public.get_my_earned_titles()
+returns table (
+  achievement_id text,
+  title text,
+  unlocked_at timestamptz,
+  is_selected boolean
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select
+    a.achievement_id,
+    a.title,
+    ua.unlocked_at,
+    coalesce(
+      pt.achievement_id = a.achievement_id,
+      false
+    ) as is_selected
+  from public.users as u
+  join public.user_achievements as ua
+    on ua.user_id = u.user_id
+  join public.achievements as a
+    on a.achievement_id = ua.achievement_id
+  left join public.profile_titles as pt
+    on pt.user_id = u.user_id
+  where u.auth_user_id = auth.uid()
+  order by a.display_order;
+$function$;
+
+revoke all on function public.get_my_earned_titles()
+from public, anon, authenticated;
+
+grant execute on function public.get_my_earned_titles()
+to authenticated;
+
+-- Selects one of your earned titles to show on your profile. Null goes back
+-- to the default title.
+create or replace function public.set_profile_title(
+  p_achievement_id text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := auth.uid();
+  v_user_id integer;
+begin
+  -- Require an authenticated player.
+  if v_auth_user_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  -- Retrieve the player's ID.
+  select u.user_id
+  into v_user_id
+  from public.users as u
+  where u.auth_user_id = v_auth_user_id;
+
+  if v_user_id is null then
+    raise exception 'Player profile not found';
+  end if;
+
+  -- A null achievement ID restores the default title.
+  if p_achievement_id is null then
+    delete from public.profile_titles
+    where user_id = v_user_id;
+
+    return;
+  end if;
+
+  -- Verify that the player has earned the achievement.
+  if not exists (
+    select 1
+    from public.user_achievements as ua
+    where ua.user_id = v_user_id
+      and ua.achievement_id = p_achievement_id
+  ) then
+    raise exception 'You have not earned this title';
+  end if;
+
+  -- Select the earned title.
+  insert into public.profile_titles (
+    user_id,
+    achievement_id,
+    selected_at
+  )
+  values (
+    v_user_id,
+    p_achievement_id,
+    now()
+  )
+  on conflict (user_id)
+  do update set
+    achievement_id = excluded.achievement_id,
+    selected_at = excluded.selected_at;
+end;
+$function$;
+
+revoke all on function public.set_profile_title(text)
+from public, anon, authenticated;
+
+grant execute on function public.set_profile_title(text)
+to authenticated;
+
+-- A player's unlocked achievements, for their profile page.
+create or replace function public.get_profile_achievements(
+  p_user_id integer
+)
+returns table (
+  achievement_id text,
+  name text,
+  description text,
+  title text,
+  unlocked_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select
+    a.achievement_id,
+    a.name,
+    a.description,
+    a.title,
+    ua.unlocked_at
+  from public.user_achievements as ua
+  join public.achievements as a
+    on a.achievement_id = ua.achievement_id
+  where auth.uid() is not null
+    and ua.user_id = p_user_id
+  order by a.display_order;
+$function$;
+
+revoke all on function public.get_profile_achievements(integer)
+from public, anon, authenticated;
+
+grant execute on function public.get_profile_achievements(integer)
+to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Public study sets on a profile
+-- ---------------------------------------------------------------------------
+
+-- A player's public study sets. Private and friends-only sets are left out.
+create or replace function public.get_profile_public_study_sets(
+  p_user_id integer
+)
+returns table (
+  id uuid,
+  title text,
+  subject text,
+  tags text[],
+  creator text,
+  question_count integer,
+  play_count integer,
+  created_at timestamp with time zone
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    s.id,
+    s.title,
+    s.subject,
+    s.tags,
+    u.username::text,
+    (
+      select count(*)::integer
+      from public.study_questions as q
+      where q.study_set_id = s.id
+    ) as question_count,
+    s.play_count,
+    s.created_at
+  from public.study_sets as s
+  join public.users as u
+    on u.auth_user_id = s.owner_id
+  where auth.uid() is not null
+    and u.user_id = p_user_id
+    and s.visibility = 'public'
+  order by s.created_at desc, s.id;
+$$;
+
+-- Only authenticated users may execute this function.
+
+revoke all on function
+  public.get_profile_public_study_sets(integer)
+from public, anon, authenticated;
+
+grant execute on function
+  public.get_profile_public_study_sets(integer)
+to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Public profiles
+-- ---------------------------------------------------------------------------
+
+-- What players can see about each other. The view runs with its owner's
+-- rights, so it can read across players without opening the private tables.
+-- create or replace view can only add columns at the end, so add new ones last.
+create or replace view public.public_profiles
+with (
+  security_invoker = false,
+  security_barrier = true
+)
+as
+select
+  u.user_id,
+  u.userdata_id,
+  u.username,
+  u.bio,
+  coalesce(c.xp, 0) as xp,
+  coalesce(c.level, 1) as level,
+  u.created_at as joined_at,
+  coalesce(s.quizzes_taken, 0) as quizzes_taken,
+  coalesce(s.games_played, 0) as games_played,
+  s.average_score,
+  s.best_streak,
+  coalesce(e.equipped, '{}'::jsonb) as equipped,
+  coalesce(at.title, 'Novice') as title,
+  u.avatar
+from public.users as u
+left join public.currencycosmetics as c
+  on c.currency_id = u.currency_id
+left join (
+  select
+    auth_user_id,
+    count(*) filter (
+      where mode_id = 'practice-quiz'
+    ) as quizzes_taken,
+    count(*) filter (
+      where mode_id <> 'practice-quiz'
+    ) as games_played,
+    round(
+      avg(correct::numeric / nullif(total, 0))
+      filter (where total > 0) * 100
+    ) as average_score,
+    max(best_streak) filter (
+      where mode_id <> 'practice-quiz'
+    ) as best_streak
+  from public.game_attempts
+  group by auth_user_id
+) as s
+  on s.auth_user_id = u.auth_user_id
+left join (
+  select
+    eq.user_id,
+    jsonb_object_agg(eq.slot, si.asset) as equipped
+  from public.equipped as eq
+  join public.shop_items as si
+    on si.id = eq.item_id
+    and si.slot = eq.slot
+  where eq.slot in ('hat', 'face', 'back')
+    and si.asset is not null
+    and si.active = true
+  group by eq.user_id
+) as e
+  on e.user_id = u.user_id
+left join public.profile_titles as pt
+  on pt.user_id = u.user_id
+left join public.achievements as at
+  on at.achievement_id = pt.achievement_id;
+
+revoke all on public.public_profiles
+from public, anon, authenticated;
+
+grant select on public.public_profiles
+to authenticated;

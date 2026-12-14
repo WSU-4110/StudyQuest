@@ -1,96 +1,202 @@
 .practice-quiz {
+  width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 24px 16px 48px;
+  box-sizing: border-box;
+  color: var(--px-ink);
+  text-align: left;
+}
+
+.practice-quiz a:not(.pixel-btn) {
+  color: var(--px-gold);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.practice-quiz h1 {
+  margin: 16px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.practice-quiz .card-count {
+  margin: 0 0 20px;
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
 }
 
 .quiz-list,
 .quiz-review {
-  list-style: decimal;
-  padding-left: 1.5rem;
-  display: grid;
-  gap: 1rem;
-  margin: 1.25rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
 }
 
 .quiz-item {
-  padding: 0.75rem 1rem;
-  border: 1px solid currentColor;
-  border-radius: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px 18px;
 }
 
 .quiz-item.correct {
-  border-color: #2e9d5b;
+  --r-line: var(--px-mint);
 }
 
 .quiz-item.incorrect {
-  border-color: #d64545;
+  --r-line: #ff8d7d;
 }
 
-.quiz-prompt {
-  font-weight: 600;
-  margin: 0 0 0.5rem;
+.quiz-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.practice-quiz .quiz-prompt {
+  margin: 4px 0 0;
+  color: var(--px-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .quiz-choices {
   display: grid;
-  gap: 0.4rem;
+  gap: 8px;
 }
 
+/* Only the --r-* colours: a background or border would replace the ones
+   .px-round draws the corners with. */
 .quiz-choice {
+  --r-fill: var(--px-bg-deep);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 10px;
+  padding: 10px 12px;
+  color: var(--px-ink);
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.quiz-hint {
+.quiz-choice:hover {
+  --r-line: var(--px-border-bright);
+}
+
+.quiz-choice:has(input:checked) {
+  --r-fill: var(--px-border);
+  --r-line: var(--px-border-bright);
+}
+
+/* An outline would be clipped by the corners, so the border turns gold. */
+.quiz-choice:has(input:focus-visible) {
+  --r-line: var(--px-gold);
+}
+
+.quiz-choice input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
   margin: 0;
+  accent-color: var(--px-gold);
+}
+
+.quiz-choice input:focus-visible {
+  outline: none;
+}
+
+.practice-quiz .quiz-hint {
+  margin: 0;
+  color: var(--px-muted);
   font-size: 0.9rem;
-  opacity: 0.75;
 }
 
 .quiz-text-input {
+  --r-fill: var(--px-bg-deep);
   width: 100%;
-  padding: 0.5rem 0.6rem;
-  font: inherit;
+  min-height: 44px;
+  padding: 8px 12px;
   box-sizing: border-box;
+  box-shadow: inset 3px 3px 0 0 rgba(0, 0, 0, 0.35);
+  color: var(--px-ink);
+  font: inherit;
+}
+
+.quiz-text-input::placeholder {
+  color: var(--px-muted);
+  opacity: 0.7;
+}
+
+.quiz-text-input:focus-visible {
+  --r-line: var(--px-gold);
+  outline: none;
 }
 
 .quiz-actions {
   display: flex;
-  align-items: center;
-  gap: 1rem;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
 }
 
-.quiz-score {
-  font-size: 1.5rem;
+.quiz-progress {
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+}
+
+.practice-quiz .pixel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Results */
+
+.practice-quiz .quiz-score {
+  margin: 4px 0 8px;
+  color: var(--px-gold);
+  font-family: var(--font-pixel);
+  font-size: 1.6rem;
+  text-shadow: 2px 2px 0 var(--px-shadow);
+}
+
+.practice-quiz .quiz-note {
+  margin: 4px 0;
+  color: var(--px-muted);
+}
+
+.practice-quiz .quiz-error {
+  margin: 4px 0;
+  color: #ff8d7d;
+}
+
+.practice-quiz .quiz-review {
+  margin-top: 20px;
+}
+
+.quiz-review .quiz-body {
+  gap: 6px;
+}
+
+.practice-quiz .quiz-yours {
+  color: var(--px-muted);
+}
+
+.quiz-item.correct .quiz-yours strong {
+  color: var(--px-mint);
+}
+
+.quiz-item.incorrect .quiz-yours strong {
+  color: #ff8d7d;
+}
+
+.practice-quiz .quiz-correct {
+  color: var(--px-mint);
   font-weight: 700;
-  margin: 0.5rem 0;
-}
-
-.quiz-note {
-  margin: 0.25rem 0;
-}
-
-.quiz-error {
-  margin: 0.25rem 0;
-  color: #d64545;
-}
-
-.practice-quiz input:focus-visible,
-.practice-quiz button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-/* Used by the "Take practice quiz" link on the study set detail page. */
-.practice-quiz-link {
-  display: inline-block;
-  margin: 0.5rem 0 1rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid currentColor;
-  border-radius: 8px;
-  text-decoration: none;
 }

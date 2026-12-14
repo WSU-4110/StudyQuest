@@ -4,7 +4,6 @@ import falseIcon from '../assets/game-modes/card-icon-false.svg'
 import questionIcon from '../assets/game-modes/card-icon-question.svg'
 import trueIcon from '../assets/game-modes/card-icon-true.svg'
 import sparkleSprite from '../assets/game-modes/dizzy-star.svg'
-import { playSound } from '../lib/sound.js'
 import {
   addSoftHyphens,
   dealPairs,
@@ -185,8 +184,6 @@ function MatchCard({ tile, index, status, pairNumbers, celebration, onPick }) {
       <button
         type="button"
         className={className}
-        // The game decides what a pick sounds like: select, match or miss.
-        data-sound="none"
         onClick={() => onPick(tile.id)}
         disabled={status === 'matched' || status === 'done'}
         aria-pressed={status === 'selected'}
@@ -261,15 +258,7 @@ function getStatusText(state) {
 function MemoryFlip({ questions, settings, onFinish }) {
   const [state, dispatch] = useReducer(reducer, { questions, settings }, init)
   const finishedRef = useRef(false)
-  const { phase, stats, last, selected } = state
-
-  useEffect(() => {
-    if (selected) playSound('click')
-  }, [selected])
-
-  useEffect(() => {
-    if (last) playSound(last.kind === 'match' ? 'correct' : 'wrong')
-  }, [last])
+  const { phase, stats, last } = state
 
   useEffect(() => {
     if (phase !== 'miss') return undefined
@@ -333,17 +322,17 @@ function MemoryFlip({ questions, settings, onFinish }) {
   return (
     <section className="game-play match">
       <div className="game-hud">
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Pairs</span>
           <span className="hud-value">
             {stats.pairs} / {state.totalPairs}
           </span>
         </div>
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Misses</span>
           <span className="hud-value">{stats.mismatches}</span>
         </div>
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Streak</span>
           <span className="hud-value">
             {stats.streak}
@@ -378,7 +367,7 @@ function MemoryFlip({ questions, settings, onFinish }) {
         </div>
       </div>
 
-      <div className="match-textbox" aria-live="polite">
+      <div className="match-textbox px-round px-round--drop" aria-live="polite">
         <p className="match-status">{getStatusText(state)}</p>
         {shownTiles.map((tile) => (
           <p key={tile.id} className="match-line">
@@ -399,8 +388,7 @@ function MemoryFlip({ questions, settings, onFinish }) {
       {phase !== 'cleared' ? (
         <button
           type="button"
-          className="quit-btn"
-          data-sound="none"
+          className="quit-btn pixel-btn pixel-btn--ghost"
           onClick={handleQuit}
         >
           End game

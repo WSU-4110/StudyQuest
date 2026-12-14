@@ -46,10 +46,12 @@
 
 /* Links, the coin count, the menu button and the avatar use the rounded
    pixel corners (.px-round in StudyQuest-pixel.css), so their colours are
-   --r-* properties. A link is see-through until hovered or active. */
+   --r-* properties. A link is see-through until hovered or active.
+   Only the active link is raised: a raised box needs a shadow colour for
+   its stepped bottom corners. 0px, not 0, since a bare 0 breaks calc(). */
 .sq-nav-link {
   --r-s: 2px;
-  --r-e: 3px;
+  --r-e: 0px;
   --r-fill: transparent;
   --r-line: transparent;
   --r-drop: transparent;
@@ -68,6 +70,7 @@
 }
 
 .sq-nav-link.active {
+  --r-e: 3px;
   --r-fill: var(--px-surface);
   --r-line: var(--px-border);
   --r-drop: var(--px-shadow);
@@ -138,13 +141,6 @@
   min-height: 38px;
   padding: 6px 14px;
   font-size: 0.95rem;
-}
-
-/* Sound on/off: an icon in the bar, a full row in the phone menu */
-
-.sq-nav-menu-sound {
-  width: 100%;
-  margin-top: 12px;
 }
 
 /* Hamburger button and menu: only on smaller screens */
@@ -381,7 +377,6 @@
 
   .sq-nav-links,
   .sq-nav-level,
-  .sq-nav .sq-nav-sound,
   .sq-nav-account {
     display: none;
   }
