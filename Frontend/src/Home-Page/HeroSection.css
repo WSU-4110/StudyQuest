@@ -18,12 +18,9 @@
     min-width: 0;
     text-align: left;
     padding: 2rem;
-    border-radius: 24px;
-    background-color: rgba(117,85,175,0.14);
-    border: 1px solid rgba(215, 184, 255, 0.25);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    -webkit-backdrop-filter: blur(15px);
+    --r-fill: #2b2250;
+    --r-line: #7555af;
+    --r-drop: #130f2e;
 
 }
 .hero-box{
@@ -70,9 +67,10 @@
   flex-direction: column;
   align-items: center;
   padding: 12px 8px;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
+  border: none;
+  border-radius: 0;
+  background: #3a2f66;
+  box-shadow:0 -2px 0 0 #7555af, 0 2px 0 0 #7555af, -2px 0 0 0 #7555af, 2px 0 0 0 #7555af;
 }
 
 .hero-stat-value {

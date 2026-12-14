@@ -47,7 +47,7 @@ function WeeklyXpLeaderboard() {
 
   return (
     <section
-      className="hero-box weekly-leaderboard-box"
+      className="hero-box weekly-leaderboard-box  pixel-panel"
       aria-labelledby="weekly-leaderboard-heading"
     >
       <h3 id="weekly-leaderboard-heading">Friends Weekly XP</h3>
