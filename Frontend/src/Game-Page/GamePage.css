@@ -535,6 +535,25 @@
   color: var(--accent);
 }
 
+.reward-currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coin-animation {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: url('../assets/game-modes/coin_animation.png') 0 0 / 32px 160px no-repeat;
+  image-rendering: pixelated;
+  animation: coin-animation 0.6s steps(5) infinite;
+}
+
+@keyframes coin-animation {
+  to { background-position: 0 -160px; }
+}
+
 .reward-error {
   color: #d64545;
 }
@@ -2733,7 +2752,8 @@
   .heart.regen,
   .checkpoint-banner,
   .perk-btn,
-  .new-best {
+  .new-best,
+  .coin-animation {
     animation: none !important;
   }
 }
