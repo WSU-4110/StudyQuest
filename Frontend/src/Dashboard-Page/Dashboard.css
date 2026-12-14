@@ -1300,6 +1300,7 @@
   min-height: 32px;
   padding: 4px 12px;
   font-size: 0.85rem;
+  font-family: var(--font-pixel);
 }
 
 .dashboard .player-search-note,

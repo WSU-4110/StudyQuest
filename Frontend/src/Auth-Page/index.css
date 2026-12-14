@@ -4,8 +4,8 @@
 @theme {
     --font-sans: "Nunito", sans-serif;
     --color-ink: #272334;
-    --color-paper: #fffcf5;
-    --color-lilac: #e9e3ff;
+    --color-paper: #1c173f;
+    --color-lilac: #1c173f;
     --color-violet: #6547d7;
     --color-lime: #c9f459;
     --color-coral: #ff8d7d;
@@ -15,6 +15,7 @@
     --color-line: #d9d3ca;
     --shadow-sticker: 3px 3px 0 #272334;
     --shadow-card: 7px 7px 0 #272334;
+    
 }
 
 @layer base {
@@ -25,7 +26,7 @@
     body {
         margin: 0;
         min-width: 320px;
-        background: var(--color-paper);
+        background: var(--color-purple);
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
     }
