@@ -62,3 +62,29 @@ Make studying active and rewarding: practice quizzes with scoring and history, g
 | Zlata | Study set search, CSS, and integration | FR-19, NFR-2, NFR-3, NFR-5 |
 
 The full task list and expected deliverable for each person are in [Sprint 2 tasks](sprint-2-tasks.md).
+
+## Sprint 3
+
+**Planning meeting:** November 30, 2026
+
+### What we decided
+
+- Divided the Sprint 3 development tasks among all six team members.
+- Discussed Assignment 5 and began deciding which team member is responsible for each method.
+- Zlata delivers the pixel component kit by mid-sprint, so the others build new pages with it instead of restyling them later.
+- Justin builds the `public_profiles` view early, because other features depend on it.
+- Salvador moves study sets out of the JSON blob into their own tables first, as a day-one priority.
+- Progress is tracked through GitHub issues and pull requests.
+
+### Assignments
+
+| Team member | Focus | Requirements |
+| --- | --- | --- |
+| Zlata | 8-bit theme | NFR-2, NFR-3, NFR-5 |
+| Alan | Shop and inventory | FR-8 |
+| Justin | Profile page | FR-9, FR-12 |
+| Salvador | Study set discovery | Extends FR-19 |
+| Mason | Friends and social | None listed |
+| Jordan | Asset creation and frontend UI fixes | None listed |
+
+The full task list for each person is in [Sprint 3 tasks](sprint-3-tasks.md).

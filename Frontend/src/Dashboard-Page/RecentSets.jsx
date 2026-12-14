@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatCardCount } from './dashboard.js'
-import cardIcon from '../assets/game-modes/card-icon-question.svg'
+import BookIcon from '../Study-Set-Page/BookIcon.jsx'
 
 function RecentSets({ items }) {
   if (items.length === 0) return null
@@ -17,15 +17,14 @@ function RecentSets({ items }) {
       </div>
 
       <ul className="recents-grid">
-        {items.map(({ set, lastScore }) => (
+        {items.map(({ set, lastScore }, index) => (
           <li key={set.id}>
             <Link
               className="recent-item px-round px-round--drop"
               to={`/studysets/${set.id}`}
-              data-sound="open-set"
             >
-              <span className="recent-icon px-round" aria-hidden="true">
-                <img className="pixel-art" src={cardIcon} alt="" />
+              <span className="recent-icon" aria-hidden="true">
+                <BookIcon index={index} />
               </span>
               <span className="recent-text">
                 <span className="recent-title">{set.title}</span>

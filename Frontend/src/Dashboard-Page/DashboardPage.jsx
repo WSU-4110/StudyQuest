@@ -4,7 +4,6 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import { getPlayerRewards } from '../services/rewards.js'
-import { playSound } from '../lib/sound.js'
 import {
   buildRecentSets,
   countDayStreak,
@@ -114,7 +113,6 @@ function EmptyQuest() {
       <Link
         className="pixel-btn pixel-btn--gold"
         to="/create"
-        data-sound="continue-quest"
       >
         Create a study set
       </Link>
@@ -135,10 +133,6 @@ function DashboardPage() {
   )
   const summary = useMemo(() => summarizeAttempts(attempts), [attempts])
   const dayStreak = useMemo(() => countDayStreak(attempts), [attempts])
-
-  useEffect(() => {
-    if (setsError) playSound('error')
-  }, [setsError])
 
   const isLoading = setsLoading || !loaded
   const hasSets = studySets.length > 0

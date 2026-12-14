@@ -8,7 +8,6 @@ export default function Pager({ page, pageCount, onChange, label }) {
         type="button"
         className="pixel-btn pixel-btn--ghost pixel-btn--icon"
         aria-label={`Previous ${label.toLowerCase()}`}
-        data-sound="carousel-prev"
         disabled={page === 0}
         onClick={() => onChange(page - 1)}
       >
@@ -23,7 +22,6 @@ export default function Pager({ page, pageCount, onChange, label }) {
         type="button"
         className="pixel-btn pixel-btn--ghost pixel-btn--icon"
         aria-label={`Next ${label.toLowerCase()}`}
-        data-sound="carousel-next"
         disabled={page === pageCount - 1}
         onClick={() => onChange(page + 1)}
       >

@@ -100,25 +100,32 @@
 }
 
 /* Speech bubble with a stepped tail pointing at Pip. */
-.shop-bubble {
-  --r-fill: var(--px-surface);
-  --r-line: var(--px-border);
+/* The tail is on the wrapper because .px-round clips the bubble. ::before is
+   its outline; ::after is its fill, which also covers the bubble's border
+   where they join. */
+.shop-bubble-wrap {
   position: relative;
   flex: 1;
   min-width: 0;
   max-width: 560px;
+}
+
+.shop-bubble {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
+  position: relative;
   padding: 16px 20px;
 }
 
-.shop-bubble::before,
-.shop-bubble::after {
+.shop-bubble-wrap::before,
+.shop-bubble-wrap::after {
   content: '';
   position: absolute;
   top: 50%;
 }
 
-.shop-bubble::before {
-  left: -15px;
+.shop-bubble-wrap::before {
+  left: -12px;
   width: 12px;
   height: 18px;
   margin-top: -9px;
@@ -126,8 +133,8 @@
   clip-path: polygon(100% 0, 50% 0, 50% 33%, 0 33%, 0 67%, 50% 67%, 50% 100%, 100% 100%);
 }
 
-.shop-bubble::after {
-  left: -9px;
+.shop-bubble-wrap::after {
+  left: -6px;
   width: 9px;
   height: 12px;
   margin-top: -6px;
@@ -216,12 +223,12 @@
     left: 156px;
   }
 
-  .shop-bubble {
+  .shop-bubble-wrap {
     max-width: none;
   }
 
-  .shop-bubble::before,
-  .shop-bubble::after {
+  .shop-bubble-wrap::before,
+  .shop-bubble-wrap::after {
     display: none;
   }
 }

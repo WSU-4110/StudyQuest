@@ -1,8 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pixelify+Sans:wght@500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 @theme {
-    --font-pixel: "Pixelify Sans", monospace;
     --font-sans: "Nunito", sans-serif;
     --color-ink: #272334;
     --color-paper: #1c173f;
@@ -39,20 +38,6 @@
 
     button {
         cursor: pointer;
-    }
-}
-
-@layer components {
-    .safe-area-top {
-        padding-top: calc(var(--spacing) * 6 + env(safe-area-inset-top, 0px));
-    }
-
-   .field {
-        @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-3.5 !font-sans font-semibold text-ink outline-none transition placeholder:font-normal placeholder:text-muted/60 hover:border-muted focus:border-violet focus:ring-4 focus:ring-violet/10;
-    }
-
-    .primary-button {
-        @apply flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-violet px-5 py-4 font-extrabold text-white shadow-sticker transition hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 active:shadow-sticker;
     }
 }
 

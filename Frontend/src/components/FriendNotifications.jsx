@@ -135,7 +135,6 @@ function FriendNotifications() {
             : 'Notifications'
         }
         title="Notifications"
-        data-sound={open ? 'menu-close' : 'menu-open'}
         onClick={() => {
           const nextOpen = !open
           setOpen(nextOpen)
@@ -163,7 +162,6 @@ function FriendNotifications() {
             <button
               type="button"
               className="pixel-btn pixel-btn--ghost nav-notifications-small-btn"
-              data-sound="menu-close"
               onClick={() => setOpen(false)}
             >
               Close

@@ -308,8 +308,7 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
     setNotice('Card skipped.')
   }
 
-  const now = Date.now()
-  const doubleMs = Math.max(0, doubleUntil - now)
+  const doubleMs = Math.max(0, doubleUntil - clock.now)
 
   const multiplierActive = stats.streak >= settings.streakForMultiplier
   let timeClass = 'timer-bar'
@@ -319,7 +318,7 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
   return (
     <section className="game-play race">
       <div className="game-hud">
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Time</span>
           <span className={frozenMs > 0 ? 'hud-value frozen' : 'hud-value'}>
             {Math.ceil(msLeft / 1000)}s
@@ -335,11 +334,11 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
             </span>
           ) : null}
         </div>
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Distance</span>
           <span className="hud-value">{stats.score} m</span>
         </div>
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Streak</span>
           <span className="hud-value">
             {stats.streak}
@@ -352,7 +351,7 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
         </div>
       </div>
 
-      <div className="timer-track" aria-hidden="true">
+      <div className="timer-track pixel-progress" aria-hidden="true">
         <div
           className={timeClass}
           style={{ width: `${(msLeft / maxMs) * 100}%` }}
@@ -370,7 +369,7 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
       />
 
       {pickup && !feedback ? (
-        <p className="pickup-hint">
+        <p className="pickup-hint px-round">
           <img className="pixel-icon" src={POWER_UP_ICONS[pickup]} alt="" />
           Answer this one right to grab <strong>{POWER_UPS[pickup].name}</strong>
           {' '}({POWER_UPS[pickup].effect.toLowerCase()})!
@@ -394,8 +393,7 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
         {skips > 0 ? (
           <button
             type="button"
-            className="item-btn"
-            data-sound="carousel-next"
+            className="item-btn pixel-btn pixel-btn--ghost"
             onClick={handleSkip}
             disabled={Boolean(feedback)}
           >
@@ -405,8 +403,7 @@ function SpeedRound({ questions, settings, onFinish, recordKey }) {
         ) : null}
         <button
           type="button"
-          className="quit-btn"
-          data-sound="none"
+          className="quit-btn pixel-btn pixel-btn--ghost"
           onClick={() => finish()}
         >
           End round

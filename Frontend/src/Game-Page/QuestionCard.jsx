@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { formatCorrectAnswer } from './gameEngine.js'
 
 function optionClass(index, { picked, correctIndexes, feedback, selected }) {
-  const classes = ['answer-option']
+  const classes = ['answer-option', 'px-round', 'px-round--raise']
   if (!feedback) {
     if (selected?.includes(index)) classes.push('selected')
     return classes.join(' ')
@@ -49,7 +49,6 @@ function MultipleChoice({ question, feedback, onSubmit, eliminated }) {
               type="button"
               className={className}
               // Ticking boxes clicks; a one-tap answer is heard as right or wrong.
-              data-sound={multiSelect ? undefined : 'none'}
               disabled={Boolean(feedback) || knockedOut}
               onClick={() => handleClick(index)}
             >
@@ -61,8 +60,7 @@ function MultipleChoice({ question, feedback, onSubmit, eliminated }) {
       {multiSelect ? (
         <button
           type="button"
-          className="answer-submit"
-          data-sound="none"
+          className="answer-submit pixel-btn pixel-btn--gold"
           disabled={Boolean(feedback) || selected.length === 0}
           onClick={() => onSubmit(selected)}
         >
@@ -82,7 +80,7 @@ function TrueFalse({ question, feedback, onSubmit }) {
   return (
     <div className="answer-options two-up">
       {choices.map((choice) => {
-        const classes = ['answer-option']
+        const classes = ['answer-option', 'px-round', 'px-round--raise']
         if (feedback) {
           if (choice.value === question.answer) classes.push('correct')
           else if (choice.value === feedback.response) classes.push('wrong')
@@ -92,7 +90,6 @@ function TrueFalse({ question, feedback, onSubmit }) {
             key={choice.label}
             type="button"
             className={classes.join(' ')}
-            data-sound="none"
             disabled={Boolean(feedback)}
             onClick={() => onSubmit(choice.value)}
           >
@@ -112,9 +109,8 @@ function ShortAnswer({ feedback, onSubmit, hint }) {
     if (value.trim()) onSubmit(value)
   }
 
-  const inputClass = feedback
-    ? `answer-input ${feedback.correct ? 'correct' : 'wrong'}`
-    : 'answer-input'
+  let inputClass = 'answer-input px-round'
+  if (feedback) inputClass += feedback.correct ? ' correct' : ' wrong'
 
   return (
     <>
@@ -131,8 +127,7 @@ function ShortAnswer({ feedback, onSubmit, hint }) {
       />
       <button
         type="submit"
-        className="answer-submit"
-        data-sound="none"
+        className="answer-submit pixel-btn pixel-btn--gold"
         disabled={Boolean(feedback) || !value.trim()}
       >
         Submit
@@ -150,7 +145,7 @@ function QuestionCard({
   eliminated = [],
   hint = null,
 }) {
-  let cardClass = 'question-card'
+  let cardClass = 'question-card pixel-panel'
   if (feedback) cardClass += feedback.correct ? ' is-correct' : ' is-wrong'
 
   return (

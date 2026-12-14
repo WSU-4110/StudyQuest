@@ -752,13 +752,7 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 44px;
-  height: 44px;
-}
-
-.recent-icon img {
-  width: 27px;
-  height: 27px;
+  filter: drop-shadow(3px 3px 0 var(--px-shadow));
 }
 
 .recent-text {
@@ -833,30 +827,161 @@
   padding: 28px;
 }
 
-.dashboard .dashboard-empty p,
-.dashboard .friends-placeholder p {
+.dashboard .dashboard-empty p {
   color: var(--px-muted);
 }
 
-.friends-placeholder {
+.dashboard-friends-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* HeroSection.css styles these lists for the home page's grid; undo its grid
+   areas and rounded rows here. */
+.dashboard .dashboard-friends-panel {
+  grid-area: auto;
   display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 20px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 20px 20px;
 }
 
-.friends-placeholder-sprite {
-  flex-shrink: 0;
-  width: 56px;
-  height: 56px;
-}
-
-.dashboard .friends-placeholder .friends-placeholder-title {
-  margin-bottom: 4px;
+.dashboard .dashboard-friends-panel h3 {
+  margin: 0;
   font-family: var(--font-pixel);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--px-ink);
+}
+
+.dashboard .dashboard-friends-panel p {
+  margin: 0;
+  color: var(--px-muted);
+}
+
+.dashboard .weekly-leaderboard-period {
+  margin-top: -8px;
+  font-size: 0.85rem;
+}
+
+.dashboard .friends-list-items,
+.dashboard .weekly-leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.dashboard .friends-list-item,
+.dashboard .weekly-leaderboard-entry {
+  --notch: 3px;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  background: var(--px-surface-raised);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  clip-path: polygon(
+    var(--notch) 0, calc(100% - var(--notch)) 0, 100% var(--notch),
+    100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%,
+    var(--notch) 100%, 0 calc(100% - var(--notch)), 0 var(--notch)
+  );
+}
+
+.dashboard .friends-list-avatar,
+.dashboard .weekly-leaderboard-avatar {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  background: var(--px-border);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.22),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.25);
+  color: var(--px-ink);
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.dashboard .friends-list-details,
+.dashboard .weekly-leaderboard-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dashboard .friends-list-username,
+.dashboard .weekly-leaderboard-username {
+  overflow: hidden;
+  color: var(--px-ink);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard .weekly-leaderboard-username {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dashboard .friends-list-last-studied,
+.dashboard .weekly-leaderboard-level {
+  color: var(--px-muted);
+  font-size: 0.82rem;
+}
+
+.dashboard .friends-list-level,
+.dashboard .weekly-leaderboard-xp {
+  flex: 0 0 auto;
+  color: var(--px-gold);
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.dashboard .weekly-leaderboard-rank {
+  flex: 0 0 20px;
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dashboard .weekly-leaderboard-entry:first-child .weekly-leaderboard-rank {
+  color: var(--px-gold);
+}
+
+.dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) {
+  background: #45357f;
+}
+
+.dashboard .weekly-leaderboard-you {
+  padding: 1px 6px;
+  background: var(--px-gold);
+  color: var(--px-gold-ink);
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .dashboard-friends-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .dashboard-skeleton {
@@ -951,10 +1076,6 @@
 .recent-item:focus-visible {
   --r-line: var(--px-gold);
   outline: none;
-}
-
-.recent-icon {
-  --r-fill: var(--px-surface-raised);
 }
 
 .dashboard .dashboard-alert {

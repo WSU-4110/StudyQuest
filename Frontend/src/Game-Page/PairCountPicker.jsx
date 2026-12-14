@@ -28,14 +28,14 @@ function PairCountPicker({ value, min, max, onChange }) {
   }
 
   return (
-    <div className="pair-picker">
+    <div className="pair-picker pixel-panel">
       <label className="pair-picker-label" htmlFor="pair-count">
         How many pairs do you want to match?
       </label>
       <div className="pair-stepper">
         <button
           type="button"
-          className="pair-step"
+          className="pair-step pixel-btn pixel-btn--ghost"
           onClick={() => commit(value - 1)}
           disabled={value <= min}
           aria-label="Fewer pairs"
@@ -44,7 +44,7 @@ function PairCountPicker({ value, min, max, onChange }) {
         </button>
         <input
           id="pair-count"
-          className="pair-input"
+          className="pair-input px-round"
           type="number"
           inputMode="numeric"
           min={min}
@@ -58,7 +58,7 @@ function PairCountPicker({ value, min, max, onChange }) {
         />
         <button
           type="button"
-          className="pair-step"
+          className="pair-step pixel-btn pixel-btn--ghost"
           onClick={() => commit(value + 1)}
           disabled={value >= max}
           aria-label="More pairs"
@@ -67,7 +67,7 @@ function PairCountPicker({ value, min, max, onChange }) {
         </button>
         <button
           type="button"
-          className="pair-all"
+          className="pair-all pixel-btn pixel-btn--ghost"
           onClick={() => commit(max)}
           disabled={value === max}
         >

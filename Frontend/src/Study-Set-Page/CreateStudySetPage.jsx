@@ -361,7 +361,7 @@ function CreateStudySetPage() {
 
   return (
     <main className="create-study-set">
-      <h1>{isEditing ? 'Edit study set' : 'Create a study set'}</h1>
+      <h1 className="pixel-heading">{isEditing ? 'Edit study set' : 'Create a study set'}</h1>
 
       {!session ? (
         <p className="form-message">
@@ -384,6 +384,7 @@ function CreateStudySetPage() {
           <input
             id="study-set-title"
             type="text"
+            className="px-round"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter a title"
@@ -397,6 +398,7 @@ function CreateStudySetPage() {
             <input
               id="study-set-subject"
               type="text"
+              className="px-round"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Biology"
@@ -409,6 +411,7 @@ function CreateStudySetPage() {
             <input
               id="study-set-tags"
               type="text"
+              className="px-round"
               value={tagsText}
               onChange={(e) => setTagsText(e.target.value)}
               placeholder="e.g. cells, exam 2"
@@ -429,7 +432,7 @@ function CreateStudySetPage() {
 
         <ol className="card-list">
           {cards.map((card, index) => (
-            <li key={card.id} className="card-row">
+            <li key={card.id} className="card-row pixel-panel">
               <div className="card-header">
                 <span className="card-number" aria-hidden="true">
                   {index + 1}
@@ -445,8 +448,8 @@ function CreateStudySetPage() {
                       type="button"
                       className={
                         card.type === type.value
-                          ? 'type-chip active'
-                          : 'type-chip'
+                          ? 'type-chip px-round active'
+                          : 'type-chip px-round'
                       }
                       aria-pressed={card.type === type.value}
                       onClick={() => changeCardType(card.id, type.value)}
@@ -457,7 +460,7 @@ function CreateStudySetPage() {
                 </div>
                 <button
                   type="button"
-                  className="remove-btn"
+                  className="remove-btn pixel-btn pixel-btn--ghost"
                   onClick={() => removeCard(card.id)}
                   disabled={cards.length <= 1}
                 >
@@ -471,6 +474,7 @@ function CreateStudySetPage() {
                   <input
                     id={`question-${card.id}`}
                     type="text"
+                    className="px-round"
                     value={card.question}
                     onChange={(e) =>
                       updateCard(card.id, 'question', e.target.value)
@@ -486,6 +490,7 @@ function CreateStudySetPage() {
                     <input
                       id={`answer-${card.id}`}
                       type="text"
+                      className="px-round"
                       value={card.answer}
                       onChange={(e) =>
                         updateCard(card.id, 'answer', e.target.value)
@@ -541,6 +546,7 @@ function CreateStudySetPage() {
                             />
                             <input
                               type="text"
+                              className="px-round"
                               value={option}
                               onChange={(e) =>
                                 updateOption(
@@ -555,7 +561,7 @@ function CreateStudySetPage() {
                           </label>
                           <button
                             type="button"
-                            className="remove-option-btn"
+                            className="remove-option-btn pixel-btn pixel-btn--ghost"
                             onClick={() => removeOption(card.id, optionIndex)}
                             disabled={card.options.length <= 2}
                           >
@@ -566,7 +572,7 @@ function CreateStudySetPage() {
                     </ul>
                     <button
                       type="button"
-                      className="add-option-btn"
+                      className="add-option-btn pixel-btn pixel-btn--ghost"
                       onClick={() => addOption(card.id)}
                     >
                       + Add option
@@ -579,10 +585,12 @@ function CreateStudySetPage() {
         </ol>
 
         <div className="actions">
-          <button type="button" onClick={addCard}>
+          <button type="button" className="pixel-btn pixel-btn--ghost" onClick={addCard}>
             + Add card
           </button>
-          <button type="submit">{isEditing ? 'Save changes' : 'Create'}</button>
+          <button type="submit" className="pixel-btn pixel-btn--gold">
+            {isEditing ? 'Save changes' : 'Create'}
+          </button>
         </div>
 
         {error ? <p className="form-error">{error}</p> : null}

@@ -22,7 +22,8 @@ function formatLastStudied(value) {
   return `Last studied ${new Date(timestamp).toLocaleDateString()}`
 }
 
-function FriendsList() {
+// className picks the look: hero-box on the home page, the dashboard passes its own.
+function FriendsList({ className = 'hero-box' }) {
   const { session } = useAuth()
   const { loading: profileLoading, isPersisted, error: profileError } = useStudySets()
   const [friends, setFriends] = useState([])
@@ -62,7 +63,7 @@ function FriendsList() {
   }, [session?.user?.id, profileLoading, isPersisted])
 
   return (
-    <section className="hero-box friends-list  pixel-panel" aria-labelledby="friends-list-heading">
+    <section className={`pixel-panel ${className} friends-list`} aria-labelledby="friends-list-heading">
       <h3 id="friends-list-heading">Friends</h3>
 
       {!session ? (

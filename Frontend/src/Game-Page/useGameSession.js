@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { playSound } from '../lib/sound.js'
 import { advanceDeck, drawOrder, isCorrectAnswer } from './gameEngine.js'
 
 export const CORRECT_FEEDBACK_MS = 600
@@ -101,7 +100,6 @@ export function useGameSession(questions, getPoints, options = {}) {
       missed: correct ? stats.missed : addMiss(stats.missed, question, response),
     }
 
-    playSound(correct ? 'correct' : 'wrong')
     setStats(nextStats)
     setFeedback({ correct, response, points })
     return { correct, points, stats: nextStats }

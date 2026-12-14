@@ -15,8 +15,8 @@ function VisibilityToggle({ value, onChange, disabled = false }) {
             key={option.value}
             className={
               option.value === selected.value
-                ? 'visibility-option active'
-                : 'visibility-option'
+                ? 'visibility-option px-round active'
+                : 'visibility-option px-round'
             }
           >
             <input

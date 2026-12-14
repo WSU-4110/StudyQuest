@@ -84,22 +84,25 @@ export default function ShopPage() {
           <span className="shop-lantern-glow" />
         </div>
 
-        <div className="shop-bubble px-round">
-          <h1 className="shop-title">Pip&apos;s Traveling Shop</h1>
-          <p className="shop-greeting">
-            Welcome, traveler! Trade your coins for something shiny.
-          </p>
-
-          <div className="shop-bubble-actions">
-            <p className="shop-wallet px-round">
-              <img className="pixel-art" src={coinIcon} alt="" width="22" height="22" />
-              <span>{wallet.currency}</span>
-              <span className="sr-only"> coins</span>
-              <span className="shop-wallet-level">LV {wallet.level}</span>
+        {/* Holds the bubble's tail (see ShopPage.css). */}
+        <div className="shop-bubble-wrap">
+          <div className="shop-bubble px-round">
+            <h1 className="shop-title">Pip&apos;s Traveling Shop</h1>
+            <p className="shop-greeting">
+              Welcome, traveler! Trade your coins for something shiny.
             </p>
-            <Link className="pixel-btn pixel-btn--ghost" to="/profile?tab=inventory">
-              Inventory
-            </Link>
+
+            <div className="shop-bubble-actions">
+              <p className="shop-wallet px-round">
+                <img className="pixel-art" src={coinIcon} alt="" width="22" height="22" />
+                <span>{wallet.currency}</span>
+                <span className="sr-only"> coins</span>
+                <span className="shop-wallet-level">LV {wallet.level}</span>
+              </p>
+              <Link className="pixel-btn pixel-btn--ghost" to="/profile?tab=inventory">
+                Inventory
+              </Link>
+            </div>
           </div>
         </div>
       </header>

@@ -14,7 +14,7 @@ The live site is at <https://study-quest-phi.vercel.app/>.
 | [Git](https://git-scm.com/) | Any recent version |
 | Web browser | A current version of Chrome, Edge, Firefox, or Safari |
 | [Supabase](https://supabase.com/) project | Needed for accounts, study sets, results, and rewards. A free project works. |
-| Gemini API key | Optional. Only needed for study tips on the Quiz Results page. Get one from [Google AI Studio](https://aistudio.google.com/). |
+| Gemini API key | Optional. Only needed for study tips and for generating questions from a file. Get one from [Google AI Studio](https://aistudio.google.com/). |
 
 Check your versions:
 
@@ -28,7 +28,9 @@ git --version
 
 - **Frontend:** React 19, Vite 8, React Router 7, Tailwind CSS 4
 - **Backend:** Supabase (Postgres database, authentication, and Edge Functions)
-- **AI:** Google Gemini, called from the `study-tips` Supabase Edge Function
+- **AI:** Google Gemini, called from the `study-tips` and `generate-questions` Supabase Edge Functions
+- **Reading uploaded files:** pdf.js for PDFs, Mammoth for Word files
+- **Testing:** Vitest and React Testing Library
 - **Hosting:** Vercel
 
 ## 1. Get the code
@@ -38,7 +40,7 @@ git clone https://github.com/WSU-4110/StudyQuest.git
 cd StudyQuest
 ```
 
-The React app lives in `Frontend/`. The database schema is in `Backend/`, and the Edge Function is in `supabase/`.
+The React app lives in `Frontend/`. The database schema and migrations are in `Backend/`, and the study tips Edge Function is in `supabase/functions/`.
 
 ## 2. Install dependencies
 
@@ -68,23 +70,54 @@ npm install
 
 ## 4. Set up the database
 
-Pick the case that fits your Supabase project.
+Run SQL files in the **SQL Editor** in the Supabase Dashboard: paste in a whole file and run it. Pick the case that fits your project.
 
-**New, empty project:** open the **SQL Editor** in the Supabase Dashboard, paste in all of `Backend/schema.sql`, and run it. It creates the tables, row-level security policies, and functions the app uses (study sets, quiz and game attempts, XP, and currency).
+**New, empty project:**
+
+Run all of `Backend/schema.sql`. It creates every table, row-level security policy, and function the app uses: study sets, quiz and game attempts, XP and coins, friends, the shop, avatars, profiles, and achievements and titles. It already includes everything the migrations in `Backend/migrations/` add, so a new project doesn't need any of them.
 
 > **Warning:** `schema.sql` starts by dropping existing tables. Never run it on a project that already has data you want to keep.
 
-**Existing project that already has the tables:** only run the migrations in `Backend/migrations/` that haven't been applied yet. For example, `20261112_add_missed_questions_to_game_attempts.sql` adds the `missed_questions` column to `game_attempts`. Migrations use `if not exists`, so running one twice is safe.
+**Existing project that already has the tables:** don't run `schema.sql`. Run only the migrations you haven't applied yet, one at a time, in the order shown in the table. Don't run a migration twice: `20261206_add_shop_and_inventory.sql` and `20261207_add_achievements_and_titles.sql` create tables and fail the second time.
+
+The order isn't the same as the filename order. Several migrations rebuild the `public_profiles` view, and Postgres refuses a rebuilt view that drops a column the previous version had, so each one has to run after the version it extends.
+
+| Order | Migration |
+| --- | --- |
+| 1 | `20261112_add_missed_questions_to_game_attempts.sql` |
+| 2 | `20261204_add_friend_activity_function.sql` |
+| 3 | `20261204_add_friend_search_functions.sql` |
+| 4 | `20261204_add_friends_weekly_xp.sql` |
+| 5 | `20261204_use_user_chosen_usernames.sql` |
+| 6 | `20261205_add_avatar_to_users.sql` |
+| 7 | `20261206_add_shop_and_inventory.sql` |
+| 8 | `20261206_add_public_profiles.sql` |
+| 9 | `20261206_update_profile.sql` |
+| 10 | `20261207_study_sets_tables.sql` |
+| 11 | `20261207_migrate_study_set_blobs.sql` (only for study sets saved the old way, see below) |
+| 12 | `20261207_add_profile_statistics.sql` |
+| 13 | `20261207_extend_profile_with_avatars.sql` |
+| 14 | `20261207_add_achievements_and_titles.sql` |
+| 15 | `20261207_add_profile_public_study_sets.sql` |
+| 16 | `20261208_remove_auth_users_from_public_profiles.sql` |
+| 17 | `20261208_limit_users_update_columns.sql` |
+| 18 | `20261208_user_avatars.sql` |
+
+If your project still stores study sets the old way, as one JSON list per user in the `studysets` table, run `20261207_study_sets_tables.sql` and then `20261207_migrate_study_set_blobs.sql` to move each set into its own row.
 
 **Email links (every project):** the confirmation and password reset emails send people to `/confirm-email` and `/reset-password`. In the Supabase Dashboard, open **Authentication → URL Configuration** and add both addresses to **Redirect URLs**, for local development and for your deployed site, for example `http://localhost:5173/confirm-email` and `http://localhost:5173/reset-password`. Until you do, Supabase sends people to the Site URL instead and the links do not work.
 
-## 5. Set up study tips (optional)
+## 5. Set up the AI features (optional)
 
-The Quiz Results page can generate study tips with Gemini for each saved attempt, on demand. The Gemini API key stays in Supabase and is never added to the frontend `.env`.
+Two features use Gemini through Supabase Edge Functions: study tips and generating questions from a file. The Gemini API key stays in Supabase and is never added to the frontend `.env`. The rest of the app works without this step.
+
+### Study tips
+
+The Results tab on your profile can generate study tips with Gemini for each saved attempt, on demand.
 
 1. In the Supabase Dashboard, open **Edge Functions** and create a function named `study-tips`. Paste in `supabase/functions/study-tips/index.ts` and deploy it.
 2. In **Edge Functions → Secrets**, add `GEMINI_API_KEY` with your Gemini API key. The function uses the `gemini-3.5-flash-lite` model, so no model secret is needed.
-3. Make sure JWT verification is turned on for the function. The Quiz Results page calls it through the signed-in Supabase client.
+3. Make sure JWT verification is turned on for the function. The Results tab calls it through the signed-in Supabase client.
 
 Tips use the missed questions saved with each practice quiz and game attempt. Attempts saved before the `missed_questions` column was added don't have that data.
 
@@ -96,7 +129,11 @@ supabase secrets set GEMINI_API_KEY=your-gemini-key
 supabase functions deploy study-tips
 ```
 
-The rest of the app works without this step; only the study tips feature needs it.
+### Generating questions from a file
+
+The **Generate questions from a file** panel on the create page reads the uploaded PDF, Word file, or image in the browser, then sends the text or images to a Supabase Edge Function named `generate-questions`. That function calls Gemini and returns a title and cards.
+
+The code for `generate-questions` is not in this repository yet, so it can't be deployed from here. Until it is deployed to your Supabase project, generating from a file shows an error, and everything else still works.
 
 ## 6. Run the app locally
 
@@ -108,7 +145,17 @@ npm run dev
 
 Open <http://localhost:5173>. Vite reloads the page as you edit files.
 
-## 7. Build for production
+## 7. Run the tests
+
+From `Frontend/`:
+
+```bash
+npm test
+```
+
+This runs every test once with Vitest. To rerun them each time you save a file, use `npm run test:watch`.
+
+## 8. Build for production
 
 From `Frontend/`:
 
@@ -126,7 +173,7 @@ Then open <http://localhost:4173>.
 
 A warning that some chunks are larger than 500 kB is expected and does not stop the build.
 
-## 8. Deploy to Vercel
+## 9. Deploy to Vercel
 
 1. Import the GitHub repository in [Vercel](https://vercel.com/).
 2. Set **Root Directory** to `Frontend`. Vercel detects Vite, so the defaults (`npm run build`, output folder `dist`) are correct.
@@ -144,7 +191,9 @@ Run these from `Frontend/`:
 | `npm run dev` | Starts the development server at <http://localhost:5173> |
 | `npm run build` | Builds the production site into `dist/` |
 | `npm run preview` | Serves the built site at <http://localhost:4173> |
-| `npm run lint` | Runs Oxlint. Oxlint is not in `package.json` yet, so install it first with `npm install --save-dev oxlint`. |
+| `npm test` | Runs all the tests once with Vitest |
+| `npm run test:watch` | Reruns the tests each time you save a file |
+| `npm run lint` | Checks the code with Oxlint |
 
 ## Troubleshooting
 
@@ -153,6 +202,9 @@ Run these from `Frontend/`:
 | "Supabase is not configured" | `Frontend/.env` is missing or has empty values. Check step 3, then restart `npm run dev`. |
 | Changes to `.env` aren't picked up | Vite only reads `.env` when it starts. Stop the dev server and run `npm run dev` again. |
 | Results screen says "Could not save game result" | The `game_attempts` table or its `missed_questions` column is missing. See step 4. |
+| Profiles, achievements, or titles don't load | The database was set up from an older `schema.sql` that didn't include the profile migrations. Run the ones you're missing, in the order shown in step 4. |
+| A migration fails with "cannot drop columns from view" | The migrations ran out of order. Run them in the order shown in step 4. |
 | Study tips don't load | The `study-tips` Edge Function isn't deployed or `GEMINI_API_KEY` isn't set. See step 5. |
+| Generating questions from a file shows an error | The `generate-questions` Edge Function isn't deployed to your project. See step 5. |
 | `npm install` or `npm run dev` fails with a Node.js version error | Update Node.js to 20.19+ or 22.12+. |
 | A page shows 404 after refreshing on Vercel | Make sure `vercel.json` is in `Frontend/` and the Vercel root directory is `Frontend`. |

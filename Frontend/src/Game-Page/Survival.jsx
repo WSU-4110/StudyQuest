@@ -265,15 +265,14 @@ function Hearts({ lives, maxLives, regen }) {
 
 function PerkPicker({ perks, depth, onChoose }) {
   return (
-    <div className="perk-picker">
+    <div className="perk-picker pixel-panel">
       <p className="perk-title">Checkpoint B{depth}! Choose an upgrade:</p>
       <div className="perk-options">
         {perks.map((perk) => (
           <button
             key={perk}
             type="button"
-            className="perk-btn"
-            data-sound="open-set"
+            className="perk-btn px-round px-round--raise"
             onClick={() => onChoose(perk)}
           >
             <img className="pixel-icon" src={PERK_ICONS[perk]} alt="" />
@@ -367,7 +366,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
   return (
     <section className="game-play dungeon">
       <div className="game-hud">
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Hearts</span>
           <Hearts
             lives={state.lives}
@@ -375,11 +374,11 @@ function Survival({ questions, settings, onFinish, recordKey }) {
             regen={feedback ? state.events.includes('regen') : false}
           />
         </div>
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Floor</span>
           <span className="hud-value">B{depth}</span>
         </div>
-        <div className="hud-stat">
+        <div className="hud-stat px-round">
           <span className="hud-label">Streak</span>
           <span className="hud-value">{stats.streak}</span>
         </div>
@@ -399,7 +398,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
       {showItems && !choosing ? (
         <div className="item-bar">
           {state.shields > 0 ? (
-            <span className="item-chip">
+            <span className="item-chip px-round">
               <img className="pixel-icon" src={shieldIcon} alt="" />
               Shield ×{state.shields}
             </span>
@@ -407,8 +406,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
           {state.items.fifty > 0 ? (
             <button
               type="button"
-              className="item-btn"
-              data-sound="open-set"
+              className="item-btn pixel-btn pixel-btn--ghost"
               disabled={!canFifty}
               onClick={() =>
                 dispatch({ type: 'use-fifty', turn, indexes: pickEliminated(question) })
@@ -421,8 +419,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
           {state.items.hint > 0 ? (
             <button
               type="button"
-              className="item-btn"
-              data-sound="open-set"
+              className="item-btn pixel-btn pixel-btn--ghost"
               disabled={!canHint}
               onClick={() => dispatch({ type: 'use-hint', turn })}
             >
@@ -442,7 +439,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
       ) : null}
 
       {queued && !choosing && question ? (
-        <p className="ghost-warning">
+        <p className="ghost-warning px-round">
           <img className="pixel-icon" src={ghostSprite} alt="" />A ghost of a card
           you missed! Banish it for {settings.ghostBonusFloors} bonus floor.
         </p>
@@ -468,8 +465,7 @@ function Survival({ questions, settings, onFinish, recordKey }) {
 
       <button
         type="button"
-        className="quit-btn"
-        data-sound="none"
+        className="quit-btn pixel-btn pixel-btn--ghost"
         onClick={() => finish()}
       >
         End run

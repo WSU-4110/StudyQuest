@@ -101,7 +101,6 @@ function JumpCard({ item, position, count, active, scene }) {
           <Link
             className="pixel-btn pixel-btn--gold"
             to={`/studysets/${set.id}`}
-            data-sound="continue-quest"
           >
             ▶ Continue
           </Link>
@@ -141,7 +140,6 @@ function JumpBackIn({ items }) {
               type="button"
               className="pixel-btn pixel-btn--ghost pixel-btn--icon"
               aria-label="Previous study set"
-              data-sound="carousel-prev"
               onClick={() => goTo(current - 1)}
             >
               ◀
@@ -162,7 +160,6 @@ function JumpBackIn({ items }) {
               type="button"
               className="pixel-btn pixel-btn--ghost pixel-btn--icon"
               aria-label="Next study set"
-              data-sound="carousel-next"
               onClick={() => goTo(current + 1)}
             >
               ▶

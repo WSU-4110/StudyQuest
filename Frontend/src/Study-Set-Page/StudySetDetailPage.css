@@ -1,14 +1,17 @@
 .study-set-detail {
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
-  text-align: left;
+  padding: 32px 16px 56px;
   box-sizing: border-box;
-  --text: #e7ddf8;
-  --text-h: #ffffff;
-  --border: rgba(215, 184, 255, 0.3);
+  color: var(--px-ink);
+  text-align: left;
+}
 
+/* Unscoped: the game and practice quiz pages use .back-link too. */
+.back-link {
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .detail-top {
@@ -16,32 +19,46 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
-.back-link,
-.edit-link {
-  color: var(--accent);
-  text-decoration: none;
+.study-set-detail .back-link {
+  color: var(--px-gold);
+  font-weight: 700;
+}
+
+.study-set-detail .edit-link {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
 }
 
 .study-set-detail h1 {
-  font-size: 1.75rem;
-  margin: 0 0 8px;
-  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
 }
 
-.card-count {
-  margin: 0 0 24px;
-  font-size: 0.875rem;
+.study-set-detail .card-count {
+  margin: 0 0 20px;
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
 }
 
-.section-heading {
-  margin: 0 0 12px;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-h);
+.study-set-detail .practice-quiz-link {
+  margin-bottom: 32px;
 }
+
+.study-set-detail .section-heading {
+  margin: 0 0 14px;
+  color: var(--px-ink);
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Games */
 
 .game-tiles-section {
   margin-bottom: 32px;
@@ -53,44 +70,57 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .game-tile {
+  --r-fill: var(--px-surface);
+  --r-line: var(--px-border);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   height: 100%;
   padding: 16px 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  text-align: center;
   box-sizing: border-box;
-  transition:
-    border-color 0.15s,
-    transform 0.15s;
+  text-align: center;
+  transition: transform 80ms steps(2);
 }
 
 .study-set-detail a.game-tile {
-  color: var(--text-h);
+  color: var(--px-ink);
+  text-decoration: none;
 }
 
 a.game-tile:hover {
-  border-color: var(--accent-border);
-  transform: translateY(-2px);
+  --r-line: var(--px-border-bright);
+  transform: translateY(-3px);
+}
+
+a.game-tile:focus-visible {
+  --r-line: var(--px-gold);
+  outline: none;
 }
 
 .game-tile.disabled {
-  opacity: 0.5;
+  --r-fill: var(--px-bg-deep);
+  color: var(--px-muted);
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
+.game-tile .pixel-icon {
+  filter: drop-shadow(3px 3px 0 var(--px-shadow));
+}
+
 .game-tile-name {
-  font-size: 0.875rem;
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
   font-weight: 600;
 }
+
+/* Cards */
 
 .detail-card-list {
   list-style: none;
@@ -98,29 +128,36 @@ a.game-tile:hover {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 
 .detail-card {
   display: flex;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
 }
 
-.detail-card .card-number {
-  flex-shrink: 0;
-  width: 1.5rem;
-  font-weight: 600;
-  color: var(--text-h);
+.detail-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.study-set-detail .card-type-label {
+  margin: 0;
+  padding: 2px 6px;
+  border: 2px solid var(--px-border);
+  background: var(--px-bg-deep);
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 .detail-fields {
   display: flex;
-  flex: 1;
-  gap: 16px;
-  min-width: 0;
+  gap: 20px;
 }
 
 .detail-fields > div {
@@ -128,26 +165,18 @@ a.game-tile:hover {
   min-width: 0;
 }
 
-.card-type-label {
-  margin: 0 0 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text);
-}
-
-.detail-fields h2 {
+.study-set-detail .detail-fields h2 {
   margin: 0 0 6px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text);
+  color: var(--px-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-.detail-fields p {
+.study-set-detail .detail-fields p {
   margin: 0;
-  color: var(--text-h);
-  word-break: break-word;
+  color: var(--px-ink);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
 }
 
 .detail-option-list {
@@ -160,31 +189,26 @@ a.game-tile:hover {
 }
 
 .detail-option {
+  --r-fill: var(--px-bg-deep);
+  --r-line: var(--px-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text-h);
-  word-break: break-word;
+  padding: 6px 10px;
+  color: var(--px-ink);
+  overflow-wrap: anywhere;
 }
 
 .detail-option.correct {
-  border-color: var(--accent-border);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  --r-line: var(--px-mint);
 }
 
 .correct-badge {
   flex-shrink: 0;
+  color: var(--px-mint);
+  font-family: var(--font-pixel);
   font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.study-set-detail a {
-  color: var(--accent);
 }
 
 @media (max-width: 640px) {
@@ -194,5 +218,6 @@ a.game-tile:hover {
 
   .detail-fields {
     flex-direction: column;
+    gap: 14px;
   }
 }

@@ -3,7 +3,8 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 
-function WeeklyXpLeaderboard() {
+// className picks the look: hero-box on the home page, the dashboard passes its own.
+function WeeklyXpLeaderboard({ className = 'hero-box' }) {
   const { session } = useAuth()
   const { loading: profileLoading, isPersisted, error: profileError } = useStudySets()
   const [entries, setEntries] = useState([])
@@ -47,7 +48,7 @@ function WeeklyXpLeaderboard() {
 
   return (
     <section
-      className="hero-box weekly-leaderboard-box  pixel-panel"
+      className={`pixel-panel ${className} weekly-leaderboard-box`}
       aria-labelledby="weekly-leaderboard-heading"
     >
       <h3 id="weekly-leaderboard-heading">Friends Weekly XP</h3>

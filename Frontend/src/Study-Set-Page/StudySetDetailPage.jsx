@@ -33,7 +33,9 @@ function CardAnswer({ card }) {
             return (
               <li
                 key={`${option}-${optionIndex}`}
-                className={isCorrect ? 'detail-option correct' : 'detail-option'}
+                className={
+                  isCorrect ? 'detail-option px-round correct' : 'detail-option px-round'
+                }
               >
                 <span>{option}</span>
                 {isCorrect ? (
@@ -89,14 +91,14 @@ function GameTiles({ studySet }) {
             <li key={mode.id}>
               {playable ? (
                 <Link
-                  className="game-tile"
+                  className="game-tile px-round px-round--drop"
                   to={`/studysets/${studySet.id}/play/${mode.id}`}
                 >
                   {content}
                 </Link>
               ) : (
                 <span
-                  className="game-tile disabled"
+                  className="game-tile px-round px-round--drop disabled"
                   title={`Needs at least ${mode.minCards} eligible cards`}
                 >
                   {content}
@@ -127,7 +129,9 @@ function StudySetDetailPage() {
     return (
       <main className="study-set-detail">
         <p>Study set not found.</p>
-        <Link to="/studysets">Back to library</Link>
+        <Link className="back-link" to="/studysets">
+          Back to library
+        </Link>
       </main>
     )
   }
@@ -140,7 +144,10 @@ function StudySetDetailPage() {
             <Link className="back-link" to="/studysets">
               Back to library
             </Link>
-            <Link className="edit-link" to={`/studysets/${studySet.id}/edit`}>
+            <Link
+              className="edit-link pixel-btn pixel-btn--ghost"
+              to={`/studysets/${studySet.id}/edit`}
+            >
               Edit
             </Link>
           </>
@@ -150,7 +157,7 @@ function StudySetDetailPage() {
           </Link>
         )}
       </div>
-      <h1>{studySet.title}</h1>
+      <h1 className="pixel-heading">{studySet.title}</h1>
       <p className="card-count">
         {studySet.cards.length}{' '}
         {studySet.cards.length === 1 ? 'card' : 'cards'}
@@ -158,7 +165,7 @@ function StudySetDetailPage() {
 
       {studySet.cards.length > 0 ? (
         <Link
-          className="practice-quiz-link"
+          className="practice-quiz-link pixel-btn pixel-btn--gold"
           to={`/studysets/${studySet.id}/quiz`}
         >
           Take practice quiz
@@ -172,13 +179,18 @@ function StudySetDetailPage() {
         {studySet.cards.map((card, index) => {
           const type = getCardType(card)
           return (
-            <li key={`${studySet.id}-${index}`} className="detail-card">
-              <span className="card-number" aria-hidden="true">
-                {index + 1}
-              </span>
+            <li
+              key={`${studySet.id}-${index}`}
+              className="detail-card pixel-panel"
+            >
+              <div className="detail-card-head">
+                <span className="card-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <p className="card-type-label">{typeLabel(type)}</p>
+              </div>
               <div className="detail-fields">
                 <div>
-                  <p className="card-type-label">{typeLabel(type)}</p>
                   <h2>Question</h2>
                   <p>{card.question}</p>
                 </div>

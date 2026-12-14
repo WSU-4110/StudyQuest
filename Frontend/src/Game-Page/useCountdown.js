@@ -3,16 +3,18 @@ import { useEffect, useRef, useState } from 'react'
 const TICK_MS = 100
 
 // A countdown that can gain time, lose time and freeze. The clock never holds
-// more than maxMs, and once it hits zero it stays there.
+// more than maxMs, and once it hits zero it stays there. now is when it was
+// last read, so callers can time other things without reading the clock
+// while rendering.
 export function useCountdown(durationMs, { maxMs = durationMs } = {}) {
   const [startedAt] = useState(() => Date.now())
   const clockRef = useRef({ endsAt: startedAt + durationMs, frozenUntil: 0 })
-  const [view, setView] = useState({ msLeft: durationMs, frozenMs: 0 })
+  const [view, setView] = useState({ msLeft: durationMs, frozenMs: 0, now: startedAt })
 
   function read(now = Date.now()) {
     const clock = clockRef.current
     const frozenMs = Math.max(0, clock.frozenUntil - now)
-    return { msLeft: Math.max(0, clock.endsAt - now - frozenMs), frozenMs }
+    return { msLeft: Math.max(0, clock.endsAt - now - frozenMs), frozenMs, now }
   }
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function useCountdown(durationMs, { maxMs = durationMs } = {}) {
     if (msLeft === 0) return 0
     const nextLeft = Math.max(0, Math.min(maxMs, msLeft + ms))
     clockRef.current.endsAt = now + frozenMs + nextLeft
-    setView({ msLeft: nextLeft, frozenMs })
+    setView({ msLeft: nextLeft, frozenMs, now })
     return nextLeft - msLeft
   }
 
@@ -49,6 +51,7 @@ export function useCountdown(durationMs, { maxMs = durationMs } = {}) {
   return {
     msLeft: view.msLeft,
     frozenMs: view.frozenMs,
+    now: view.now,
     addTime,
     freeze,
   }

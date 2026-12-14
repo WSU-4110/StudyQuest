@@ -1,4 +1,4 @@
-/* Confirm email and reset password pages. Built on the pixel-* classes. */
+/* Login, confirm email and reset password pages. Built on the pixel-* classes. */
 
 .auth-pixel {
   display: grid;
@@ -154,6 +154,103 @@
 .auth-pixel .pixel-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* The chosen mode is purple; gold is kept for the submit button. */
+.auth-pixel .auth-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-pixel .auth-mode {
+  --r-fill: var(--px-bg-deep);
+  --r-line: var(--px-border);
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.auth-pixel .auth-mode:hover {
+  --r-fill: var(--px-surface-raised);
+  color: var(--px-ink);
+}
+
+.auth-pixel .auth-mode[aria-pressed='true'] {
+  --r-fill: var(--px-border);
+  --r-line: var(--px-border-bright);
+  color: var(--px-ink);
+}
+
+.auth-pixel .auth-mode:focus-visible {
+  --r-line: var(--px-gold);
+  outline: none;
+}
+
+.auth-pixel .auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-pixel .auth-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-pixel .auth-password {
+  position: relative;
+}
+
+.auth-pixel .auth-password .auth-input {
+  padding-right: 72px;
+}
+
+.auth-pixel .auth-reveal {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--px-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.auth-pixel .auth-reveal:hover {
+  color: var(--px-ink);
+}
+
+.auth-pixel .auth-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--px-gold);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-pixel .auth-link:hover {
+  color: var(--px-gold-hover);
+}
+
+.auth-pixel .auth-link:focus-visible,
+.auth-pixel .auth-reveal:focus-visible {
+  outline: 3px solid var(--px-gold);
+  outline-offset: 2px;
 }
 
 @media (max-width: 380px) {

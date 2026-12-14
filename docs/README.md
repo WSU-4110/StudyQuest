@@ -4,7 +4,7 @@ For what StudyQuest does and who built it, see the [project README](../README.md
 
 ## Setup
 
-- [Installation](installation.md): system requirements, plus how to install, run, build, and deploy StudyQuest
+- [Installation](installation.md): system requirements, plus how to install, set up the database, run, test, build, and deploy StudyQuest
 
 ## Agile
 
@@ -21,11 +21,15 @@ For what StudyQuest does and who built it, see the [project README](../README.md
 
 - [Tasks](sprint-2-tasks.md): each team member's requirements, tasks, and expected deliverable
 
+## Sprint 3
+
+- [Tasks](sprint-3-tasks.md): each team member's feature, requirements, and tasks
+
 ## Diagrams
 
 All UML diagrams are in [diagrams/](diagrams/), named `<feature>-<diagram type>-<author>`.
 
-- [StudyQuest activity diagram](diagrams/studyquest-activity-diagram-jordan.jpeg) (Jordan)
+- [StudyQuest activity diagram](diagrams/studyquest-activity-diagram-jordan.jpeg) (Everyone)
 - [Game modes class diagram](diagrams/game-modes-class-diagram-jordan.png) (Jordan)
 - [Practice quiz class diagram](diagrams/practice-quiz-class-diagram-alan.png) (Alan)
 - [XP and currency system class diagram](diagrams/xp-currency-system-class-diagram-justin.png) (Justin)

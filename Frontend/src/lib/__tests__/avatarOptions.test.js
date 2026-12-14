@@ -59,9 +59,17 @@ describe('cycleHair', () => {
     expect(cycleHair({ hair: female.at(-1) }, 1).hair).toBe(female[0])
   })
 
-  it('has ten styles for each body', () => {
-    expect(HAIR_STYLES.female).toHaveLength(10)
-    expect(HAIR_STYLES.male).toHaveLength(10)
+  it('has eleven styles for each body', () => {
+    expect(HAIR_STYLES.female).toHaveLength(11)
+    expect(HAIR_STYLES.male).toHaveLength(11)
+  })
+
+  it('has art for every style, with and without a hat', () => {
+    const art = import.meta.glob('../../assets/avatar/hair/**/*.svg')
+    for (const style of [...HAIR_STYLES.female, ...HAIR_STYLES.male]) {
+      expect(art).toHaveProperty([`../../assets/avatar/hair/${style}.svg`])
+      expect(art).toHaveProperty([`../../assets/avatar/hair/under-hat/${style}.svg`])
+    }
   })
 })
 
@@ -73,6 +81,11 @@ describe('switchBody', () => {
     expect(male.hair).toBe(HAIR_STYLES.male[3])
     expect(male.skin).toBe('deep')
     expect(male.shirt).toBe('red')
+  })
+
+  it("takes the other body's last style for the last style", () => {
+    const male = { body: 'male', hair: HAIR_STYLES.male.at(-1) }
+    expect(switchBody(male, 'female').hair).toBe(HAIR_STYLES.female.at(-1))
   })
 })
 
