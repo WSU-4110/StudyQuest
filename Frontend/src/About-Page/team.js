@@ -62,4 +62,96 @@ export const TEAM = [
       'XP and currency tests',
     ],
   },
+
+  {
+    id: 'salvador',
+    name: 'Salvador Sanchez',
+    role: 'API integration and Backend development',
+    avatar: {
+      body: 'male',
+      hair: 'textured-crop',
+      hairColor: 'black',
+      skin: 'tan',
+      shirt: 'cream',
+      pants: 'slate',
+      shoes: 'black',
+    },
+    equipped: { hat: 'head/helicopter-hat' },
+    workedOn: [
+      'Gemini integration',
+      'Study set document upload',
+      'Study set discovery',
+      'Authentication',
+    ],
+  },
+  {
+    id: 'mason',
+    name: 'Mason Alhakim', //adds Name Block
+    role: 'Backend Development and Database Management',
+    avatar: {
+      "body": "male",
+      "hair": "messy",
+      "skin": "tan",
+      "pants": "black",
+      "shirt": "charcoal",
+      "shoes": "black",
+      "hairColor": "black"
+    },
+    equipped: { hat: 'head/crown' }, //--rounds off the avatar with what equipment i have
+    workedOn: [
+      'Database Design',
+      'Database Management',
+      'Backend Logic and Development',
+      'Gemini API Integration',
+      'User Data Management',
+      'Presenting'
+    ],
+  },
+  {
+    id: 'zlata',
+    name: 'Zlata Martova', 
+    role: 'Frontend Development and UI Design',
+    avatar: {
+      "body": "female",
+      "hair": "long-side-part",
+      "skin": "fair",
+      "pants": "black",
+      "shirt": "blue",
+      "shoes": "white",
+      "hairColor": "brown"
+    },
+    equipped: { hat: 'head/helicopter-hat' , face: 'face/pixel-shades' }, 
+    workedOn: [
+      'Frontend Development',
+      'UI Design',
+      'Responsive Design',
+      'Accessibility',
+      'Performance Optimization',
+      'Testing'
+      ],
+  },
+  
+  {
+    id: 'alan',
+    name: 'Alan Nguyen',
+    role: 'Practice quizzes, shop, inventory, and avatars',
+    avatar: {
+      body: 'male',
+      hair: 'surfer',
+      hairColor: 'black',
+      skin: 'light',
+      shirt: 'charcoal',
+      pants: 'olive',
+      shoes: 'cream',
+    },
+    equipped: { face: 'face/sunglasses' },
+    workedOn: [
+      'Practice quizzes and scoring',
+      'Shop and inventory',
+      'Avatar editor',
+      'Strategy pattern',
+      'Unit tests',
+      'Bug testing and docs',
+    ],
+  },
 ]
