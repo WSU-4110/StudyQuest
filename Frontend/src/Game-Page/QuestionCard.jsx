@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import MathInput from '../components/MathInput.jsx'
+import MathText from '../components/MathText.jsx'
 import QuestionImage from '../components/QuestionImage.jsx'
 import { formatCorrectAnswer } from './gameEngine.js'
 
@@ -54,7 +55,7 @@ function MultipleChoice({ question, feedback, onSubmit, eliminated }) {
               disabled={Boolean(feedback) || knockedOut}
               onClick={() => handleClick(index)}
             >
-              {option}
+              <MathText text={option} />
             </button>
           )
         })}
@@ -154,7 +155,9 @@ function QuestionCard({
   return (
     <div className={cardClass}>
       <QuestionImage path={question.imagePath} className="question-card-image" />
-      <h2 className="question-prompt">{question.prompt}</h2>
+      <h2 className="question-prompt">
+        <MathText text={question.prompt} />
+      </h2>
 
       {question.type === 'multiple_choice' ? (
         <MultipleChoice
@@ -177,7 +180,10 @@ function QuestionCard({
 
       {feedback && !feedback.correct && question.type === 'short_answer' ? (
         <p className="feedback-answer">
-          Answer: <strong>{formatCorrectAnswer(question)}</strong>
+          Answer:{' '}
+          <strong>
+            <MathText text={formatCorrectAnswer(question)} />
+          </strong>
         </p>
       ) : null}
     </div>

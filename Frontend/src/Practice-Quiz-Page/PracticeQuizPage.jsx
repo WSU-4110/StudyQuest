@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import MathInput from '../components/MathInput.jsx'
+import MathText from '../components/MathText.jsx'
 import QuestionImage from '../components/QuestionImage.jsx'
 import { fitsAiLimits, gradeAnswersWithAi, MAX_AI_GRADED } from '../lib/gradeAnswers.js'
 import { supabase } from '../lib/supabaseClient.js'
@@ -99,7 +100,9 @@ function QuestionField({ question, value, onChange }) {
                 )
               }}
             />
-            <span>{option}</span>
+            <span>
+              <MathText text={option} />
+            </span>
           </label>
         ))}
       </div>
@@ -291,9 +294,11 @@ function PracticeQuizPage() {
               </span>
               <div className="quiz-body">
                 <QuestionImage path={question.imagePath} />
-                <p className="quiz-prompt">{question.prompt}</p>
+                <p className="quiz-prompt">
+                  <MathText text={question.prompt} />
+                </p>
                 <p className="quiz-yours">
-                  Your answer: {formatResponse(question, response)}{' '}
+                  Your answer: <MathText text={formatResponse(question, response)} />{' '}
                   <strong>
                     {correct
                       ? acceptedByAi
@@ -304,11 +309,11 @@ function PracticeQuizPage() {
                 </p>
                 {!correct ? (
                   <p className="quiz-correct">
-                    Correct answer: {formatCorrectAnswer(question)}
+                    Correct answer: <MathText text={formatCorrectAnswer(question)} />
                   </p>
                 ) : differsFromKey(question, response) ? (
                   <p className="quiz-correct">
-                    Answer key: {formatCorrectAnswer(question)}
+                    Answer key: <MathText text={formatCorrectAnswer(question)} />
                   </p>
                 ) : null}
               </div>
@@ -351,7 +356,9 @@ function PracticeQuizPage() {
               </span>
               <div className="quiz-body">
                 <QuestionImage path={question.imagePath} />
-                <p className="quiz-prompt">{question.prompt}</p>
+                <p className="quiz-prompt">
+                  <MathText text={question.prompt} />
+                </p>
                 <QuestionField
                   question={question}
                   value={responses[question.id]}

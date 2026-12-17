@@ -4,6 +4,8 @@ import falseIcon from '../assets/game-modes/card-icon-false.svg'
 import questionIcon from '../assets/game-modes/card-icon-question.svg'
 import trueIcon from '../assets/game-modes/card-icon-true.svg'
 import sparkleSprite from '../assets/game-modes/dizzy-star.svg'
+import MathText from '../components/MathText.jsx'
+import { hasMath, mathToPlain } from '../lib/mathMarkup.js'
 import {
   addSoftHyphens,
   dealPairs,
@@ -170,7 +172,8 @@ function getCardStatus(state, tile) {
 }
 
 function MatchCard({ tile, index, status, pairNumbers, celebration, onPick }) {
-  let label = tile.bin ? `${tile.text} card` : `${KIND_LABELS[tile.kind]}: ${tile.text}`
+  const plain = mathToPlain(tile.text)
+  let label = tile.bin ? `${plain} card` : `${KIND_LABELS[tile.kind]}: ${plain}`
   if (pairNumbers.length > 0) {
     label += tile.bin
       ? `. Holds pairs ${pairNumbers.join(', ')}`
@@ -197,7 +200,7 @@ function MatchCard({ tile, index, status, pairNumbers, celebration, onPick }) {
           height={18}
         />
         <span className="match-text" aria-hidden="true">
-          {addSoftHyphens(tile.text)}
+          {hasMath(tile.text) ? <MathText text={tile.text} /> : addSoftHyphens(tile.text)}
         </span>
         {pairNumbers.length > 0 ? (
           <span className="match-numbers" aria-hidden="true">
@@ -379,7 +382,7 @@ function MemoryFlip({ questions, settings, onFinish }) {
               height={18}
             />
             <span>
-              <strong>{KIND_LABELS[tile.kind]}:</strong> {tile.text}
+              <strong>{KIND_LABELS[tile.kind]}:</strong> <MathText text={tile.text} />
             </span>
           </p>
         ))}

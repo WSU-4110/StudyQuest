@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { GAME_MODES, getEligibleCards } from '../Game-Page/gameModes.js'
 import { useStudySet, useStudySets } from './StudySetContext.jsx'
 import QuestionImage from '../components/QuestionImage.jsx'
+import MathText from '../components/MathText.jsx'
 import './StudySetDetailPage.css'
 
 function getCardType(card) {
@@ -38,7 +39,9 @@ function CardAnswer({ card }) {
                   isCorrect ? 'detail-option px-round correct' : 'detail-option px-round'
                 }
               >
-                <span>{option}</span>
+                <span>
+                  <MathText text={option} />
+                </span>
                 {isCorrect ? (
                   <span className="correct-badge">Correct</span>
                 ) : null}
@@ -62,7 +65,9 @@ function CardAnswer({ card }) {
   return (
     <div>
       <h2>Answer</h2>
-      <p>{card.answer}</p>
+      <p>
+        <MathText text={card.answer} />
+      </p>
     </div>
   )
 }
@@ -194,7 +199,9 @@ function StudySetDetailPage() {
                 <div>
                   <h2>Question</h2>
                   <QuestionImage path={card.imagePath} />
-                  <p>{card.question}</p>
+                  <p>
+                    <MathText text={card.question} />
+                  </p>
                 </div>
                 <CardAnswer card={card} />
               </div>

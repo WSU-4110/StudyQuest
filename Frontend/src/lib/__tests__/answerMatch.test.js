@@ -79,6 +79,20 @@ describe('isCloseMatch', () => {
     expect(isCloseMatch('sin θ', 'sinθ')).toBe(true)
   })
 
+  it('compares formatted fractions and sums with typed ones', () => {
+    expect(isCloseMatch('1/2', '\\(\\frac{1}{2}\\)')).toBe(true)
+    expect(isCloseMatch('(x+1)/2', '\\(\\frac{x+1}{2}\\)')).toBe(true)
+    expect(isCloseMatch('\\(\\frac{x+1}{2}\\)', '\\(\\frac{x+1}{2}\\)')).toBe(true)
+    expect(isCloseMatch('x+1/2', '\\(\\frac{x+1}{2}\\)')).toBe(false)
+    expect(isCloseMatch('2/1', '\\(\\frac{1}{2}\\)')).toBe(false)
+    expect(
+      isCloseMatch('\\(\\sum_{i=1}^{n} i\\)', '\\(\\sum_{i=1}^{n} i\\)'),
+    ).toBe(true)
+    expect(
+      isCloseMatch('\\(\\sum_{i=0}^{n} i\\)', '\\(\\sum_{i=1}^{n} i\\)'),
+    ).toBe(false)
+  })
+
   it('rejects empty answers', () => {
     expect(isCloseMatch('', 'Paris')).toBe(false)
     expect(isCloseMatch('   ', 'Paris')).toBe(false)

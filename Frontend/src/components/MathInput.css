@@ -81,3 +81,72 @@
   border-color: var(--px-gold);
   outline: none;
 }
+
+.math-symbol--wide {
+  padding: 0 10px;
+  font-size: 0.95rem;
+}
+
+.math-symbol[aria-pressed='true'] {
+  border-color: var(--px-gold);
+}
+
+.math-symbol:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.math-builder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 8px;
+  border: 2px dashed var(--px-border);
+}
+
+.math-builder-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--px-muted);
+  font-size: 0.75rem;
+}
+
+.math-builder-field input {
+  width: 9em;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 2px solid var(--px-border);
+  border-radius: 0;
+  background: var(--px-bg);
+  color: var(--px-ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.math-builder-field input:focus-visible {
+  border-color: var(--px-gold);
+  outline: none;
+}
+
+.math-builder-preview {
+  width: 100%;
+  margin: 0;
+  color: var(--px-ink);
+}
+
+.math-builder-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.math-preview {
+  margin: 0;
+  color: var(--px-ink);
+}
+
+.math-preview-label {
+  color: var(--px-muted);
+  font-size: 0.8rem;
+}
