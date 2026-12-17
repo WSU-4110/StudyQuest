@@ -109,7 +109,7 @@ If your project still stores study sets the old way, as one JSON list per user i
 
 ## 5. Set up the AI features (optional)
 
-Two features use Gemini through Supabase Edge Functions: study tips and generating questions from a file. The Gemini API key stays in Supabase and is never added to the frontend `.env`. The rest of the app works without this step.
+Three features use Gemini through Supabase Edge Functions: study tips, checking reworded short answers, and generating questions from a file. The Gemini API key stays in Supabase and is never added to the frontend `.env`. The rest of the app works without this step.
 
 ### Study tips
 
@@ -128,6 +128,15 @@ supabase link --project-ref your-project-ref
 supabase secrets set GEMINI_API_KEY=your-gemini-key
 supabase functions deploy study-tips
 ```
+
+### Checking reworded short answers
+
+Short answers are first checked in the browser, which allows small typos (one letter off in answers of 5 or more letters) and ignores case, punctuation, accents and a leading "the", "a" or "an". In the practice quiz, typed answers that still don't match are sent to an Edge Function named `grade-answers`, which asks Gemini whether they mean the same as the answer key. Only signed-in users' answers are checked this way. Game modes use the browser check only.
+
+1. Deploy `supabase/functions/grade-answers/index.ts` the same way as `study-tips`, with JWT verification turned on.
+2. It uses the same `GEMINI_API_KEY` secret. To use a model other than `gemini-3.5-flash-lite`, add a `GEMINI_MODEL` secret.
+
+With the CLI: `supabase functions deploy grade-answers`. Until it is deployed, the practice quiz shows a note and grades on spelling only.
 
 ### Generating questions from a file
 

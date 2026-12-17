@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
+import { fitsAiLimits, gradeAnswersWithAi, MAX_AI_GRADED } from '../lib/gradeAnswers.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
 import { useStudySet } from '../Study-Set-Page/StudySetContext.jsx'
 import {
+  acceptAnswers,
+  answersToRecheck,
   formatCorrectAnswer,
   formatResponse,
   generateQuiz,
@@ -12,6 +15,37 @@ import {
 } from './quizLogic.js'
 import './PracticeQuizPage.css'
 
+
+// Typed answers that missed the local check get a second look from Gemini,
+// which accepts different wording with the same meaning.
+async function recheckWithAi(scored) {
+  const toCheck = answersToRecheck(scored)
+    .map(({ question, response }) => ({
+      id: question.id,
+      item: {
+        question: question.prompt,
+        expected: question.answer,
+        answer: String(response).trim(),
+      },
+    }))
+    .filter(({ item }) => fitsAiLimits(item))
+    .slice(0, MAX_AI_GRADED)
+  if (toCheck.length === 0) return scored
+
+  const verdicts = await gradeAnswersWithAi(toCheck.map(({ item }) => item))
+  return acceptAnswers(
+    scored,
+    toCheck.filter((_, i) => verdicts[i]).map(({ id }) => id),
+  )
+}
+
+function differsFromKey(question, response) {
+  return (
+    question.type === 'short_answer' &&
+    String(response ?? '').trim().toLowerCase() !==
+      String(question.answer).trim().toLowerCase()
+  )
+}
 
 async function recordQuizResult(correct, total) {
   const { error } = await supabase.rpc('record_quiz_result', {
@@ -140,10 +174,20 @@ function PracticeQuizPage() {
     if (submitting || result) return
     setSubmitting(true)
 
-    const scored = scoreQuiz(questions, responses)
-    setResult(scored)
-
     const status = { saved: false, rewards: null, errors: [] }
+
+    let scored = scoreQuiz(questions, responses)
+    if (session && supabase) {
+      try {
+        scored = await recheckWithAi(scored)
+      } catch (err) {
+        console.error('AI answer check failed:', err)
+        status.errors.push(
+          'Could not check reworded answers with AI, so typed answers were graded on spelling only.',
+        )
+      }
+    }
+    setResult(scored)
 
     if (session) {
       try {
@@ -235,7 +279,7 @@ function PracticeQuizPage() {
         ))}
 
         <ol className="quiz-review">
-          {result.results.map(({ question, response, correct }, index) => (
+          {result.results.map(({ question, response, correct, acceptedByAi }, index) => (
             <li
               key={question.id}
               className={`quiz-item pixel-panel ${correct ? 'correct' : 'incorrect'}`}
@@ -247,13 +291,23 @@ function PracticeQuizPage() {
                 <p className="quiz-prompt">{question.prompt}</p>
                 <p className="quiz-yours">
                   Your answer: {formatResponse(question, response)}{' '}
-                  <strong>{correct ? '(Correct)' : '(Incorrect)'}</strong>
+                  <strong>
+                    {correct
+                      ? acceptedByAi
+                        ? '(Correct, accepted by AI)'
+                        : '(Correct)'
+                      : '(Incorrect)'}
+                  </strong>
                 </p>
-                {correct ? null : (
+                {!correct ? (
                   <p className="quiz-correct">
                     Correct answer: {formatCorrectAnswer(question)}
                   </p>
-                )}
+                ) : differsFromKey(question, response) ? (
+                  <p className="quiz-correct">
+                    Answer key: {formatCorrectAnswer(question)}
+                  </p>
+                ) : null}
               </div>
             </li>
           ))}
@@ -312,7 +366,7 @@ function PracticeQuizPage() {
             className="pixel-btn pixel-btn--gold"
             disabled={submitting}
           >
-            {submitting ? 'Submitting...' : 'Submit quiz'}
+            {submitting ? 'Checking answers...' : 'Submit quiz'}
           </button>
           <span className="quiz-progress">
             {answeredCount} of {questions.length} answered
