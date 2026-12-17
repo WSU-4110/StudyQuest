@@ -90,6 +90,15 @@ describe('toQuestions', () => {
   })
 })
 
+describe('toQuestions pictures', () => {
+  it('keeps a card picture on the question', () => {
+    const [question] = toQuestions([
+      { type: 'true_false', question: 'Is this a cell?', answer: true, imagePath: 'u/p.jpg' },
+    ])
+    expect(question.imagePath).toBe('u/p.jpg')
+  })
+})
+
 describe('isCorrectAnswer', () => {
   const shortAnswer = { type: 'short_answer', answer: 'New York' }
   const trueFalse = { type: 'true_false', answer: false }

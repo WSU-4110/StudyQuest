@@ -1,0 +1,83 @@
+.math-input {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.math-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.math-input-row > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.math-toggle {
+  flex-shrink: 0;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
+  background: var(--px-bg-deep);
+  color: var(--px-ink);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.math-toggle:hover:not(:disabled),
+.math-toggle:focus-visible,
+.math-toggle[aria-expanded='true'] {
+  border-color: var(--px-gold);
+  outline: none;
+}
+
+.math-toggle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.math-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 3px solid var(--px-border);
+  background: var(--px-bg-deep);
+}
+
+.math-palette-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.math-palette-label {
+  width: 100%;
+  color: var(--px-muted);
+  font-size: 0.75rem;
+}
+
+.math-symbol {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 2px solid var(--px-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--px-ink);
+  font-family: system-ui, sans-serif;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.math-symbol:hover,
+.math-symbol:focus-visible {
+  border-color: var(--px-gold);
+  outline: none;
+}

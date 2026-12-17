@@ -34,7 +34,7 @@ export const MAX_TAGS = 10
 export const MAX_TAG_LENGTH = 40
 
 const SET_COLUMNS =
-  'id, owner_id, title, subject, tags, visibility, play_count, cloned_from, created_at, updated_at, study_questions(position, type, question, answer, options, correct_indexes)'
+  'id, owner_id, title, subject, tags, visibility, play_count, cloned_from, created_at, updated_at, study_questions(position, type, question, answer, options, correct_indexes, image_path)'
 
 function requireSupabase() {
   if (!supabase) {
@@ -85,8 +85,10 @@ export function formatTags(tags) {
 }
 
 // A study_questions row -> the card shape the games and editor use.
+// imagePath is only present on cards that have a picture.
 export function questionRowToCard(row) {
   const type = row.type ?? 'short_answer'
+  const image = row.image_path ? { imagePath: row.image_path } : {}
 
   if (type === 'multiple_choice') {
     return {
@@ -96,17 +98,19 @@ export function questionRowToCard(row) {
       correctIndexes: Array.isArray(row.correct_indexes)
         ? [...row.correct_indexes]
         : [0],
+      ...image,
     }
   }
 
   if (type === 'true_false') {
-    return { type, question: row.question ?? '', answer: row.answer === true }
+    return { type, question: row.question ?? '', answer: row.answer === true, ...image }
   }
 
   return {
     type: 'short_answer',
     question: row.question ?? '',
     answer: row.answer == null ? '' : String(row.answer),
+    ...image,
   }
 }
 
@@ -142,18 +146,21 @@ export function toSaveParams(set) {
       ? set.visibility
       : DEFAULT_VISIBILITY,
     p_cards: (set.cards ?? []).map((card) => {
+      const image = card.imagePath ? { imagePath: card.imagePath } : {}
       if (card.type === 'multiple_choice') {
         return {
           type: card.type,
           question: card.question,
           options: card.options ?? [],
           correctIndexes: card.correctIndexes ?? [0],
+          ...image,
         }
       }
       return {
         type: card.type ?? 'short_answer',
         question: card.question,
         answer: card.answer,
+        ...image,
       }
     }),
     p_created_at: set.createdAt ?? null,

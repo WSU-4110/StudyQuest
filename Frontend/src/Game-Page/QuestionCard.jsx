@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import MathInput from '../components/MathInput.jsx'
+import QuestionImage from '../components/QuestionImage.jsx'
 import { formatCorrectAnswer } from './gameEngine.js'
 
 function optionClass(index, { picked, correctIndexes, feedback, selected }) {
@@ -116,13 +118,14 @@ function ShortAnswer({ feedback, onSubmit, hint }) {
     <>
     {hint ? <p className="answer-hint item-hint">Hint: {hint}</p> : null}
     <form className="short-answer-form" onSubmit={handleSubmit}>
-      <input
+      <MathInput
         className={inputClass}
         value={value}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={setValue}
         readOnly={Boolean(feedback)}
         placeholder="Type your answer"
         aria-label="Your answer"
+        autoComplete="off"
         autoFocus
       />
       <button
@@ -150,6 +153,7 @@ function QuestionCard({
 
   return (
     <div className={cardClass}>
+      <QuestionImage path={question.imagePath} className="question-card-image" />
       <h2 className="question-prompt">{question.prompt}</h2>
 
       {question.type === 'multiple_choice' ? (

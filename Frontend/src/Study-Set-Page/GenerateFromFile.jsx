@@ -1,29 +1,49 @@
 import { useRef, useState } from 'react'
 import { ACCEPT } from '../lib/extractFile.js'
-import { generateCardsFromFile } from '../lib/generateQuestions.js'
+import {
+  generateCardsFromFile,
+  MAX_COUNT,
+  parseCount,
+} from '../lib/generateQuestions.js'
 
 // Upload panel for the Create page. It only produces cards; the Create page's own
 // editor handles review/edit/remove and saving with addStudySet.
 function GenerateFromFile({ disabled, onGenerated }) {
   const inputRef = useRef(null)
   const [file, setFile] = useState(null)
-  const [count, setCount] = useState(10)
+  const [countText, setCountText] = useState('10')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
 
   async function handleGenerate() {
+    const count = parseCount(countText)
     if (!file) return
+    if (count === null) {
+      setIsError(true)
+      setMessage(`Choose between 1 and ${MAX_COUNT} questions.`)
+      return
+    }
     setBusy(true)
     setMessage('Reading your file and generating questions…')
     setIsError(false)
 
     try {
-      const result = await generateCardsFromFile(file, count)
-      onGenerated(result)
-      setMessage(
-        `Added ${result.cards.length} questions below. Review, edit or remove them, then click Create.`,
+      const result = await generateCardsFromFile(file, count, (done, total) =>
+        setMessage(`Generating questions… ${done} of ${total} done`),
       )
+      onGenerated(result)
+      const added = `Added ${result.cards.length} questions below. Review, edit or remove them, then click Create.`
+      if (result.warning) {
+        setIsError(true)
+        setMessage(`${result.warning} ${added}`)
+      } else if (result.cards.length < count) {
+        setMessage(
+          `Only ${result.cards.length} different questions could be made from this file. ${added}`,
+        )
+      } else {
+        setMessage(added)
+      }
       setFile(null)
       if (inputRef.current) inputRef.current.value = ''
     } catch (err) {
@@ -58,17 +78,19 @@ function GenerateFromFile({ disabled, onGenerated }) {
           />
           <label className="generate-count">
             Questions
-            <select
-              value={count}
+            <input
+              type="number"
+              inputMode="numeric"
+              min="1"
+              max={MAX_COUNT}
+              step="1"
+              value={countText}
               disabled={busy}
-              onChange={(e) => setCount(Number(e.target.value))}
-            >
-              {[5, 10, 15, 20, 25].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
+              onChange={(e) => {
+                setCountText(e.target.value)
+                setMessage('')
+              }}
+            />
           </label>
           <button
             type="button"

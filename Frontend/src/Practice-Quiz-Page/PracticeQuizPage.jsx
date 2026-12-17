@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
+import MathInput from '../components/MathInput.jsx'
+import QuestionImage from '../components/QuestionImage.jsx'
 import { fitsAiLimits, gradeAnswersWithAi, MAX_AI_GRADED } from '../lib/gradeAnswers.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
@@ -105,12 +107,12 @@ function QuestionField({ question, value, onChange }) {
   }
 
   return (
-    <input
+    <MathInput
       className="quiz-text-input px-round"
-      type="text"
       value={value ?? ''}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={onChange}
       placeholder="Type your answer"
+      aria-label="Your answer"
       autoComplete="off"
     />
   )
@@ -288,6 +290,7 @@ function PracticeQuizPage() {
                 {index + 1}
               </span>
               <div className="quiz-body">
+                <QuestionImage path={question.imagePath} />
                 <p className="quiz-prompt">{question.prompt}</p>
                 <p className="quiz-yours">
                   Your answer: {formatResponse(question, response)}{' '}
@@ -347,6 +350,7 @@ function PracticeQuizPage() {
                 {index + 1}
               </span>
               <div className="quiz-body">
+                <QuestionImage path={question.imagePath} />
                 <p className="quiz-prompt">{question.prompt}</p>
                 <QuestionField
                   question={question}

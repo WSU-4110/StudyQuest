@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { GAME_MODES, getEligibleCards } from '../Game-Page/gameModes.js'
 import { useStudySet, useStudySets } from './StudySetContext.jsx'
+import QuestionImage from '../components/QuestionImage.jsx'
 import './StudySetDetailPage.css'
 
 function getCardType(card) {
@@ -192,6 +193,7 @@ function StudySetDetailPage() {
               <div className="detail-fields">
                 <div>
                   <h2>Question</h2>
+                  <QuestionImage path={card.imagePath} />
                   <p>{card.question}</p>
                 </div>
                 <CardAnswer card={card} />
