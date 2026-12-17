@@ -1,4 +1,5 @@
 import survivalIcon from '../../assets/game-modes/survival.svg'
+import potionIcon from '../../assets/game-modes/health-potion.svg'
 import ghostIcon from '../../assets/game-modes/dungeon-ghost.svg'
 import heartIcon from '../../assets/game-modes/perk-heart.svg'
 import shieldIcon from '../../assets/game-modes/perk-shield.svg'
@@ -8,7 +9,7 @@ import Survival from '../Survival.jsx'
 /** @type {import('../gameModes.js').GameModeStrategy} */
 export const survival = {
   id: 'survival',
-  icon: survivalIcon,
+  icon: potionIcon,
   name: 'Survival',
   scoreLabel: 'floors deep',
   tagline: 'No timer. Descend the dungeon one right answer at a time.',

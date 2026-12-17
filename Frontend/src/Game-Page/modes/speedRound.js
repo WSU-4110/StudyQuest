@@ -1,4 +1,5 @@
 import speedRoundIcon from '../../assets/game-modes/speed-round.svg'
+import hourglassIcon from '../../assets/game-modes/hourglass.svg'
 import powerUpIcon from '../../assets/game-modes/powerup-freeze.svg'
 import clockIcon from '../../assets/game-modes/rule-clock.svg'
 import flameIcon from '../../assets/game-modes/rule-flame.svg'
@@ -7,7 +8,7 @@ import SpeedRound from '../SpeedRound.jsx'
 /** @type {import('../gameModes.js').GameModeStrategy} */
 export const speedRound = {
   id: 'speed-round',
-  icon: speedRoundIcon,
+  icon: hourglassIcon,
   name: 'Speed Round',
   scoreLabel: 'meters',
   tagline: 'Race the clock. Right answers buy more time.',
