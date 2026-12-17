@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ITEM_CAP, getEligiblePerks, pickEliminated } from '../survivalEngine.js'
+import { ITEM_CAP, getEligiblePerks, getHint, pickEliminated } from '../survivalEngine.js'
 
 const settings = { maxLives: 5 }
 
@@ -126,5 +126,19 @@ describe('pickEliminated', () => {
     pickEliminated(fiftyReady, () => 0)
 
     expect(fiftyReady).toEqual(before)
+  })
+})
+
+describe('getHint', () => {
+  it('shows the first letter of a plain answer', () => {
+    expect(getHint({ type: 'short_answer', answer: 'paris' })).toBe('Starts with "P"')
+  })
+
+  it('reads formatted math instead of showing a backslash', () => {
+    expect(getHint({ type: 'short_answer', answer: '\\(\\frac{1}{2}\\)' })).toBe('Starts with "1"')
+  })
+
+  it('keeps a superscript-led answer whole', () => {
+    expect(getHint({ type: 'short_answer', answer: 'θ²' })).toBe('Starts with "Θ"')
   })
 })

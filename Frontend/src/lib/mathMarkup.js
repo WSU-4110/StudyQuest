@@ -1,11 +1,65 @@
 // Formatted math lives in card text as LaTeX between \( and \), for example
-// "Simplify \(\frac{6}{8}\)". $ isn't used so prices like "$5" stay text.
+// "Simplify \(\frac{6}{8}\)". $ isn't a marker, so prices like "$5" stay text;
+// cleanMathText converts $...$ only when it holds LaTeX.
 
 const MATH = /\\\((.+?)\\\)/gs
 
-// "a \(x\) b" -> [{ type: 'text', value: 'a ' }, { type: 'math', value: 'x' }, ...]
-export function splitMath(text) {
-  const source = String(text ?? '')
+// JSON reads \f, \b, \t, \r and \n as control characters, so a "\frac" that
+// Gemini didn't escape arrives as a form feed followed by "rac". Each entry
+// lists the LaTeX commands that start with that letter.
+const LOST_BACKSLASHES = [
+  ['\f', ['frac', 'forall']],
+  ['\b', ['beta', 'binom', 'bar', 'bmod', 'bigcup', 'bigcap', 'boldsymbol']],
+  ['\t', ['theta', 'times', 'tan', 'tau', 'to', 'text', 'tfrac', 'tilde', 'triangle', 'top']],
+  ['\r', ['rho', 'rightarrow', 'right', 'rangle', 'rfloor', 'rceil']],
+  ['\n', ['neq', 'ne', 'nabla', 'nu', 'not', 'neg', 'ni']],
+].map(([control, commands]) => {
+  const rests = commands
+    .map((command) => command.slice(1))
+    .sort((a, b) => b.length - a.length)
+    .join('|')
+  return [new RegExp(`${control}(?=(?:${rests})(?![A-Za-z]))`, 'g'), `\\${commands[0][0]}`]
+})
+
+// Commands that mark text as math even without \( \) around it.
+const BARE_COMMANDS = new Set([
+  'frac', 'dfrac', 'tfrac', 'sqrt', 'sum', 'prod', 'int', 'lim', 'log', 'ln',
+  'sin', 'cos', 'tan', 'cdot', 'times', 'div', 'pm', 'le', 'leq', 'ge', 'geq',
+  'ne', 'neq', 'approx', 'infty', 'binom', 'to', 'rightarrow', 'ldots', 'cdots',
+  'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'theta', 'lambda', 'mu', 'pi',
+  'sigma', 'phi', 'omega', 'Delta', 'Sigma', 'Omega', 'Theta', 'Pi',
+])
+
+// Wraps LaTeX that is missing its \( \) markers, from the command up to the
+// next space or sentence punctuation: "C(n) = \frac{n}{2}?" -> "C(n) = \(\frac{n}{2}\)?"
+function wrapBareLatex(text) {
+  let out = ''
+  let i = 0
+  while (i < text.length) {
+    const name = text[i] === '\\' ? text.slice(i + 1).match(/^[A-Za-z]+/)?.[0] : null
+    if (!name || !BARE_COMMANDS.has(name)) {
+      out += text[i]
+      i++
+      continue
+    }
+    let j = i + 1 + name.length
+    while (j < text.length) {
+      const c = text[j]
+      if (c === '{') {
+        j = readArgument(text, j)[1]
+      } else if (/\s|[?!,;:]/.test(c) || (c === '.' && !/\d/.test(text[j + 1] ?? ''))) {
+        break
+      } else {
+        j++
+      }
+    }
+    out += `\\(${text.slice(i, j)}\\)`
+    i = j
+  }
+  return out
+}
+
+function splitMarked(source) {
   const parts = []
   let last = 0
   for (const match of source.matchAll(MATH)) {
@@ -15,6 +69,25 @@ export function splitMath(text) {
   }
   if (last < source.length) parts.push({ type: 'text', value: source.slice(last) })
   return parts
+}
+
+// Repairs math Gemini wrote badly: lost backslashes, $...$ instead of \( \),
+// and LaTeX with no markers at all. Text that is already fine is unchanged.
+export function cleanMathText(text) {
+  let source = String(text ?? '')
+  for (const [pattern, backslash] of LOST_BACKSLASHES) {
+    source = source.replace(pattern, backslash)
+  }
+  // Only $...$ that holds LaTeX, so "$5 and $10" stays as prices.
+  source = source.replace(/\$([^$\n]*[\\^_{][^$\n]*)\$/g, '\\($1\\)')
+  return splitMarked(source)
+    .map((part) => (part.type === 'math' ? `\\(${part.value}\\)` : wrapBareLatex(part.value)))
+    .join('')
+}
+
+// "a \(x\) b" -> [{ type: 'text', value: 'a ' }, { type: 'math', value: 'x' }, ...]
+export function splitMath(text) {
+  return splitMarked(cleanMathText(text))
 }
 
 export function hasMath(text) {

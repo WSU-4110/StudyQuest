@@ -1,4 +1,5 @@
 import { formatCorrectAnswer } from './gameEngine.js'
+import { mathToPlain } from '../lib/mathMarkup.js'
 
 export const PERKS = {
   shield: { name: 'Shield', description: 'Blocks your next wrong answer.' },
@@ -59,8 +60,8 @@ export function pickEliminated(question, random = Math.random) {
 }
 
 export function getHint(question) {
-  const answer = String(formatCorrectAnswer(question)).trim()
-  return `Starts with "${answer.charAt(0).toUpperCase()}"`
+  const answer = mathToPlain(formatCorrectAnswer(question)).trim()
+  return `Starts with "${[...answer][0]?.toUpperCase() ?? ''}"`
 }
 
 // Missed cards wait in a queue and return as ghosts a few cards later.

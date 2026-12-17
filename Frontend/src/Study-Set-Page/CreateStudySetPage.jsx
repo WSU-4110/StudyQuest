@@ -5,6 +5,7 @@ import { useStudySets } from './StudySetContext.jsx'
 import GenerateFromFile from './GenerateFromFile.jsx'
 import VisibilityToggle from './VisibilityToggle.jsx'
 import MathInput from '../components/MathInput.jsx'
+import { cleanMathText } from '../lib/mathMarkup.js'
 import QuestionImage from '../components/QuestionImage.jsx'
 import {
   QUESTION_IMAGE_ACCEPT,
@@ -129,15 +130,18 @@ function serializeCard(card) {
   }
 }
 
+// Generated and saved cards both come through here, so math Gemini wrote
+// badly is repaired before it is edited or saved again.
 function hydrateCard(card) {
   const type = card.type ?? 'short_answer'
+  const question = cleanMathText(card.question ?? '')
   const id = crypto.randomUUID()
   const image = card.imagePath ? { imagePath: card.imagePath } : {}
 
   if (type === 'multiple_choice') {
     const options =
       Array.isArray(card.options) && card.options.length >= 2
-        ? [...card.options]
+        ? card.options.map(cleanMathText)
         : ['', '']
     const correctIndexes = Array.isArray(card.correctIndexes)
       ? [...card.correctIndexes]
@@ -145,14 +149,14 @@ function hydrateCard(card) {
         ? [card.correctIndex]
         : [0]
 
-    return { id, type, question: card.question ?? '', options, correctIndexes, ...image }
+    return { id, type, question, options, correctIndexes, ...image }
   }
 
   if (type === 'true_false') {
     return {
       id,
       type,
-      question: card.question ?? '',
+      question,
       answer: Boolean(card.answer),
       ...image,
     }
@@ -161,8 +165,8 @@ function hydrateCard(card) {
   return {
     id,
     type: 'short_answer',
-    question: card.question ?? '',
-    answer: card.answer ?? '',
+    question,
+    answer: cleanMathText(card.answer ?? ''),
     ...image,
   }
 }
