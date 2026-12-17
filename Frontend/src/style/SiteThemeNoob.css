@@ -1,0 +1,279 @@
+html[data-frame='noob'] {
+  --px-bg: #0f0d12;
+  --px-bg-deep: #09080b;
+  --px-surface: #19161d;
+  --px-surface-raised: #27232c;
+  --px-border: #50475a;
+  --px-border-bright: #8b8097;
+  --px-ink: #e9def5;
+  --px-muted: #b6afbd;
+  --px-shadow: #030205;
+  --site-muted: #b6afbd;
+  --title-light: #eadff6;
+  --title-dark: #8c7f9a;
+  --title-edge: #241635;
+  --title-welcome: #baa0d8;
+  --px-gold: #baa0d8;
+  --px-gold-hover: #d1bbeb;
+  --px-gold-ink: #0d0813;
+
+  --bg-page: #0f0d12;
+  --bg-surface: #19161d;
+  --bg-card: rgba(80, 70, 93, 0.2);
+  --bg-card-hover: rgba(80, 70, 93, 0.3);
+  --bg-glass: rgba(80, 70, 93, 0.14);
+  --text-heading: #e6daf4;
+  --text-body: #e9def5;
+  --purp-main: #392253;
+  --purp-highlight: #e9def5;
+  --purp-dark: #241635;
+  --purp-hover: #533279;
+  --border-solid: #50475a;
+  --border-card: rgba(139, 127, 154, 0.3);
+  --border-soft: rgba(139, 127, 154, 0.25);
+
+  --site-page:
+    linear-gradient(rgba(3, 4, 4, 0.2) 0 0),
+    #0f0d12 url('../assets/profile/noob/wall.png') 50% 0 / 288px 288px repeat;
+  --site-on: #241635;
+  --site-on-ink: #e9def5;
+  --site-action: #392253;
+  --site-action-hover: #4a2c6b;
+  --site-action-ink: #e9def5;
+  --site-btn: url('../assets/theme/noob/btn.png');
+  --site-panel: url('../assets/theme/noob/panel.png');
+  --site-panel-fill: #19161d;
+  --site-nav: url('../assets/theme/noob/floor.png') 50% 0 / 144px 48px repeat, #09080b;
+  --site-nav-edge: url('../assets/theme/noob/nav-edge.png');
+  --site-nav-edge-size: 48px 21px;
+}
+
+html[data-frame='noob'] .sq-nav-brand { text-shadow: 3px 3px 0 #351f4d; }
+
+html[data-frame='noob'] .sq-nav-link.active {
+  --r-fill: #241635;
+  --r-line: #956cc3;
+}
+
+html[data-frame='noob'] .pixel-btn { text-shadow: 1px 1px 0 #030205; }
+
+html[data-frame='noob'] .pixel-btn:hover:not(:disabled) { --r-fill: #352f3c; }
+
+html[data-frame='noob'] .pixel-btn--gold {
+  --r-fill: #392253;
+  color: #f4eefa;
+}
+
+html[data-frame='noob'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #492c6b; }
+
+html[data-frame='noob'] .pager { gap: 16px; }
+
+html[data-frame='noob'] .pager .pixel-btn {
+  --way: url('../assets/profile/noob/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='noob'] .pager .pixel-btn:first-child { --way: url('../assets/profile/noob/arrow-prev.png'); }
+
+html[data-frame='noob'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/noob/arrow-hover-next.png'); }
+
+html[data-frame='noob'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/noob/arrow-hover-prev.png'); }
+
+html[data-frame='noob'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/noob/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='noob'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/noob/arrow-focus-prev.png'); }
+
+html[data-frame='noob'] .pager-count {
+  color: #e6daf4;
+  text-shadow: 2px 2px 0 #060507;
+}
+
+html[data-frame='noob'] .profile-page {
+  --profile-fill: #19161d;
+  --profile-card: #0c0a0e;
+  --profile-line: #50475a;
+  --profile-line-bright: #8b8097;
+  --profile-drop: #030205;
+}
+
+html[data-frame='noob'] .profile-hall { background-image: linear-gradient(180deg, rgba(3, 4, 4, 0.75), rgba(3, 4, 4, 0.15) 120px, rgba(3, 4, 4, 0) 75%, rgba(3, 4, 4, 0.55)), url('../assets/theme/noob/hall.png'); }
+
+html[data-frame='noob'] .profile-hall-floor { background-image: url('../assets/theme/noob/floor.png'); }
+
+html[data-frame='noob'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #241635; }
+
+html[data-frame='noob'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: #241635;
+  --r-line: #956cc3;
+}
+
+html[data-frame='noob'] .match-board {
+  border-image-source: url('../assets/theme/noob/match/table-frame.png');
+  background-color: #19161d;
+  background-image: url('../assets/theme/noob/match/table.png');
+}
+
+html[data-frame='noob'] .match-heading { border-image-source: url('../assets/theme/noob/match/plaque.png'); }
+
+html[data-frame='noob'] .quiz-swatch.is-answered {
+  border-color: #956cc3;
+  background: #241635;
+}
+
+html[data-frame='noob'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/noob/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(7, 5, 26, 0.5) 0 calc(9 * var(--h)), rgba(7, 5, 26, 0.36) 0 calc(13 * var(--h)), rgba(7, 5, 26, 0.24) 0 calc(17 * var(--h)), rgba(7, 5, 26, 0.12) 0 calc(21 * var(--h)), rgba(7, 5, 26, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/noob/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #151218;
+}
+
+html[data-frame='noob'] .shop-shelf {
+  background-image: url('../assets/theme/noob/shop/shelf-a.png');
+}
+
+html[data-frame='noob'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/noob/shop/shelf-b.png');
+}
+
+html[data-frame='noob'] .shop-window {
+  background-image: url('../assets/theme/noob/shop/window.png');
+}
+
+html[data-frame='noob'] .shop-counter {
+  background:
+    url('../assets/theme/noob/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/noob/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='noob'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/noob/shop/scale.png');
+}
+
+html[data-frame='noob'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/noob/shop/ledger.png');
+}
+
+html[data-frame='noob'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/noob/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='noob'] .shop-board::before {
+  background:
+    url('../assets/theme/noob/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/noob/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/noob/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/noob/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/noob/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/noob/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/noob/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/noob/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='noob'] .shop-stall {
+  background:
+    url('../assets/theme/noob/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(7, 5, 26, 0.6) 0 calc(26 * var(--u)), rgba(7, 5, 26, 0.42) 0 calc(31 * var(--u)), rgba(7, 5, 26, 0.26) 0 calc(36 * var(--u)), rgba(7, 5, 26, 0.12) 0 calc(41 * var(--u)), rgba(7, 5, 26, 0) 0 calc(100% - 26 * var(--u)), rgba(7, 5, 26, 0.14) 0 calc(100% - 20 * var(--u)), rgba(7, 5, 26, 0.3) 0 calc(100% - 14 * var(--u)), rgba(7, 5, 26, 0.48) 0),
+    url('../assets/theme/noob/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #0c0a0e;
+}
+
+html[data-frame='noob'] .shop-stall::before,
+html[data-frame='noob'] .shop-stall::after {
+  background: url('../assets/theme/noob/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='noob'] .shop-awning {
+  background:
+    url('../assets/theme/noob/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/noob/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='noob'] .shop-card {
+  background: url('../assets/theme/noob/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #120f15;
+}
+
+html[data-frame='noob'] .shop-card::before {
+  background:
+    url('../assets/theme/noob/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/noob/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/noob/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/noob/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='noob'] .shop-card::after {
+  background:
+    url('../assets/theme/noob/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/noob/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/noob/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/noob/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='noob'] .shop-card-display::after {
+  background: url('../assets/theme/noob/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='noob'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/noob/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='noob'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #060507, inset 0 0 0 2px #50475a;
+  color: #e6daf4;
+}
+
+html[data-frame='noob'] .app-shell {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(0, 0, 0, 0.45)),
+    var(--site-page);
+  image-rendering: pixelated;
+}
+
+html[data-frame='noob'] .theme-purp {
+  position: relative;
+  background: none;
+}
+
+html[data-frame='noob'] .theme-purp::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  height: 132px;
+  background: url('../assets/theme/noob/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: noob-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+html[data-frame='noob'] .theme-purp:has(.profile-hall)::before { display: none; }
+
+@keyframes noob-smoke {
+  to { background-position-y: -3168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-frame='noob'] :is(.profile-hall, .theme-purp)::before { animation: none; }
+}

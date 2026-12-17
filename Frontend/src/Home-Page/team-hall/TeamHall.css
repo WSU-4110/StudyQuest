@@ -1,0 +1,657 @@
+.team-hall {
+  --u: 3px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 68px);
+  min-height: calc(100svh - 68px);
+  overflow: hidden;
+  padding: calc(6 * var(--u)) 1rem 0;
+  background:
+    linear-gradient(180deg, rgba(7, 5, 26, 0) 75%, rgba(7, 5, 26, 0.6)),
+    url('../../assets/team-hall/wall.png') repeat 0 0 / calc(52 * var(--u)) calc(24 * var(--u));
+  image-rendering: pixelated;
+  font-family: var(--font-pixel);
+  scroll-margin-top: 68px;
+}
+
+.team-hall:focus {
+  outline: none;
+}
+
+.team-hall::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(70 * var(--u));
+  background: linear-gradient(
+    180deg,
+    #07051a,
+    rgba(7, 5, 26, 0.93) 7%,
+    rgba(7, 5, 26, 0.75) 18%,
+    rgba(7, 5, 26, 0.45) 35%,
+    rgba(7, 5, 26, 0.18) 55%,
+    rgba(7, 5, 26, 0.04) 75%,
+    rgba(7, 5, 26, 0)
+  );
+  pointer-events: none;
+}
+
+.team-hall-wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.team-hall-deco,
+.team-hall-ember {
+  position: absolute;
+  top: calc(var(--dy, 0) * var(--u));
+  left: calc(50% + var(--dx) * var(--u));
+}
+
+.team-hall-deco {
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background: no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.team-hall-deco--low {
+  top: auto;
+  bottom: calc(var(--db) * var(--u));
+}
+
+.team-hall-deco--flip {
+  transform: scaleX(-1);
+}
+
+.team-hall-deco--flag {
+  --w: 22;
+  --h: 56;
+  background-image: url('../../assets/team-hall/banner.png');
+}
+
+.team-hall-deco--trophy-blue {
+  --w: 30;
+  --h: 30;
+  background-image: url('../../assets/team-hall/shield-blue.png');
+}
+
+.team-hall-deco--trophy-green {
+  --w: 30;
+  --h: 30;
+  background-image: url('../../assets/team-hall/shield-green.png');
+}
+
+.team-hall-deco--web {
+  --w: 32;
+  --h: 34;
+  background-image: url('../../assets/dungeon/cobweb.png');
+  opacity: 0.6;
+}
+
+.team-hall-deco--vine {
+  --w: 14;
+  --h: 46;
+  background-image: url('../../assets/team-hall/vine.png');
+}
+
+.team-hall-deco--vine-short {
+  --w: 14;
+  --h: 30;
+  background-image: url('../../assets/team-hall/vine-short.png');
+}
+
+.team-hall-deco--crack {
+  --w: 16;
+  --h: 14;
+  background-image: url('../../assets/team-hall/crack.png');
+}
+
+.team-hall-deco--moss {
+  --w: 18;
+  --h: 12;
+  background-image: url('../../assets/team-hall/moss.png');
+}
+
+.team-hall-deco--hole {
+  --w: 14;
+  --h: 8;
+  background-image: url('../../assets/team-hall/hole.png');
+}
+
+.team-hall-ember {
+  width: var(--u);
+  height: var(--u);
+  background: #ffcf6b;
+  opacity: 0;
+  animation: team-hall-ember 9s steps(30) var(--delay) infinite;
+}
+
+.team-hall-ember:nth-child(even) {
+  background: #ff9e48;
+}
+
+.team-hall-inner {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(10 * var(--u));
+  width: 100%;
+  max-width: calc(344 * var(--u));
+  margin: 0 auto;
+  padding: calc(20 * var(--u)) 0 calc(10 * var(--u));
+}
+
+.team-hall-sign {
+  position: relative;
+  z-index: 1;
+}
+
+.team-hall-chain {
+  position: absolute;
+  bottom: 100%;
+  width: calc(5 * var(--u));
+  height: calc(20 * var(--u));
+  background: url('../../assets/dungeon/chain-16.png') no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.team-hall-chain--left {
+  left: calc(8 * var(--u));
+}
+
+.team-hall-chain--right {
+  right: calc(8 * var(--u));
+}
+
+.team-hall-banner {
+  --r-fill: #2e1a52;
+  --r-line: #c98a12;
+  --r-drop: #07051a;
+  position: relative;
+  z-index: 1;
+  padding: 0.9rem 1.75rem;
+  text-align: center;
+}
+
+.team-hall-banner h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem);
+  line-height: 1.2;
+  color: var(--px-gold, #ffd23f);
+  text-shadow: 2px 2px 0 #07051a;
+}
+
+.team-hall-banner p {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--site-muted, #d8cff5);
+}
+
+.team-hall-window {
+  position: relative;
+  flex: 1 1 0;
+  align-self: stretch;
+  margin: calc(-5 * var(--u)) 0;
+  container-type: size;
+}
+
+.team-hall-window-glow,
+.team-hall-window-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+  background: no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.team-hall-window-glow {
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  margin: calc(-48 * var(--u)) 0 0 calc(-48 * var(--u));
+  background-image: url('../../assets/team-hall/window-glow.png');
+  mix-blend-mode: screen;
+  animation: team-hall-glass 4s step-end infinite;
+}
+
+.team-hall-window-art {
+  width: calc(47 * var(--u));
+  height: calc(47 * var(--u));
+  margin: calc(-23.5 * var(--u)) 0 0 calc(-23.5 * var(--u));
+  background-image: url('../../assets/team-hall/window.png');
+}
+
+@container (min-height: 170px) {
+  .team-hall-window-glow,
+  .team-hall-window-art {
+    display: block;
+  }
+}
+
+.team-hall-heroes {
+  display: grid;
+  grid-template-columns: repeat(6, calc(54 * var(--u)));
+  justify-content: center;
+  gap: calc(8 * var(--u)) calc(4 * var(--u));
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-hall-hero {
+  --delay: calc(var(--i, 0) * -0.37s);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  min-width: 0;
+}
+
+.team-hall-nameplate {
+  position: relative;
+  z-index: 4;
+  box-sizing: border-box;
+  max-width: calc(100% - 2 * var(--u));
+  padding: 0 0.3rem;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(4 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+  border-image: url('../../assets/team-hall/nameplate.png') 4 5 5 4 /
+    calc(4 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) stretch;
+  background: #2e1a52 url('../../assets/team-hall/nameplate-fill.png') 0 0 /
+    calc(4 * var(--u)) calc(4 * var(--u));
+  background-clip: padding-box;
+  background-origin: padding-box;
+  image-rendering: pixelated;
+  text-align: center;
+}
+
+.team-hall-nameplate::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: calc(-6 * var(--u));
+  bottom: 0;
+  left: calc(-6 * var(--u));
+  height: calc(7 * var(--u));
+  margin: auto 0;
+  background:
+    url('../../assets/team-hall/nameplate-gem.png') 0 0 / calc(7 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../../assets/team-hall/nameplate-gem.png') 100% 0 / calc(7 * var(--u)) calc(8 * var(--u)) no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.team-hall-alcove {
+  position: relative;
+  width: calc(40 * var(--u));
+  height: calc(60 * var(--u));
+}
+
+.team-hall-sprite {
+  position: absolute;
+  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  image-rendering: pixelated;
+}
+
+.team-hall-wall-glow {
+  --x: -28;
+  --y: -6;
+  --w: 96;
+  --h: 96;
+  z-index: 0;
+  background-image: url('../../assets/team-hall/light.png');
+  mix-blend-mode: screen;
+  animation: team-hall-flicker 2.1s step-end var(--delay) infinite;
+}
+
+.team-hall-alcove-art {
+  --x: 0;
+  --y: 0;
+  --w: 40;
+  --h: 60;
+  z-index: 1;
+  background-image: url('../../assets/team-hall/alcove.png');
+  background-size: 100% 100%;
+}
+
+.team-hall-candle-glow {
+  --x: 5;
+  --y: 26;
+  --w: 30;
+  --h: 30;
+  z-index: 2;
+  background-image: url('../../assets/dungeon/candle-glow.png');
+  animation: team-hall-flicker 2.3s step-end var(--delay) infinite;
+}
+
+.team-hall-candle-flame {
+  --y: 38;
+  --w: 3;
+  --h: 6;
+  z-index: 2;
+  background-image: url('../../assets/dungeon/candle-flame.png');
+  animation: team-hall-candle 0.8s steps(4) var(--delay) infinite;
+}
+
+.team-hall-candle-flame--left {
+  --x: 10;
+}
+
+.team-hall-candle-flame--right {
+  --x: 29;
+}
+
+.team-hall-avatar {
+  --x: 4;
+  --y: 18;
+  --w: 32;
+  --h: 32;
+  z-index: 3;
+  animation: team-hall-idle 2.4s step-end var(--delay) infinite;
+}
+
+.team-hall-niche-light {
+  --x: 0;
+  --y: 0;
+  --w: 40;
+  --h: 60;
+  z-index: 4;
+  background:
+    radial-gradient(circle calc(14 * var(--u)) at 27.5% 67%, rgb(255 234 208 / 0.85), rgb(255 234 208 / 0)),
+    radial-gradient(circle calc(14 * var(--u)) at 75% 67%, rgb(255 234 208 / 0.85), rgb(255 234 208 / 0)),
+    linear-gradient(#ac93cb 7%, #ccb1d4 25%, #e1c5d5 43%, #f3d5cf 62%, #fae0ce 80%);
+  -webkit-mask: url('../../assets/team-hall/niche-mask.png') 0 0 / 100% 100% no-repeat;
+  mask: url('../../assets/team-hall/niche-mask.png') 0 0 / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+}
+
+.team-hall-avatar .avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.team-hall-plaque {
+  --r-s: 2px;
+  --r-fill: #1b132d;
+  --r-line: #5d3e54;
+  --r-drop: #07051a;
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.55rem 0.4rem;
+  text-align: center;
+}
+
+.team-hall-nameplate .team-hall-name {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: calc(7 * var(--u));
+  color: var(--px-gold, #ffd23f);
+  text-shadow: 2px 2px 0 #07051a;
+}
+
+.team-hall-role {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--site-muted, #c3b8e6);
+}
+
+.team-hall-work-label {
+  margin: 0.6rem 0 0.35rem;
+  padding-top: 0.55rem;
+  background: repeating-linear-gradient(90deg, #5d3e54 0 4px, transparent 4px 8px) top / 100% 2px no-repeat;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c98a12;
+}
+
+.team-hall-work {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0 0.15rem;
+  list-style: none;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--site-muted, #e6def8);
+}
+
+.team-hall-work li {
+  position: relative;
+  padding-left: 0.8rem;
+}
+
+.team-hall-work li::before {
+  content: '';
+  position: absolute;
+  top: 0.38em;
+  left: 0.1rem;
+  width: 4px;
+  height: 4px;
+  background: var(--px-gold, #ffd23f);
+  box-shadow: 2px 2px 0 #07051a;
+}
+
+.team-hall-torch {
+  position: absolute;
+  top: calc(64 * var(--u));
+  z-index: 0;
+  width: calc(9 * var(--u));
+  height: calc(14 * var(--u));
+}
+
+.team-hall-torch--left {
+  left: calc(-24 * var(--u));
+}
+
+.team-hall-torch--right {
+  right: calc(-24 * var(--u));
+}
+
+.team-hall-sconce {
+  --x: 0;
+  --y: 0;
+  --w: 9;
+  --h: 14;
+  background-image: url('../../assets/team-hall/sconce.png');
+  background-size: 100% 100%;
+}
+
+.team-hall-torch-flame {
+  --x: 0;
+  --y: -13;
+  --w: 9;
+  --h: 15;
+  background-image: url('../../assets/dungeon/torch-flame.png');
+  animation: team-hall-torch 0.56s steps(4) infinite;
+}
+
+.team-hall-torch--right .team-hall-torch-flame {
+  animation-delay: -0.29s;
+}
+
+.team-hall-torch-glow {
+  --x: -44;
+  --y: -54;
+  --w: 96;
+  --h: 96;
+  background-image: url('../../assets/team-hall/light.png');
+  mix-blend-mode: screen;
+  animation: team-hall-flicker 1.7s step-end infinite;
+}
+
+.team-hall-floor {
+  position: relative;
+  height: calc(16 * var(--u));
+  margin: 0 -1rem;
+  background: url('../../assets/team-hall/floor.png') repeat-x 0 0 / calc(48 * var(--u)) 100%;
+  image-rendering: pixelated;
+}
+
+.team-hall-spikes {
+  position: absolute;
+  right: 0;
+  bottom: calc(8 * var(--u));
+  left: 0;
+  height: calc(12 * var(--u));
+  background: url('../../assets/team-hall/spikes.png') repeat-x 50% 0 / calc(18 * var(--u)) 100%;
+  image-rendering: pixelated;
+}
+
+.team-hall-mist {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background-repeat: repeat-x;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+
+.team-hall-mist--back {
+  bottom: calc(10 * var(--u));
+  height: calc(14 * var(--u));
+  background-image: url('../../assets/team-hall/mist-back.png');
+  background-size: calc(160 * var(--u)) 100%;
+  animation: team-hall-mist-back 64s steps(160) infinite;
+}
+
+.team-hall-mist--front {
+  bottom: calc(6 * var(--u));
+  height: calc(10 * var(--u));
+  background-image: url('../../assets/team-hall/mist-front.png');
+  background-size: calc(160 * var(--u)) 100%;
+  animation: team-hall-mist-front 48s steps(160) infinite;
+}
+
+@keyframes team-hall-flicker {
+  0% { opacity: 0.85; }
+  20% { opacity: 1; }
+  35% { opacity: 0.75; }
+  55% { opacity: 0.95; }
+  70% { opacity: 0.7; }
+  85% { opacity: 1; }
+}
+
+@keyframes team-hall-candle {
+  to {
+    background-position-x: calc(-12 * var(--u));
+  }
+}
+
+@keyframes team-hall-torch {
+  to {
+    background-position-x: calc(-36 * var(--u));
+  }
+}
+
+@keyframes team-hall-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-1 * var(--u)));
+  }
+}
+
+@keyframes team-hall-glass {
+  0% { opacity: 0.8; }
+  30% { opacity: 1; }
+  55% { opacity: 0.85; }
+  80% { opacity: 0.95; }
+}
+
+@keyframes team-hall-ember {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(calc(-30 * var(--u)));
+    opacity: 0;
+  }
+}
+
+@keyframes team-hall-mist-back {
+  to {
+    background-position-x: calc(-160 * var(--u));
+  }
+}
+
+@keyframes team-hall-mist-front {
+  to {
+    background-position-x: calc(160 * var(--u));
+  }
+}
+
+@media (max-width: 1239px) {
+  .team-hall-torch,
+  .team-hall-ember--torch {
+    display: none;
+  }
+}
+
+@media (max-width: 879px) {
+  .team-hall-deco--trophy-blue,
+  .team-hall-deco--trophy-green {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .team-hall-heroes {
+    grid-template-columns: repeat(3, calc(54 * var(--u)));
+  }
+}
+
+@media (max-width: 620px) {
+  .team-hall-heroes {
+    grid-template-columns: repeat(2, calc(54 * var(--u)));
+  }
+
+  .team-hall-deco--flag {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .team-hall {
+    --u: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-hall * {
+    animation: none !important;
+  }
+}

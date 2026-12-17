@@ -1,0 +1,518 @@
+.bounty {
+  --u: 3px;
+  --ink: #3b2414;
+  --red-ink: #7a2e1c;
+  --half: min(calc(150 * var(--u)), calc(50% - 1rem));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 68px);
+  min-height: calc(100svh - 68px);
+  overflow: hidden;
+  padding: calc(16 * var(--u)) 1rem 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(7, 5, 26, 0) 45%,
+      rgba(7, 5, 26, 0.12) 60%,
+      rgba(7, 5, 26, 0.38) 75%,
+      rgba(7, 5, 26, 0.68) 88%,
+      rgba(7, 5, 26, 0.85)
+    ),
+    url('../../assets/bounty-board/vault.png') repeat 0 0 / calc(48 * var(--u)) calc(24 * var(--u));
+  image-rendering: pixelated;
+  font-family: var(--font-pixel);
+}
+
+.bounty::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(70 * var(--u));
+  background: linear-gradient(
+    180deg,
+    #07051a,
+    rgba(7, 5, 26, 0.93) 7%,
+    rgba(7, 5, 26, 0.75) 18%,
+    rgba(7, 5, 26, 0.45) 35%,
+    rgba(7, 5, 26, 0.18) 55%,
+    rgba(7, 5, 26, 0.04) 75%,
+    rgba(7, 5, 26, 0)
+  );
+  pointer-events: none;
+}
+
+.bounty::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: calc(36 * var(--u));
+  background: linear-gradient(
+    180deg,
+    rgba(7, 5, 26, 0),
+    rgba(7, 5, 26, 0.04) 25%,
+    rgba(7, 5, 26, 0.18) 45%,
+    rgba(7, 5, 26, 0.45) 65%,
+    rgba(7, 5, 26, 0.75) 82%,
+    rgba(7, 5, 26, 0.93) 93%,
+    #07051a
+  );
+  pointer-events: none;
+}
+
+.bounty-inner {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: calc(8 * var(--u)) 0;
+}
+
+.bounty-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(340 * var(--u));
+  height: calc(150 * var(--u));
+  margin: calc(-75 * var(--u)) 0 0 calc(-170 * var(--u));
+  background: url('../../assets/bounty-board/glow.png') no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.bounty-chain {
+  position: absolute;
+  top: 0;
+  width: calc(5 * var(--u));
+  height: 50%;
+  background: url('../../assets/dungeon/chain-16.png') repeat-y 0 100% / 100% calc(20 * var(--u));
+  image-rendering: pixelated;
+}
+
+.bounty-chain--left {
+  left: calc(50% - var(--half) + 32 * var(--u));
+}
+
+.bounty-chain--right {
+  right: calc(50% - var(--half) + 32 * var(--u));
+}
+
+.bounty-board {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: min(100%, calc(300 * var(--u)));
+  padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u));
+  border: calc(10 * var(--u)) solid transparent;
+  border-image: url('../../assets/bounty-board/frame.png') 10 / calc(10 * var(--u)) stretch;
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 45%, rgba(20, 10, 4, 0) 55%, rgba(20, 10, 4, 0.4)),
+    #4e301a url('../../assets/bounty-board/planks.png') repeat 0 0 / calc(64 * var(--u)) calc(32 * var(--u));
+  background-clip: padding-box;
+  box-shadow: 0 calc(4 * var(--u)) 0 rgba(7, 5, 26, 0.55);
+  image-rendering: pixelated;
+}
+
+.bounty-board::before {
+  content: '';
+  position: absolute;
+  top: calc(-15 * var(--u));
+  right: calc(-10 * var(--u));
+  left: calc(-10 * var(--u));
+  height: calc(7 * var(--u));
+  background:
+    url('../../assets/bounty-board/ring.png') no-repeat calc(32 * var(--u)) 0 / calc(5 * var(--u)) 100%,
+    url('../../assets/bounty-board/ring.png') no-repeat calc(100% - 32 * var(--u)) 0 / calc(5 * var(--u)) 100%;
+  image-rendering: pixelated;
+}
+
+.bounty-sign {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: calc(3 * var(--u)) auto calc(7 * var(--u));
+  padding: calc(3 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u));
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(8 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u));
+  border-image: url('../../assets/bounty-board/sign.png') 8 10 10 8 /
+    calc(8 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) repeat;
+  background: #744726 url('../../assets/bounty-board/sign-fill.png') repeat 0 0 / calc(64 * var(--u)) calc(24 * var(--u));
+  background-clip: padding-box;
+  background-origin: padding-box;
+  text-align: center;
+  image-rendering: pixelated;
+}
+
+.bounty-sign::before,
+.bounty-sign::after {
+  content: '';
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.bounty-sign::before {
+  top: calc(-8 * var(--u));
+  right: calc(-10 * var(--u));
+  bottom: calc(-10 * var(--u));
+  left: calc(-8 * var(--u));
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(11 * var(--u)) calc(13 * var(--u)) calc(13 * var(--u)) calc(11 * var(--u));
+  border-image: url('../../assets/bounty-board/sign-corners.png') 11 13 13 11 /
+    calc(11 * var(--u)) calc(13 * var(--u)) calc(13 * var(--u)) calc(11 * var(--u));
+}
+
+.bounty-sign::after {
+  top: calc(-12 * var(--u));
+  left: calc(50% - 10.5 * var(--u));
+  width: calc(21 * var(--u));
+  height: calc(10 * var(--u));
+  background: url('../../assets/bounty-board/sign-crest.png') no-repeat 0 0 / 100% 100%;
+}
+
+.bounty .bounty-sign h2 {
+  margin: 0;
+  font-size: max(1.2rem, min(calc(8 * var(--u)), calc(1rem + 1.4vw)));
+  line-height: 1.2;
+  color: #ffe9b0;
+  text-shadow:
+    2px 2px 0 #2a160b,
+    -1px -1px 0 #2a160b;
+}
+
+.bounty .bounty-sign .bounty-tagline {
+  margin: calc(2 * var(--u)) 0 0;
+  font-family: var(--font-body);
+  font-size: max(0.95rem, calc(5.2 * var(--u)));
+  font-weight: 700;
+  color: #f6dfa8;
+  text-shadow: 1px 1px 0 #2a160b;
+}
+
+.bounty-tagline::before {
+  content: '';
+  display: block;
+  width: calc(45 * var(--u));
+  max-width: 100%;
+  height: calc(5 * var(--u));
+  margin: 0 auto calc(2 * var(--u));
+  background: url('../../assets/bounty-board/sign-divider.png') no-repeat 50% 0 / calc(45 * var(--u)) 100%;
+  image-rendering: pixelated;
+}
+
+.bounty-notes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(8 * var(--u)) calc(6 * var(--u));
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bounty-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: calc(4 * var(--u)) calc(2 * var(--u)) calc(6 * var(--u));
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(6 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u));
+  border-image: url('../../assets/bounty-board/paper.png') 6 8 8 6 /
+    calc(6 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) repeat;
+  background: #eedfb8 url('../../assets/bounty-board/paper-fill.png') repeat 0 0 / calc(16 * var(--u)) calc(16 * var(--u));
+  background-clip: padding-box;
+  color: var(--ink);
+  text-align: center;
+  image-rendering: pixelated;
+}
+
+.bounty-note:nth-child(2) {
+  margin-top: calc(4 * var(--u));
+}
+
+.bounty-note:nth-child(3) {
+  margin-top: var(--u);
+}
+
+.bounty-note:nth-child(4) {
+  margin-top: calc(5 * var(--u));
+}
+
+.bounty-note::before,
+.bounty-note::after {
+  content: '';
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.bounty-note::before {
+  top: calc(-4 * var(--u));
+  left: calc(50% - 2 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(5 * var(--u));
+  background-image: url('../../assets/bounty-board/nail.png');
+}
+
+.bounty-note::after {
+  right: calc(-6 * var(--u));
+  bottom: calc(-6 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  background-image: url('../../assets/bounty-board/seal.png');
+}
+
+.bounty-note-rank {
+  display: flex;
+  gap: calc(2 * var(--u));
+  align-items: center;
+  font-size: max(0.65rem, calc(3.8 * var(--u)));
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--red-ink);
+  text-transform: uppercase;
+}
+
+.bounty-note-rank::before,
+.bounty-note-rank::after {
+  content: '';
+  width: calc(4 * var(--u));
+  height: var(--u);
+  background: currentColor;
+}
+
+.bounty-note-portrait {
+  display: grid;
+  place-items: center;
+  width: calc(30 * var(--u));
+  height: calc(24 * var(--u));
+  margin: calc(3 * var(--u)) 0;
+  background: #dcc48f;
+  box-shadow:
+    inset 0 0 0 var(--u) var(--ink),
+    inset 0 0 0 calc(2 * var(--u)) #b8975c;
+}
+
+.bounty-note-portrait img {
+  display: block;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  image-rendering: pixelated;
+}
+
+.bounty .bounty-note h3 {
+  margin: 0;
+  font-size: max(0.85rem, calc(5 * var(--u)));
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.bounty .bounty-note p {
+  margin: calc(1.5 * var(--u)) 0 0;
+  font-family: var(--font-body);
+  font-size: max(0.8rem, calc(4.4 * var(--u)));
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.bounty-sprite {
+  position: absolute;
+  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.bounty-candelabra {
+  position: absolute;
+  bottom: calc(11 * var(--u));
+  width: calc(40 * var(--u));
+  height: calc(100 * var(--u));
+}
+
+.bounty-candelabra--left {
+  left: calc(50% - 206 * var(--u));
+}
+
+.bounty-candelabra--right {
+  right: calc(50% - 206 * var(--u));
+}
+
+.bounty-candelabra-art {
+  --x: 0;
+  --y: 0;
+  --w: 40;
+  --h: 100;
+  z-index: 1;
+  background-image: url('../../assets/bounty-board/candelabra.png');
+}
+
+.bounty-flame {
+  --w: 3;
+  --h: 6;
+  z-index: 1;
+  background-image: url('../../assets/dungeon/candle-flame.png');
+  background-size: auto 100%;
+  animation: bounty-flame 0.8s steps(4) calc(var(--i) * -0.27s) infinite;
+}
+
+.bounty-candle-light {
+  --x: -28;
+  --y: -46;
+  --w: 96;
+  --h: 96;
+  background-image: url('../../assets/team-hall/light.png');
+  mix-blend-mode: screen;
+  animation: bounty-flicker 2s step-end infinite;
+}
+
+.bounty-candelabra--right .bounty-candle-light {
+  animation-delay: -0.9s;
+}
+
+.bounty-floor {
+  position: relative;
+  height: calc(16 * var(--u));
+  margin: 0 -1rem;
+  background: url('../../assets/bounty-board/floor.png') repeat-x 0 0 / calc(32 * var(--u)) 100%;
+  image-rendering: pixelated;
+}
+
+@keyframes bounty-flame {
+  to {
+    background-position-x: calc(-12 * var(--u));
+  }
+}
+
+@keyframes bounty-flicker {
+  0% { opacity: 0.85; }
+  20% { opacity: 1; }
+  35% { opacity: 0.75; }
+  55% { opacity: 0.95; }
+  70% { opacity: 0.7; }
+  85% { opacity: 1; }
+}
+
+@media (min-width: 1600px) and (min-height: 900px) {
+  .bounty {
+    --u: 4px;
+  }
+}
+
+@media (max-width: 1269px) {
+  .bounty-candelabra {
+    display: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .bounty {
+    --half: min(calc(100 * var(--u)), calc(50% - 1rem));
+  }
+
+  .bounty-board {
+    width: min(100%, calc(200 * var(--u)));
+  }
+
+  .bounty-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bounty-note:nth-child(3) {
+    margin-top: calc(-3 * var(--u));
+  }
+
+  .bounty-note:nth-child(4) {
+    margin-top: var(--u);
+  }
+}
+
+@media (max-width: 560px) {
+  .bounty-board {
+    padding-right: calc(4 * var(--u));
+    padding-left: calc(4 * var(--u));
+  }
+
+  .bounty-sign {
+    padding-right: calc(2 * var(--u));
+    padding-left: calc(2 * var(--u));
+  }
+
+  .bounty .bounty-sign .bounty-tagline {
+    font-size: 0.95rem;
+  }
+
+  .bounty-notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(6 * var(--u));
+  }
+
+  .bounty-note,
+  .bounty-note:nth-child(n) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: calc(4 * var(--u));
+    align-items: center;
+    margin-top: 0;
+    text-align: left;
+  }
+
+  .bounty-note:nth-child(even) {
+    margin-left: calc(3 * var(--u));
+  }
+
+  .bounty-note:nth-child(odd) {
+    margin-right: calc(3 * var(--u));
+  }
+
+  .bounty-note-rank {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .bounty-note-portrait {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: calc(24 * var(--u));
+    margin: 0;
+  }
+
+  .bounty .bounty-note h3 {
+    grid-column: 2;
+    margin-top: calc(1.5 * var(--u));
+  }
+
+  .bounty .bounty-note p {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 380px) {
+  .bounty {
+    --u: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounty-flame,
+  .bounty-candle-light {
+    animation: none;
+  }
+}

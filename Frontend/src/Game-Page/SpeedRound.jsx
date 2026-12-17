@@ -139,8 +139,10 @@ function RaceScene({ settings, stats, feedback, msLeft, frozenMs, doubleMs, pick
       aria-hidden="true"
     >
       <div className="race-clouds" />
+      <div className="race-mountains" />
       <div className="race-far" />
       <div className="race-trees" />
+      <div className="race-fireflies" />
       <div className="race-ground" />
 
       <div className="race-badges">

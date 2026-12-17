@@ -151,13 +151,24 @@ function reducer(state, action) {
   }
 }
 
+const FLOOR_LOOKS = ['gate', 'shrine', 'cell']
+
 function FloorStrip({ floor, phase }) {
+  const look = FLOOR_LOOKS[floor % FLOOR_LOOKS.length]
   return (
-    <div className={`floor-strip ${phase}`}>
-      <span className="torch left" />
-      <span className="torch right" />
+    <div className={`floor-strip floor-strip--${look} ${phase}`}>
+      <span className="floor-decor floor-decor--left" />
+      <span className="floor-decor floor-decor--right" />
+      <span className="floor-decor floor-decor--center" />
+      {['left', 'right'].map((side) => (
+        <span key={side} className={`torch ${side}`}>
+          <span className="torch-glow" />
+          <span className="torch-flame" />
+        </span>
+      ))}
       <span className="floor-plaque">{floor === 0 ? 'Entrance' : `B${floor}`}</span>
       <span className="floor-ledge" />
+      <span className="floor-decor floor-decor--prop" />
     </div>
   )
 }

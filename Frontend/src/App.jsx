@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
-import { PixelLoader, RedirectIfSignedIn, RequireAuth } from './components/RouteGuards.jsx'
+import { PixelLoader, RedirectIfSignedIn, RequireAuth, RequireLogin } from './components/RouteGuards.jsx'
 import AuthPage from './Auth-Page/App.jsx'
 import { CONFIRM_EMAIL_PATH, RESET_PASSWORD_PATH } from './Auth-Page/authLinks.js'
 import DashboardPage from './Dashboard-Page/DashboardPage.jsx'
@@ -18,10 +18,21 @@ import './Shop-Page/ShopPage.css'
 import './QuizResults-Page/results.css'
 import './Inventory-Page/InventoryPage.css'
 import './Profile-Page/ProfilePage.css'
-import './About-Page/AboutPage.css'
+import './Profile-Page/ProfileHall.css'
+import './Profile-Page/ProfileFrame.css'
+import './Profile-Page/ProfileGothic.css'
+import './Profile-Page/ProfileRoyal.css'
+import './Profile-Page/ProfileNoob.css'
+import './Profile-Page/ProfileOmori.css'
 import './Avatar-Page/AvatarPage.css'
 import AvatarSetupRedirect from './components/AvatarSetupRedirect.jsx'
 import './App.css'
+import './style/SiteThemes.css'
+import './style/SiteThemeShop.css'
+import './style/SiteThemeRoyal.css'
+import './style/SiteThemeNoob.css'
+import './style/SiteThemeOmori.css'
+import { SiteTheme } from './lib/siteTheme.js'
 
 // Most pages load the first time they're opened, which keeps the first
 // download small. Their CSS is still imported above, up front and in the same
@@ -41,7 +52,6 @@ const FreePracticePage = lazy(() => import('./Practice-Page/FreePracticePage.jsx
 const ShopPage = lazy(() => import('./Shop-Page/ShopPage.jsx'))
 const ProfilePage = lazy(() => import('./Profile-Page/ProfilePage.jsx'))
 const EditProfilePage = lazy(() => import('./Profile-Page/EditProfilePage.jsx'))
-const AboutPage = lazy(() => import('./About-Page/AboutPage.jsx'))
 const AvatarPage = lazy(() => import('./Avatar-Page/AvatarPage.jsx'))
 
 function RedirectToStudySet() {
@@ -53,6 +63,7 @@ function App() {
   return (
     <StudySetProvider>
       <div className="app-shell">
+        <SiteTheme />
         <AvatarSetupRedirect />
         <Navbar />
         <main className="theme-purp">
@@ -75,7 +86,14 @@ function App() {
                 }
               />
 
-              <Route path="/studysets" element={<StudySetLibraryPage />} />
+              <Route
+                path="/studysets"
+                element={
+                  <RequireLogin>
+                    <StudySetLibraryPage />
+                  </RequireLogin>
+                }
+              />
 
               <Route
                 path="/discover"
@@ -94,7 +112,14 @@ function App() {
                 }
               />
 
-              <Route path="/create" element={<CreateStudySetPage />} />
+              <Route
+                path="/create"
+                element={
+                  <RequireLogin>
+                    <CreateStudySetPage />
+                  </RequireLogin>
+                }
+              />
               <Route path="/studysets/:id/edit" element={<CreateStudySetPage />} />
               <Route path="/studysets/:id" element={<StudySetDetailPage />} />
               <Route path="/studysets/:id/play" element={<RedirectToStudySet />} />
@@ -111,9 +136,9 @@ function App() {
               <Route
                 path="/shop"
                 element={
-                  <RequireAuth>
+                  <RequireLogin>
                     <ShopPage />
-                  </RequireAuth>
+                  </RequireLogin>
                 }
               />
               <Route
@@ -159,7 +184,6 @@ function App() {
                 }
               />
 
-              <Route path="/about" element={<AboutPage />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path={CONFIRM_EMAIL_PATH} element={<ConfirmEmailPage />} />
               <Route path={RESET_PASSWORD_PATH} element={<ResetPasswordPage />} />

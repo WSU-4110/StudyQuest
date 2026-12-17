@@ -10,7 +10,12 @@ const art = (path) => svgs[`../assets/avatar/${path}.svg`] ?? ''
 
 // Head items that don't cover the top of the head. The full hair stays
 // visible under these; every other head item uses the cropped hair in hair/under-hat/.
-const KEEPS_FULL_HAIR = new Set(['head/headphones', 'head/crown'])
+const KEEPS_FULL_HAIR = new Set([
+  'head/headphones',
+  'head/crown',
+  'head/angel-halo',
+  'head/demon-horns',
+])
 
 // avatar:   users.avatar JSON (body, hair, colours); {} falls back to defaults
 // equipped: { hat: 'head/crown', face: 'face/sunglasses', back: 'back/cape' }
@@ -40,6 +45,10 @@ export default function PixelAvatar({
       <AvatarLayers avatar={avatar} equipped={equipped} />
     </svg>
   )
+}
+
+export function HatLayer({ hat }) {
+  return <g data-layer="hat" dangerouslySetInnerHTML={{ __html: art(`cosmetics/${hat}`) }} />
 }
 
 export function AvatarLayers({ avatar = {}, equipped = {} }) {

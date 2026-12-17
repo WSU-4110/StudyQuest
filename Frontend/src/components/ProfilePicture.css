@@ -8,6 +8,7 @@
 
 .profile-picture > svg {
   display: block;
+  overflow: visible;
   filter: drop-shadow(var(--pfp-cell) var(--pfp-cell) 0 var(--px-shadow, #0b0820));
 }
 

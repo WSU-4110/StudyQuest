@@ -38,7 +38,7 @@
 
 .profile-section > p {
   margin-top: 16px;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
 }
 
 /* Profile view: a player card on the left and tabs on the right, sized
@@ -76,25 +76,6 @@
   gap: 14px;
 }
 
-.profile-avatar {
-  width: 104px;
-  height: 104px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  --r-fill: #39265c;
-  --r-line: var(--profile-line-bright);
-  overflow: hidden;
-}
-
-.profile-avatar .avatar {
-  display: block;
-  width: 96px;
-  height: 96px;
-  image-rendering: pixelated;
-}
-
 .profile-information {
   min-width: 0;
 }
@@ -117,7 +98,7 @@
 
 .profile-join-date {
   margin: 0;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
   font-size: 13px;
 }
 
@@ -145,7 +126,7 @@
 
 .profile-xp-total {
   margin: 6px 0 0;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
   font-size: 12px;
 }
 
@@ -374,7 +355,7 @@
 
 .profile-achievement-meta {
   margin: 0;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
   font-size: 12px;
 }
 
@@ -392,7 +373,7 @@
 
 .profile-achievements-empty p {
   margin: 0;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
   line-height: 1.6;
 }
 
@@ -403,7 +384,7 @@
 
 .profile-achievements-message {
   margin: 0;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
 }
 
 .profile-achievements-error {
@@ -458,7 +439,7 @@
 .profile-study-set-meta {
   margin: 0;
   font-size: 13px;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
   overflow-wrap: anywhere;
 }
 
@@ -497,7 +478,7 @@
 
 .profile-study-sets-empty p {
   margin: 0;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
 }
 
 .profile-study-sets-empty .pixel-btn {
@@ -507,7 +488,7 @@
 
 .profile-study-sets-message {
   margin: 0;
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
 }
 
 .profile-study-sets-error {
@@ -619,7 +600,7 @@
 }
 
 .profile-form-group small {
-  color: #b8a9d1;
+  color: var(--site-muted, #b8a9d1);
   font-size: 13px;
 }
 

@@ -29,7 +29,7 @@ Studying the same notes over and over is boring, and bored students forget what 
 - **Friends:** search for players, send and accept friend requests, see when your friends last studied, and compare XP on a weekly friends leaderboard.
 - **Home dashboard:** after you sign in, Home shows your player card, your progress, a "Jump back in" carousel of sets you played recently, your recent sets, and your friends.
 - **Pixel-art look:** every page shares one pixel-art theme, and the welcome page opens on an animated dungeon scene.
-- **About page** introducing the team.
+- **Meet the Party:** a dungeon hall on the welcome page that introduces the team, with each member's avatar, role, and what they worked on.
 - **Responsive layout** for desktop and mobile.
 
 See the [product backlog](docs/product-backlog.md) for every requirement and its status.

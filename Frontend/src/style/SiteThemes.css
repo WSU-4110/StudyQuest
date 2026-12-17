@@ -1,0 +1,313 @@
+html[data-frame='wood'] {
+  --px-bg: #231a14;
+  --px-bg-deep: #1d1510;
+  --px-surface: #3f2e24;
+  --px-surface-raised: #503c2f;
+  --px-border: #71543d;
+  --px-border-bright: #a98b6c;
+  --px-ink: #f1e6d4;
+  --px-muted: #cbb79c;
+  --px-shadow: #17100b;
+  --px-gold: #e3bd6c;
+  --px-gold-hover: #ecce8b;
+  --px-gold-ink: #2a1c0c;
+  --site-muted: #cbb79c;
+  --title-light: #f6e3b8;
+  --title-dark: #d3a662;
+  --title-edge: #7d5732;
+  --title-welcome: #e3bd6c;
+
+  --bg-page: #231a14;
+  --bg-surface: #3f2e24;
+  --bg-card: rgba(113, 84, 61, 0.2);
+  --bg-card-hover: rgba(113, 84, 61, 0.3);
+  --bg-glass: rgba(113, 84, 61, 0.14);
+  --text-heading: #efdcb6;
+  --text-body: #f1e6d4;
+  --purp-main: #71543d;
+  --purp-highlight: #efdcb6;
+  --purp-dark: #3f2e24;
+  --purp-hover: #8a684d;
+  --border-solid: #71543d;
+  --border-card: rgba(169, 139, 108, 0.3);
+  --border-soft: rgba(169, 139, 108, 0.25);
+
+  --site-page: #231a14 url('../assets/theme/wood/page.png') 50% 0 / 288px 192px repeat;
+  --site-on: #6b5040;
+  --site-on-ink: #f1e6d4;
+  --site-action: #e3bd6c;
+  --site-action-hover: #ecce8b;
+  --site-action-ink: #2a1c0c;
+  --site-btn: url('../assets/theme/wood/btn.png');
+  --site-panel: url('../assets/theme/wood/panel.png');
+  --site-panel-fill: url('../assets/theme/wood/boards.png') 0 0 / 288px 192px repeat, #3f2e24;
+  --site-nav: linear-gradient(rgba(23, 16, 11, 0.3) 0 0), url('../assets/theme/wood/boards.png') 50% 0 / 288px 192px repeat, #2e2119;
+  --site-nav-edge: url('../assets/theme/wood/nav-edge.png');
+  --site-nav-edge-size: 48px 15px;
+}
+
+html[data-frame='gothic'] {
+  --px-bg: #120e19;
+  --px-bg-deep: #0a070f;
+  --px-surface: #1b1622;
+  --px-surface-raised: #2a2331;
+  --px-border: #5c5570;
+  --px-border-bright: #9a94b0;
+  --px-ink: #f6ecdc;
+  --px-muted: #bdb4ca;
+  --px-shadow: #050309;
+  --site-muted: #bdb4ca;
+  --title-light: #f0dedb;
+  --title-dark: #c48089;
+  --title-edge: #66343f;
+  --title-welcome: #dba3a8;
+  --px-gold: #ea6a78;
+  --px-gold-hover: #f58d97;
+  --px-gold-ink: #1c0308;
+
+  --bg-page: #120e19;
+  --bg-surface: #1b1622;
+  --bg-card: rgba(92, 85, 112, 0.2);
+  --bg-card-hover: rgba(92, 85, 112, 0.3);
+  --bg-glass: rgba(92, 85, 112, 0.14);
+  --text-heading: #f3e6cc;
+  --text-body: #f6ecdc;
+  --purp-main: #8e1428;
+  --purp-highlight: #f6ecdc;
+  --purp-dark: #4c0a18;
+  --purp-hover: #a8182e;
+  --border-solid: #5c5570;
+  --border-card: rgba(154, 148, 176, 0.3);
+  --border-soft: rgba(154, 148, 176, 0.25);
+
+  --site-page:
+    linear-gradient(rgba(8, 5, 14, 0.35) 0 0),
+    #120e19 url('../assets/profile/gothic/wall.png') 50% 0 / 192px 192px repeat;
+  --site-on: #4c0a18;
+  --site-on-ink: #fff1dc;
+  --site-action: #8e1428;
+  --site-action-hover: #b0203a;
+  --site-action-ink: #fff1dc;
+  --site-btn: url('../assets/theme/gothic/btn.png');
+  --site-panel: url('../assets/theme/gothic/panel.png');
+  --site-panel-fill: #1b1622;
+  --site-nav: url('../assets/theme/gothic/floor.png') 50% 0 / 144px 48px repeat, #0a070f;
+  --site-nav-edge: url('../assets/theme/gothic/nav-edge.png');
+  --site-nav-edge-size: 48px 21px;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .theme-purp {
+  background: var(--site-page);
+  image-rendering: pixelated;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .sq-nav-shell {
+  border-bottom: 0;
+  background: var(--site-nav);
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .sq-nav-shell::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 21px;
+  margin-top: -3px;
+  background: var(--site-nav-edge) 50% 0 / var(--site-nav-edge-size) repeat-x;
+  pointer-events: none;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .sq-nav-menu { background: transparent; }
+html[data-frame='gothic'] .sq-nav-brand { text-shadow: 3px 3px 0 #7a1024; }
+
+html[data-frame='gothic'] .sq-nav-link.active {
+  --r-fill: #4c0a18;
+  --r-line: #d03a4c;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .pixel-btn {
+  border-image: var(--site-btn) 5 / 15px / 3px stretch;
+  box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.07), inset 0 -6px 0 rgba(0, 0, 0, 0.18);
+  clip-path: none;
+  image-rendering: pixelated;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .pixel-btn:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-frame='wood'] .pixel-btn:hover:not(:disabled) { --r-fill: #5f4737; }
+html[data-frame='wood'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: var(--px-gold-hover); }
+
+html[data-frame='gothic'] .pixel-btn { text-shadow: 1px 1px 0 #050309; }
+html[data-frame='gothic'] .pixel-btn:hover:not(:disabled) { --r-fill: #38303f; }
+
+html[data-frame='gothic'] .pixel-btn--gold {
+  --r-fill: #8e1428;
+  color: #fff1dc;
+}
+
+html[data-frame='gothic'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #b0203a; }
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) :is(.pixel-panel, .px-round--drop):not(.hall-frame, .shop-hero, .team-hall-banner, .question-card, .battle-textbox, .match-textbox) {
+  --r-fill: var(--site-panel-fill);
+  border-image: var(--site-panel) 7 / 21px / 3px stretch;
+  box-shadow: 0 6px 0 3px rgba(0, 0, 0, 0.35);
+  clip-path: none;
+  image-rendering: pixelated;
+}
+
+html[data-frame='gothic'] .pager { gap: 16px; }
+
+html[data-frame='gothic'] .pager .pixel-btn {
+  --way: url('../assets/profile/gothic/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='gothic'] .pager .pixel-btn:first-child { --way: url('../assets/profile/gothic/arrow-prev.png'); }
+html[data-frame='gothic'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/gothic/arrow-hover-next.png'); }
+html[data-frame='gothic'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/gothic/arrow-hover-prev.png'); }
+
+html[data-frame='gothic'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/gothic/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='gothic'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/gothic/arrow-focus-prev.png'); }
+
+html[data-frame='gothic'] .pager-count {
+  color: #f3e6cc;
+  text-shadow: 2px 2px 0 #08050e;
+}
+
+html[data-frame='wood'] .profile-page {
+  --profile-fill: #3f2e24;
+  --profile-card: #241a14;
+  --profile-line: #71543d;
+  --profile-line-bright: #a98b6c;
+  --profile-drop: #17100b;
+}
+
+html[data-frame='gothic'] .profile-page {
+  --profile-fill: #1b1622;
+  --profile-card: #0d0a13;
+  --profile-line: #5c5570;
+  --profile-line-bright: #9a94b0;
+  --profile-drop: #050309;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .profile-hall { background-size: auto, calc(52 * var(--u)) calc(24 * var(--u)); }
+html[data-frame='wood'] .profile-hall { background-image: linear-gradient(180deg, rgba(10, 5, 2, 0.75), rgba(10, 5, 2, 0.15) 120px, rgba(10, 5, 2, 0) 75%, rgba(10, 5, 2, 0.55)), url('../assets/theme/wood/hall.png'); }
+html[data-frame='gothic'] .profile-hall { background-image: linear-gradient(180deg, rgba(8, 5, 14, 0.75), rgba(8, 5, 14, 0.15) 120px, rgba(8, 5, 14, 0) 75%, rgba(8, 5, 14, 0.55)), url('../assets/theme/gothic/hall.png'); }
+html[data-frame='wood'] .profile-hall-floor { background-image: url('../assets/theme/wood/floor.png'); }
+html[data-frame='gothic'] .profile-hall-floor { background-image: url('../assets/theme/gothic/floor.png'); }
+
+html[data-frame='wood'] .profile-layout--wood .profile-card {
+  background: #3f2e24 url('../assets/theme/wood/boards.png') repeat 0 0 / calc(96 * var(--u)) calc(64 * var(--u));
+  background-clip: padding-box;
+}
+
+html[data-frame='wood'] .profile-layout--wood .profile-alcove { background-image: url('../assets/theme/wood/alcove.png'); }
+html[data-frame='wood'] .profile-layout--wood .profile-xp-bar { --fill: var(--px-gold); }
+html[data-frame='wood'] .profile-layout--wood .profile-xp-total,
+html[data-frame='wood'] .profile-layout--wood .profile-information .profile-join-date { color: #cbb79c; }
+
+html[data-frame='wood'] .profile-layout--wood .profile-stat-tile {
+  --r-fill: #2a1e17;
+  --r-line: #71543d;
+}
+
+html[data-frame='wood'] .profile-layout--wood .profile-stat-label { color: #cbb79c; }
+html[data-frame='wood'] .profile-layout--wood .inventory-card:not(.is-equipped) { --niche: url('../assets/theme/wood/niche.png'); }
+
+html[data-frame='wood'] .profile-layout--wood .frame-choice:not([aria-pressed='true']) {
+  --r-fill: #2a1e17;
+  --r-line: #71543d;
+}
+
+html[data-frame='wood'] .profile-layout--wood .frame-choice[aria-pressed='true'] { --r-fill: #4a372b; }
+html[data-frame='wood'] .profile-layout--wood .frame-choice-status { color: #cbb79c; }
+
+html[data-frame='wood'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #6b5040; }
+html[data-frame='gothic'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #4c0a18; }
+
+html[data-frame='gothic'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: #4c0a18;
+  --r-line: #d03a4c;
+}
+
+html[data-frame='gothic'] .match-board {
+  border-image-source: url('../assets/theme/gothic/match/table-frame.png');
+  background-color: #1b1622;
+  background-image: url('../assets/theme/gothic/match/table.png');
+}
+
+html[data-frame='gothic'] .match-heading { border-image-source: url('../assets/theme/gothic/match/plaque.png'); }
+
+html[data-frame='gothic'] .quiz-swatch.is-answered {
+  border-color: #d03a4c;
+  background: #4c0a18;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) :is(.home-search, .home-search-mode, .discover-search-input, .study-set-library .search-input) {
+  border: 3px solid transparent;
+  border-image: var(--site-btn) 5 / 15px / 3px stretch;
+  clip-path: none;
+  image-rendering: pixelated;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search {
+  margin-left: 4px;
+  background: var(--px-bg-deep);
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-modes { gap: 12px; }
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-input {
+  border: 0;
+  background: none;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-button {
+  border: 0;
+  border-left: 3px solid var(--px-border);
+  background: var(--site-action);
+  color: var(--site-action-ink);
+  font-family: var(--font-pixel);
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-button:hover { background: var(--site-action-hover); }
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -3px;
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-mode[aria-pressed='true'] {
+  --r-fill: var(--site-on);
+  color: var(--site-on-ink);
+}
+
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) :is(.home-search:has(.home-search-input:focus-visible), .home-search-mode:focus-visible, .discover-search-input:focus-visible, .study-set-library .search-input:focus-visible) {
+  outline: 3px solid var(--px-gold);
+  outline-offset: 3px;
+}

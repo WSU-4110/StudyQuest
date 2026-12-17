@@ -24,6 +24,14 @@ export function RequireAuth({ children }) {
   return children
 }
 
+export function RequireLogin({ children }) {
+  const { session, loading } = useAuth()
+
+  if (loading) return <PixelLoader />
+  if (!session) return <Navigate to="/login" replace />
+  return children
+}
+
 // Signed-in users skip the public home page and go to their dashboard, unless
 // they asked for it with the navbar logo (state.showLanding).
 // While auth is still loading, show the loader instead of flashing the

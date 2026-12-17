@@ -4,9 +4,9 @@ import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import useProfilePictures from '../lib/useProfilePictures.js'
 import ProfilePicture from '../components/ProfilePicture.jsx'
+import './FriendsPanels.css'
 
-// className picks the look: hero-box on the home page, the dashboard passes its own.
-function WeeklyXpLeaderboard({ className = 'hero-box' }) {
+function WeeklyXpLeaderboard({ className = '' }) {
   const { session } = useAuth()
   const { loading: profileLoading, isPersisted, error: profileError } = useStudySets()
   const [entries, setEntries] = useState([])

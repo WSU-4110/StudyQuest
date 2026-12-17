@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
+import FramePreview from '../components/FramePreview.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import { getFrameByAsset } from '../lib/profileFrames.js'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getPlayerRewards } from '../services/rewards.js'
 import {
@@ -15,8 +17,15 @@ import {
   unequipSlot,
 } from '../services/shop.js'
 import coinIcon from '../assets/game-modes/coin.svg'
-import wagonArt from '../assets/shop/shop-wagon.svg'
 import './ShopPage.css'
+
+function Lantern({ side }) {
+  return (
+    <span className={`shop-lantern shop-lantern--${side}`}>
+      <span className="shop-lantern-light" />
+    </span>
+  )
+}
 
 export default function ShopPage() {
   const { session } = useAuth()
@@ -41,7 +50,7 @@ export default function ShopPage() {
       loadEquipped(userId),
       getPlayerRewards(),
     ])
-    setItems(shopItems)
+    setItems(shopItems.filter((item) => item.price > 0))
     setOwned(ownedIds)
     setEquippedRows(rows)
     setWallet({ level: rewards?.level ?? 1, currency: rewards?.currency ?? 0 })
@@ -72,37 +81,45 @@ export default function ShopPage() {
 
   return (
     <section className="shop-page">
-      {/* Pip's wagon parked on a forest road at dusk, with Pip talking. */}
       <header className="shop-hero px-round px-round--drop">
-        <div className="shop-scene" aria-hidden="true">
-          <span className="shop-smoke">
-            <span />
-            <span />
-            <span />
+        <div className="shop-room" aria-hidden="true">
+          <span className="shop-shelf shop-shelf--top" />
+          <span className="shop-shelf shop-shelf--bottom" />
+          <span className="shop-window" />
+          <span className="shop-hanging-lantern">
+            <span className="shop-hanging-glow" />
           </span>
-          <img className="shop-wagon pixel-art" src={wagonArt} alt="" />
-          <span className="shop-lantern-glow" />
+          <span className="shop-pip" />
+          <span className="shop-counter" />
+          <span className="shop-counter-item shop-counter-item--scale" />
+          <span className="shop-counter-item shop-counter-item--ledger" />
+          <span className="shop-counter-item shop-counter-item--candle">
+            <span className="shop-candle-glow" />
+            <span className="shop-candle-flame" />
+          </span>
+          <span className="shop-counter-item shop-counter-item--crystal" />
+          <span className="shop-cat">
+            <span className="shop-cat-z" />
+            <span className="shop-cat-z shop-cat-z--late" />
+          </span>
         </div>
 
-        {/* Holds the bubble's tail (see ShopPage.css). */}
-        <div className="shop-bubble-wrap">
-          <div className="shop-bubble px-round">
-            <h1 className="shop-title">Pip&apos;s Traveling Shop</h1>
-            <p className="shop-greeting">
-              Welcome, traveler! Trade your coins for something shiny.
-            </p>
+        <div className="shop-board">
+          <h1 className="shop-title">Pip&apos;s Traveling Shop</h1>
+          <p className="shop-greeting">
+            Welcome, traveler! Trade your coins for something shiny.
+          </p>
 
-            <div className="shop-bubble-actions">
-              <p className="shop-wallet px-round">
-                <img className="pixel-art" src={coinIcon} alt="" width="22" height="22" />
-                <span>{wallet.currency}</span>
-                <span className="sr-only"> coins</span>
-                <span className="shop-wallet-level">LV {wallet.level}</span>
-              </p>
-              <Link className="pixel-btn pixel-btn--ghost" to="/profile?tab=inventory">
-                Inventory
-              </Link>
-            </div>
+          <div className="shop-bubble-actions">
+            <p className="shop-wallet px-round">
+              <img className="pixel-art" src={coinIcon} alt="" width="22" height="22" />
+              <span>{wallet.currency}</span>
+              <span className="sr-only"> coins</span>
+              <span className="shop-wallet-level">LV {wallet.level}</span>
+            </p>
+            <Link className="pixel-btn pixel-btn--ghost" to="/profile?tab=inventory">
+              Inventory
+            </Link>
           </div>
         </div>
       </header>
@@ -111,58 +128,79 @@ export default function ShopPage() {
         {message}
       </p>
 
-      <ul className="shop-grid">
-        {items.map((item) => {
-          const locked = wallet.level < item.required_level
-          const isOwned = owned.has(item.id)
-          const isEquipped = equippedIds.has(item.id)
-          const preview = item.asset
-            ? { ...equippedAssets, [item.slot]: item.asset }
-            : equippedAssets
+      <div className="shop-stall">
+        <div className="shop-awning" aria-hidden="true">
+          <Lantern side="left" />
+          <Lantern side="right" />
+        </div>
 
-          return (
-            <li
-              key={item.id}
-              className={`shop-card px-round rarity-${item.rarity}${locked ? ' is-locked' : ''}`}
-            >
-              <PixelAvatar
-                avatar={avatar}
-                equipped={preview}
-                size={96}
-                style={ready ? undefined : HIDDEN}
-              />
-              <h2>{item.name}</h2>
-              <p className="shop-rarity">{item.rarity}</p>
+        <ul className="shop-grid">
+          {items.map((item) => {
+            const locked = wallet.level < item.required_level
+            const isOwned = owned.has(item.id)
+            const isEquipped = equippedIds.has(item.id)
+            const preview = item.asset
+              ? { ...equippedAssets, [item.slot]: item.asset }
+              : equippedAssets
 
-              {isOwned ? (
-                <button
-                  type="button"
-                  className="pixel-btn pixel-btn--ghost"
-                  disabled={busy}
-                  onClick={() =>
-                    run(() => (isEquipped ? unequipSlot(item.slot) : equipItem(item.id)))
-                  }
-                >
-                  {isEquipped ? 'Unequip' : 'Equip'}
-                </button>
-              ) : locked ? (
-                <button type="button" className="pixel-btn pixel-btn--ghost" disabled>
-                  Requires Lv {item.required_level}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="pixel-btn pixel-btn--gold"
-                  disabled={busy || wallet.currency < item.price}
-                  onClick={() => setPending(item)}
-                >
-                  {item.price} coins
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+            return (
+              <li
+                key={item.id}
+                className={`shop-card rarity-${item.rarity}${locked ? ' is-locked' : ''}${isEquipped ? ' is-equipped' : ''}`}
+              >
+                <span className="shop-card-gem" aria-hidden="true" />
+                {locked && <span className="shop-card-lock" aria-hidden="true" />}
+                <div className="shop-card-display">
+                  {item.slot === 'frame' ? (
+                    <FramePreview
+                      frame={getFrameByAsset(item.asset)}
+                      avatar={avatar}
+                      equipped={equippedAssets}
+                      style={ready ? undefined : HIDDEN}
+                    />
+                  ) : (
+                    <PixelAvatar
+                      avatar={avatar}
+                      equipped={preview}
+                      size={96}
+                      style={ready ? undefined : HIDDEN}
+                    />
+                  )}
+                </div>
+                <h2>{item.name}</h2>
+                <p className="shop-rarity">{item.rarity}</p>
+                {isEquipped && <p className="shop-card-tag">Equipped</p>}
+
+                {isOwned ? (
+                  <button
+                    type="button"
+                    className="pixel-btn pixel-btn--ghost"
+                    disabled={busy}
+                    onClick={() =>
+                      run(() => (isEquipped ? unequipSlot(item.slot) : equipItem(item.id)))
+                    }
+                  >
+                    {isEquipped ? 'Unequip' : 'Equip'}
+                  </button>
+                ) : locked ? (
+                  <button type="button" className="pixel-btn pixel-btn--ghost" disabled>
+                    Requires Lv {item.required_level}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="pixel-btn pixel-btn--gold"
+                    disabled={busy || wallet.currency < item.price}
+                    onClick={() => setPending(item)}
+                  >
+                    {item.price} coins
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
 
       {pending && (
         <div className="shop-modal-backdrop">

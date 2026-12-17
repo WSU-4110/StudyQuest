@@ -1,0 +1,119 @@
+.friends-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.friends-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid rgba(117, 85, 175, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.friends-list-avatar {
+  flex: 0 0 48px;
+}
+
+.friends-list-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.friends-list-username {
+  overflow: hidden;
+  color: #372654;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-list-last-studied {
+  color: #625778;
+  font-size: 0.8rem;
+}
+
+.friends-list-level {
+  flex: 0 0 auto;
+  color: #372654;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.weekly-leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  margin: 12px 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.weekly-leaderboard-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(117, 85, 175, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.weekly-leaderboard-rank {
+  flex: 0 0 22px;
+  color: #625778;
+  font-weight: 700;
+  text-align: center;
+}
+
+.weekly-leaderboard-avatar {
+  flex: 0 0 48px;
+}
+
+.weekly-leaderboard-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.weekly-leaderboard-username {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #372654;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weekly-leaderboard-you {
+  color: #625778;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.weekly-leaderboard-level {
+  color: #625778;
+  font-size: 0.8rem;
+}
+
+.weekly-leaderboard-xp {
+  flex: 0 0 auto;
+  color: #372654;
+  font-size: 0.85rem;
+  font-weight: 700;
+}

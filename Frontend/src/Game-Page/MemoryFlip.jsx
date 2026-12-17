@@ -7,7 +7,6 @@ import sparkleSprite from '../assets/game-modes/dizzy-star.svg'
 import MathText from '../components/MathText.jsx'
 import { hasMath, mathToPlain } from '../lib/mathMarkup.js'
 import {
-  addSoftHyphens,
   dealPairs,
   getMatchPoints,
   isMatch,
@@ -181,6 +180,7 @@ function MatchCard({ tile, index, status, pairNumbers, celebration, onPick }) {
   }
   let className = `match-card ${status}`
   if (tile.bin) className += ` bin bin-${tile.value}`
+  else className += ` kind-${tile.kind}`
 
   return (
     <div className="match-slot" style={{ '--i': index }}>
@@ -200,7 +200,7 @@ function MatchCard({ tile, index, status, pairNumbers, celebration, onPick }) {
           height={18}
         />
         <span className="match-text" aria-hidden="true">
-          {hasMath(tile.text) ? <MathText text={tile.text} /> : addSoftHyphens(tile.text)}
+          {hasMath(tile.text) ? <MathText text={tile.text} /> : tile.text}
         </span>
         {pairNumbers.length > 0 ? (
           <span className="match-numbers" aria-hidden="true">
@@ -255,7 +255,7 @@ function getStatusText(state) {
       ? `Match! +${last.points} (${last.streak} in a row)`
       : `Match! +${last.points}`
   }
-  return 'Pick a question, then its answer. You can start from either side.'
+  return ''
 }
 
 function MemoryFlip({ questions, settings, onFinish }) {
@@ -321,6 +321,7 @@ function MemoryFlip({ questions, settings, onFinish }) {
   if (state.selected) shownIds = [state.selected]
   else if (last && phase !== 'cleared') shownIds = last.ids
   const shownTiles = shownIds.map((id) => findTile(state, id))
+  const statusText = getStatusText(state)
 
   return (
     <section className="game-play match">
@@ -370,23 +371,28 @@ function MemoryFlip({ questions, settings, onFinish }) {
         </div>
       </div>
 
-      <div className="match-textbox px-round px-round--drop" aria-live="polite">
-        <p className="match-status">{getStatusText(state)}</p>
-        {shownTiles.map((tile) => (
-          <p key={tile.id} className="match-line">
-            <img
-              className="pixel-icon"
-              src={getIcon(tile)}
-              alt=""
-              width={18}
-              height={18}
-            />
-            <span>
-              <strong>{KIND_LABELS[tile.kind]}:</strong> <MathText text={tile.text} />
-            </span>
-          </p>
-        ))}
-      </div>
+      <p className="visually-hidden" aria-live="polite">
+        {statusText}
+      </p>
+      {statusText ? (
+        <div className="match-textbox px-round px-round--drop">
+          <p className="match-status">{statusText}</p>
+          {shownTiles.map((tile) => (
+            <p key={tile.id} className="match-line">
+              <img
+                className="pixel-icon"
+                src={getIcon(tile)}
+                alt=""
+                width={18}
+                height={18}
+              />
+              <span>
+                <strong>{KIND_LABELS[tile.kind]}:</strong> <MathText text={tile.text} />
+              </span>
+            </p>
+          ))}
+        </div>
+      ) : null}
 
       {phase !== 'cleared' ? (
         <button

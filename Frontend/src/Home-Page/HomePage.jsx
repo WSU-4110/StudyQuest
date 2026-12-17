@@ -1,12 +1,21 @@
 ﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DungeonScene from "./dungeon/DungeonScene.jsx";
-import HeroSection from "./HeroSection";
+import BountyBoard from "./bounty-board/BountyBoard.jsx";
+import TeamHall, { TEAM_HALL_ID } from "./team-hall/TeamHall.jsx";
 import { getPlayerRewards } from "../services/rewards.js";
 import './Homepage.css';
 import { useAuth } from "../Auth-Page/AuthContext.jsx";
 import { ensureUserProfile } from "../lib/userProfile.js";
 import { supabase } from "../lib/supabaseClient.js";
+
+function scrollToTeamHall() {
+  const hall = document.getElementById(TEAM_HALL_ID);
+  if (!hall) return;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  hall.scrollIntoView?.({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  hall.focus({ preventScroll: true });
+}
 
 function Homepage() {
   const navigate = useNavigate();
@@ -99,8 +108,10 @@ function Homepage() {
           {!authLoading && !session ? (
           <button className="pixel-btn pixel-btn--gold home-cta" onClick={() => navigate("/login")}>Create Account</button>
           ): null}
+          {session ? (
           <button className="pixel-btn home-cta" onClick={() => navigate("/create")}>Begin a Study Set</button>
-          <button className="pixel-btn pixel-btn--ghost home-cta" onClick={() => navigate("/about")}>Meet the Team</button>
+          ) : null}
+          <button className="pixel-btn pixel-btn--ghost home-cta" onClick={scrollToTeamHall}>Meet the Team</button>
         </div>
 
         {rewards && (
@@ -127,7 +138,10 @@ function Homepage() {
 
       </header>
 
-      <HeroSection />
+      <div className="home-divide" aria-hidden="true" />
+      <BountyBoard />
+      <div className="home-divide" aria-hidden="true" />
+      <TeamHall />
     </div>
   );
 }
