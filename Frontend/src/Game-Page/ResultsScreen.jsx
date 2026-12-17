@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import MathText from '../components/MathText.jsx'
 import { formatCorrectAnswer, formatResponse } from './gameEngine.js'
 
 const TITLES = {
@@ -79,17 +80,17 @@ function MissedList({ missed }) {
         {missed.map(({ question, response, responseText, times }, index) => (
           <li key={`${question.id}-${index}`} className="missed-item px-round">
             <p className="missed-prompt">
-              {question.prompt}
+              <MathText text={question.prompt} />
               {times > 1 ? (
                 <span className="missed-times"> (missed {times}×)</span>
               ) : null}
             </p>
             <p className="missed-yours">
               {times > 1 ? 'Your last answer' : 'Your answer'}:{' '}
-              {responseText ?? formatResponse(question, response)}
+              <MathText text={responseText ?? formatResponse(question, response)} />
             </p>
             <p className="missed-correct">
-              Correct answer: {formatCorrectAnswer(question)}
+              Correct answer: <MathText text={formatCorrectAnswer(question)} />
             </p>
           </li>
         ))}

@@ -2,6 +2,8 @@
 // and free. It accepts small typos but not answers that mean something else;
 // different wording is left for the AI check in gradeAnswers.js.
 
+import { mathToPlain } from './mathMarkup.js'
+
 // Only before a word, so the "a" in "a + b" stays.
 const LEADING_ARTICLE = /^(the|a|an) (?=\p{L})/u
 
@@ -21,10 +23,11 @@ function plainScripts(text) {
 }
 
 // "The U.S.A.!" -> "usa", "Café-au-lait" -> "cafe au lait", "x² ≤ -3.5" ->
-// "x^2 ≤ −3.5". Math symbols, decimal points and minus signs are kept.
+// "x^2 ≤ −3.5", "\(\frac{x+1}{2}\)" -> "(x+1)/2". Math symbols, brackets,
+// decimal points and minus signs are kept.
 export function simplifyAnswer(value) {
   return plainScripts(
-    String(value ?? '')
+    mathToPlain(value)
       .normalize('NFD')
       .replace(/\p{M}/gu, '')
       .toLowerCase(),
@@ -32,7 +35,7 @@ export function simplifyAnswer(value) {
     .replace(/['’]/g, '')
     .replace(/(?<!\p{N})\.|\.(?!\p{N})/gu, '')
     .replace(/[-−](?=\p{N})|(?<=\p{N})[-−]/gu, '−')
-    .replace(/[^\p{L}\p{N}\p{Sm}^/.]+/gu, ' ')
+    .replace(/[^\p{L}\p{N}\p{Sm}^/.()]+/gu, ' ')
     .trim()
     .replace(LEADING_ARTICLE, '')
 }

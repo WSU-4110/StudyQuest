@@ -53,3 +53,41 @@ describe('MathInput', () => {
     expect(screen.getByRole('button', { name: 'Math symbols' })).toBeDisabled()
   })
 })
+
+describe('MathInput builders', () => {
+  it('inserts a fraction from its top and bottom', () => {
+    const onChange = vi.fn()
+    render(<Harness onChange={onChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+    fireEvent.click(screen.getByRole('button', { name: /Fraction/ }))
+    fireEvent.change(screen.getByLabelText('Top'), { target: { value: '3' } })
+    fireEvent.change(screen.getByLabelText('Bottom'), { target: { value: '4' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+
+    expect(onChange).toHaveBeenLastCalledWith('x\\(\\frac{3}{4}\\)')
+    expect(screen.getByText('Shows as:')).toBeInTheDocument()
+  })
+
+  it('inserts a summation with both bounds when Enter is pressed', () => {
+    const onChange = vi.fn()
+    render(<Harness onChange={onChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+    fireEvent.click(screen.getByRole('button', { name: /Summation/ }))
+    fireEvent.change(screen.getByLabelText('Top (upper bound)'), { target: { value: 'n' } })
+    fireEvent.change(screen.getByLabelText('Bottom (lower bound)'), { target: { value: 'i=1' } })
+    fireEvent.change(screen.getByLabelText('Expression'), { target: { value: 'i' } })
+    fireEvent.keyDown(screen.getByLabelText('Expression'), { key: 'Enter' })
+
+    expect(onChange).toHaveBeenLastCalledWith('x\\(\\sum_{i=1}^{n} i\\)')
+  })
+
+  it('keeps Insert disabled until the fraction is filled in', () => {
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+    fireEvent.click(screen.getByRole('button', { name: /Fraction/ }))
+    fireEvent.change(screen.getByLabelText('Top'), { target: { value: '3' } })
+    expect(screen.getByRole('button', { name: 'Insert' })).toBeDisabled()
+  })
+})
