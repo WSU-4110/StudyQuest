@@ -13,11 +13,12 @@ import {
   loadOwnedIds,
   loadShopItems,
   purchaseItem,
-  toAssetMap,
   unequipSlot,
 } from '../services/shop.js'
 import coinIcon from '../assets/game-modes/coin.svg'
 import './ShopPage.css'
+
+const NOTHING_WORN = {}
 
 function Lantern({ side }) {
   return (
@@ -62,7 +63,6 @@ export default function ShopPage() {
   }, [authId, refresh])
 
   const equippedIds = new Set(equippedRows.map((row) => row.item_id))
-  const equippedAssets = toAssetMap(equippedRows)
 
   async function run(action, success) {
     setBusy(true)
@@ -139,9 +139,7 @@ export default function ShopPage() {
             const locked = wallet.level < item.required_level
             const isOwned = owned.has(item.id)
             const isEquipped = equippedIds.has(item.id)
-            const preview = item.asset
-              ? { ...equippedAssets, [item.slot]: item.asset }
-              : equippedAssets
+            const preview = item.asset ? { [item.slot]: item.asset } : NOTHING_WORN
 
             return (
               <li
@@ -155,7 +153,7 @@ export default function ShopPage() {
                     <FramePreview
                       frame={getFrameByAsset(item.asset)}
                       avatar={avatar}
-                      equipped={equippedAssets}
+                      equipped={NOTHING_WORN}
                       style={ready ? undefined : HIDDEN}
                     />
                   ) : (
