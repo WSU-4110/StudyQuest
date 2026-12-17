@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
+import useProfilePictures from '../lib/useProfilePictures.js'
+import ProfilePicture from '../components/ProfilePicture.jsx'
 
 // className picks the look: hero-box on the home page, the dashboard passes its own.
 function WeeklyXpLeaderboard({ className = 'hero-box' }) {
@@ -10,6 +12,7 @@ function WeeklyXpLeaderboard({ className = 'hero-box' }) {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const pictures = useProfilePictures(entries.map((entry) => entry.userdata_id))
 
   useEffect(() => {
     if (!session || profileLoading || !isPersisted) {
@@ -70,9 +73,12 @@ function WeeklyXpLeaderboard({ className = 'hero-box' }) {
             {entries.map((entry, index) => (
               <li className="weekly-leaderboard-entry" key={entry.userdata_id}>
                 <span className="weekly-leaderboard-rank">{index + 1}</span>
-                <span className="weekly-leaderboard-avatar" aria-hidden="true">
-                  {entry.username.charAt(0).toUpperCase()}
-                </span>
+                <ProfilePicture
+                  className="weekly-leaderboard-avatar"
+                  avatar={pictures[entry.userdata_id]?.avatar}
+                  equipped={pictures[entry.userdata_id]?.equipped}
+                  name={entry.username}
+                />
                 <span className="weekly-leaderboard-details">
                   <span className="weekly-leaderboard-username">
                     @{entry.username}

@@ -25,6 +25,24 @@ export default function PixelAvatar({
   className = '',
   label = 'Player avatar',
 }) {
+  return (
+    <svg
+      className={className ? `avatar ${className}` : 'avatar'}
+      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+      shapeRendering="crispEdges"
+      {...(label
+        ? { role: 'img', 'aria-label': label }
+        : { 'aria-hidden': 'true', focusable: 'false' })}
+      style={{ imageRendering: 'pixelated', ...style }}
+    >
+      <AvatarLayers avatar={avatar} equipped={equipped} />
+    </svg>
+  )
+}
+
+export function AvatarLayers({ avatar = {}, equipped = {} }) {
   const { body, hair } = normalizeAvatar(avatar)
   const tones = getLayerTones(avatar)
   const coversHair = equipped.hat && !KEEPS_FULL_HAIR.has(equipped.hat)
@@ -42,27 +60,13 @@ export default function PixelAvatar({
     ['hat', equipped.hat && `cosmetics/${equipped.hat}`],
   ]
 
-  return (
-    <svg
-      className={className ? `avatar ${className}` : 'avatar'}
-      viewBox="0 0 32 32"
-      width={size}
-      height={size}
-      shapeRendering="crispEdges"
-      {...(label
-        ? { role: 'img', 'aria-label': label }
-        : { 'aria-hidden': 'true', focusable: 'false' })}
-      style={{ imageRendering: 'pixelated', ...style }}
-    >
-      {layers
-        .filter(([, path]) => path && art(path))
-        .map(([name, path, layerTones]) => (
-          <g
-            key={name}
-            data-layer={name}
-            dangerouslySetInnerHTML={{ __html: recolorSvg(art(path), layerTones) }}
-          />
-        ))}
-    </svg>
-  )
+  return layers
+    .filter(([, path]) => path && art(path))
+    .map(([name, path, layerTones]) => (
+      <g
+        key={name}
+        data-layer={name}
+        dangerouslySetInnerHTML={{ __html: recolorSvg(art(path), layerTones) }}
+      />
+    ))
 }

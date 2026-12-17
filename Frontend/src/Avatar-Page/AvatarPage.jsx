@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import ProfilePicture from '../components/ProfilePicture.jsx'
 import { SIGNED_IN_HOME } from '../components/RouteGuards.jsx'
 import { readAvatarCache, writeAvatarCache } from '../lib/avatarCache.js'
 import {
+  BACKGROUND_PRESETS,
   BODIES,
   COLOR_ROWS,
+  avatarBackground,
   HAIR_STYLES,
   cycleHair,
   hairLabel,
@@ -66,6 +69,7 @@ export default function AvatarPage() {
   const styles = HAIR_STYLES[look.body]
   const styleIndex = Math.max(0, styles.indexOf(look.hair))
   const busy = status !== 'ready'
+  const background = avatarBackground(look)
 
   function update(next) {
     setLook(normalizeAvatar(next))
@@ -165,6 +169,46 @@ export default function AvatarPage() {
               </div>
             </div>
           ))}
+
+          <div className="avatar-row avatar-pfp-row">
+            <span className="avatar-row-label" id="avatar-pfp-label">
+              Profile picture
+            </span>
+            <div className="avatar-pfp">
+              <ProfilePicture avatar={look} size={96} />
+              <div className="avatar-pfp-controls">
+                <div
+                  className="avatar-swatches"
+                  role="group"
+                  aria-labelledby="avatar-pfp-label"
+                >
+                  {BACKGROUND_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="avatar-swatch"
+                      style={{ backgroundColor: preset.id }}
+                      aria-label={`Background: ${preset.label}`}
+                      aria-pressed={background === preset.id}
+                      title={preset.label}
+                      disabled={busy}
+                      onClick={() => update({ ...look, background: preset.id })}
+                    />
+                  ))}
+                </div>
+                <label className="avatar-color-picker">
+                  <input
+                    type="color"
+                    value={background}
+                    disabled={busy}
+                    onChange={(event) => update({ ...look, background: event.target.value })}
+                  />
+                  <span>Any colour</span>
+                  <code>{background}</code>
+                </label>
+              </div>
+            </div>
+          </div>
 
           <div className="avatar-actions">
             {firstTime && (
