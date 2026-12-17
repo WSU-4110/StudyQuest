@@ -1,3 +1,5 @@
+import { isCloseMatch } from '../lib/answerMatch.js'
+
 function getCorrectIndexes(card) {
   if (Array.isArray(card.correctIndexes)) return card.correctIndexes
   if (typeof card.correctIndex === 'number') return [card.correctIndex]
@@ -66,7 +68,7 @@ export function normalizeText(value) {
 
 export function isCorrectAnswer(question, response) {
   if (question.type === 'short_answer') {
-    return normalizeText(response) === normalizeText(question.answer)
+    return isCloseMatch(response, question.answer)
   }
   if (question.type === 'true_false') {
     return response === question.answer

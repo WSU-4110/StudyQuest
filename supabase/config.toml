@@ -2,3 +2,6 @@ project_id = "studyquest"
 
 [functions.study-tips]
 verify_jwt = true
+
+[functions.grade-answers]
+verify_jwt = true

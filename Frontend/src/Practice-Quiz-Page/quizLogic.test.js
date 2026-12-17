@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
+  acceptAnswers,
+  answersToRecheck,
   getCardType,
   generateQuiz,
   isCorrect,
@@ -246,5 +248,34 @@ describe('scoreQuiz', () => {
 
   it('returns zeros instead of dividing by zero for an empty quiz', () => {
     expect(scoreQuiz([], {})).toEqual({ score: 0, total: 0, percent: 0, results: [] })
+  })
+})
+describe('answersToRecheck', () => {
+  it('returns only wrong, non-empty short answers', () => {
+    const questions = [
+      shortQ({ id: 0 }),
+      shortQ({ id: 1 }),
+      shortQ({ id: 2 }),
+      tfQ({ id: 3 }),
+    ]
+    const scored = scoreQuiz(questions, { 0: 'paris', 1: 'City of Light', 2: '  ', 3: false })
+    expect(answersToRecheck(scored).map((r) => r.question.id)).toEqual([1])
+  })
+})
+
+describe('acceptAnswers', () => {
+  it('marks the given questions correct and recounts the score', () => {
+    const questions = [shortQ({ id: 0 }), shortQ({ id: 1 })]
+    const scored = scoreQuiz(questions, { 0: 'City of Light', 1: 'London' })
+    const updated = acceptAnswers(scored, [0])
+    expect(updated.score).toBe(1)
+    expect(updated.percent).toBe(50)
+    expect(updated.results[0]).toMatchObject({ correct: true, acceptedByAi: true })
+    expect(updated.results[1].correct).toBe(false)
+  })
+
+  it('returns the same result when nothing is accepted', () => {
+    const scored = scoreQuiz([shortQ()], { 0: 'London' })
+    expect(acceptAnswers(scored, [])).toBe(scored)
   })
 })

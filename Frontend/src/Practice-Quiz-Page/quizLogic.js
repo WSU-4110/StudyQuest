@@ -1,5 +1,7 @@
 // Pure quiz helpers: no React, no Supabase. Works on cards from studysets.sets.
 
+import { isCloseMatch } from '../lib/answerMatch.js'
+
 export function getCardType(card) {
   return card.type ?? 'short_answer'
 }
@@ -46,12 +48,10 @@ export function generateQuiz(studySet, { shuffle = false } = {}) {
   return questions
 }
 
-const normalize = (value) => String(value ?? '').trim().toLowerCase()
-
 export function isCorrect(question, response) {
   switch (question.type) {
     case 'short_answer':
-      return normalize(response) === normalize(question.answer)
+      return isCloseMatch(response, question.answer)
     case 'true_false':
       return response === question.answer
     case 'multiple_choice': {
@@ -99,4 +99,27 @@ export function scoreQuiz(questions, responses) {
   const total = questions.length
   const percent = total ? Math.round((score / total) * 100) : 0
   return { score, total, percent, results }
+}
+// Wrong typed answers worth a second look from the AI grader.
+export function answersToRecheck(scored) {
+  return scored.results.filter(
+    ({ question, response, correct }) =>
+      !correct &&
+      question.type === 'short_answer' &&
+      String(response ?? '').trim() !== '',
+  )
+}
+
+// Marks the given question ids correct and recounts the score.
+export function acceptAnswers(scored, questionIds) {
+  const accepted = new Set(questionIds)
+  if (accepted.size === 0) return scored
+  const results = scored.results.map((result) =>
+    !result.correct && accepted.has(result.question.id)
+      ? { ...result, correct: true, acceptedByAi: true }
+      : result,
+  )
+  const score = results.filter((r) => r.correct).length
+  const percent = scored.total ? Math.round((score / scored.total) * 100) : 0
+  return { ...scored, score, percent, results }
 }
