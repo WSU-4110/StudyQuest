@@ -150,3 +150,17 @@
   color: var(--px-muted);
   font-size: 0.8rem;
 }
+
+.math-palette-note {
+  width: 100%;
+  margin: 0;
+  color: var(--px-muted);
+  font-size: 0.8rem;
+}
+
+/* The box the shared math button will type into. */
+.math-input input.math-target[type='text'] {
+  --r-line: var(--px-gold);
+  outline: 2px dashed var(--px-gold);
+  outline-offset: 3px;
+}

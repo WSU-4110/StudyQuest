@@ -262,9 +262,35 @@
   min-width: 0;
 }
 
+.card-move {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.create-study-set .move-btn {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 8px;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+
 .create-study-set .remove-btn {
   flex-shrink: 0;
-  margin-left: auto;
+}
+
+.create-study-set .card-row--flagged {
+  outline: 3px solid #ff8d7d;
+  outline-offset: 2px;
+}
+
+.create-study-set .card-problem {
+  margin: 0;
+  color: #ff8d7d;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .create-study-set .remove-btn,
@@ -323,11 +349,51 @@
   font-size: 0.9rem;
 }
 
-.create-study-set .actions {
+/* Stays on screen while scrolling through a long set. */
+.create-study-set .editor-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   margin-top: 28px;
+  padding: 12px 14px;
+  border: 3px solid var(--px-border);
+  background: var(--px-surface);
+  box-shadow: 0 -6px 0 var(--px-shadow);
+}
+
+.create-study-set .editor-bar .math-palette {
+  width: 100%;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.create-study-set .editor-bar-error {
+  width: 100%;
+  margin: 0;
+}
+
+.create-study-set .editor-bar-status {
+  margin: 0;
+  color: var(--px-muted);
+  font-size: 0.85rem;
+}
+
+.editor-bar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Only useful with a keyboard. */
+@media (hover: none), (max-width: 560px) {
+  .editor-bar-hint {
+    display: none;
+  }
 }
 
 /* Generate from a file */

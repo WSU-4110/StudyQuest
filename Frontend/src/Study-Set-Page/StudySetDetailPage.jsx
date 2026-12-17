@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { GAME_MODES, getEligibleCards } from '../Game-Page/gameModes.js'
 import { useStudySet, useStudySets } from './StudySetContext.jsx'
 import QuestionImage from '../components/QuestionImage.jsx'
 import MathText from '../components/MathText.jsx'
+import { formatCount, visibilityLabel } from '../lib/studySets.js'
+import { cardMatchesSearch, describeCardTypes } from '../lib/studySetBrowse.js'
 import './StudySetDetailPage.css'
 
 function getCardType(card) {
@@ -118,6 +121,116 @@ function GameTiles({ studySet }) {
   )
 }
 
+// Cards with a search box and a "Hide answers" mode for testing yourself:
+// answers stay hidden until you reveal them one card at a time.
+function CardList({ cards }) {
+  const [query, setQuery] = useState('')
+  const [hideAnswers, setHideAnswers] = useState(false)
+  const [revealed, setRevealed] = useState(() => new Set())
+
+  const shown = cards
+    .map((card, index) => ({ card, index }))
+    .filter(({ card }) => cardMatchesSearch(card, query))
+  const searching = query.trim() !== ''
+
+  function toggleHidden() {
+    setHideAnswers((prev) => !prev)
+    setRevealed(new Set())
+  }
+
+  function reveal(index) {
+    setRevealed((prev) => new Set(prev).add(index))
+  }
+
+  return (
+    <section className="detail-cards" aria-labelledby="detail-cards-heading">
+      <div className="detail-cards-head">
+        <h2 id="detail-cards-heading" className="section-heading">
+          Cards
+        </h2>
+        {cards.length > 0 ? (
+          <div className="detail-cards-tools">
+            <input
+              type="text"
+              className="card-search px-round"
+              aria-label="Search cards"
+              placeholder="Search cards"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setQuery('')
+              }}
+            />
+            <button
+              type="button"
+              className="pixel-btn pixel-btn--ghost hide-answers-btn"
+              aria-pressed={hideAnswers}
+              onClick={toggleHidden}
+            >
+              {hideAnswers ? 'Show answers' : 'Hide answers'}
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {searching ? (
+        <p className="detail-cards-count" aria-live="polite">
+          {shown.length} of {formatCount(cards.length, 'card')} match
+        </p>
+      ) : null}
+
+      {searching && shown.length === 0 ? (
+        <p className="detail-cards-empty">
+          No cards match “{query.trim()}”.{' '}
+          <button type="button" className="link-button" onClick={() => setQuery('')}>
+            Clear search
+          </button>
+        </p>
+      ) : null}
+
+      <ol className="detail-card-list">
+        {shown.map(({ card, index }) => {
+          const type = getCardType(card)
+          const answerHidden = hideAnswers && !revealed.has(index)
+          return (
+            <li key={index} className="detail-card pixel-panel">
+              <div className="detail-card-head">
+                <span className="card-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <p className="card-type-label">{typeLabel(type)}</p>
+              </div>
+              <div className="detail-fields">
+                <div>
+                  <h2>Question</h2>
+                  <QuestionImage path={card.imagePath} />
+                  <p>
+                    <MathText text={card.question} />
+                  </p>
+                </div>
+                {answerHidden ? (
+                  <div className="hidden-answer">
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn--ghost"
+                      onClick={() => reveal(index)}
+                      aria-label={`Show answer for card ${index + 1}`}
+                    >
+                      Show answer
+                    </button>
+                  </div>
+                ) : (
+                  <CardAnswer card={card} />
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
 function StudySetDetailPage() {
   const { id } = useParams()
   const { isOwnStudySet } = useStudySets()
@@ -165,9 +278,20 @@ function StudySetDetailPage() {
       </div>
       <h1 className="pixel-heading">{studySet.title}</h1>
       <p className="card-count">
-        {studySet.cards.length}{' '}
-        {studySet.cards.length === 1 ? 'card' : 'cards'}
+        {formatCount(studySet.cards.length, 'card')}
+        {studySet.subject ? ` · ${studySet.subject}` : ''}
+        {isOwnStudySet(studySet.id) ? ` · ${visibilityLabel(studySet.visibility)}` : ''}
       </p>
+      {studySet.cards.length > 0 ? (
+        <p className="card-types">{describeCardTypes(studySet.cards)}</p>
+      ) : null}
+      {studySet.tags?.length ? (
+        <ul className="detail-tags" aria-label="Tags">
+          {studySet.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      ) : null}
 
       {studySet.cards.length > 0 ? (
         <Link
@@ -180,35 +304,7 @@ function StudySetDetailPage() {
       
       {studySet.cards.length > 0 ? <GameTiles studySet={studySet} /> : null}
 
-      <h2 className="section-heading">Cards</h2>
-      <ol className="detail-card-list">
-        {studySet.cards.map((card, index) => {
-          const type = getCardType(card)
-          return (
-            <li
-              key={`${studySet.id}-${index}`}
-              className="detail-card pixel-panel"
-            >
-              <div className="detail-card-head">
-                <span className="card-number" aria-hidden="true">
-                  {index + 1}
-                </span>
-                <p className="card-type-label">{typeLabel(type)}</p>
-              </div>
-              <div className="detail-fields">
-                <div>
-                  <h2>Question</h2>
-                  <QuestionImage path={card.imagePath} />
-                  <p>
-                    <MathText text={card.question} />
-                  </p>
-                </div>
-                <CardAnswer card={card} />
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+      <CardList key={studySet.id} cards={studySet.cards} />
     </main>
   )
 }
