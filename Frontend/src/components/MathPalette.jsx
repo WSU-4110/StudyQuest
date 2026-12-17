@@ -84,21 +84,40 @@ function Builder({ kind, onInsert, onCancel }) {
   )
 }
 
-// Symbols plus the fraction and summation builders. onInsert receives the
-// text to add; where it goes is up to the caller.
+const keepFocus = (event) => event.preventDefault()
+
+// Symbols plus the fraction and summation builders, one group at a time so
+// it stays small. onInsert receives the text to add; where it goes is up to
+// the caller.
 function MathPalette({ id, onInsert, disabled = false, note = null }) {
+  const [group, setGroup] = useState(SYMBOL_GROUPS[0].label)
   const [builder, setBuilder] = useState(null)
+  const symbols = SYMBOL_GROUPS.find((option) => option.label === group).symbols
 
   return (
     <div id={id} className="math-palette" role="group" aria-label="Math symbols">
       {note ? <p className="math-palette-note">{note}</p> : null}
-      <div className="math-palette-group">
-        <span className="math-palette-label">Build</span>
+      <div className="math-palette-tabs">
+        {SYMBOL_GROUPS.map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            className="math-tab"
+            aria-pressed={!builder && group === option.label}
+            onMouseDown={keepFocus}
+            onClick={() => {
+              setGroup(option.label)
+              setBuilder(null)
+            }}
+          >
+            {option.label}
+          </button>
+        ))}
         {Object.entries(BUILDERS).map(([kind, { title }]) => (
           <button
             key={kind}
             type="button"
-            className="math-symbol math-symbol--wide"
+            className="math-tab"
             aria-pressed={builder === kind}
             disabled={disabled}
             onClick={() => setBuilder((prev) => (prev === kind ? null : kind))}
@@ -118,25 +137,23 @@ function MathPalette({ id, onInsert, disabled = false, note = null }) {
           }}
           onCancel={() => setBuilder(null)}
         />
-      ) : null}
-      {SYMBOL_GROUPS.map((group) => (
-        <div key={group.label} className="math-palette-group">
-          <span className="math-palette-label">{group.label}</span>
-          {group.symbols.map((symbol) => (
+      ) : (
+        <div className="math-palette-symbols">
+          {symbols.map((symbol) => (
             <button
               key={symbol}
               type="button"
               className="math-symbol"
               disabled={disabled}
               // Keeps the cursor in the text box while clicking.
-              onMouseDown={(event) => event.preventDefault()}
+              onMouseDown={keepFocus}
               onClick={() => onInsert(symbol)}
             >
               {symbol}
             </button>
           ))}
         </div>
-      ))}
+      )}
     </div>
   )
 }

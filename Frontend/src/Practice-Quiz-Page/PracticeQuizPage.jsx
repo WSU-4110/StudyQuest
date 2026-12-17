@@ -1,12 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
-import {
-  MathField,
-  MathToolsButton,
-  MathToolsPanel,
-  MathToolsProvider,
-} from '../components/MathTools.jsx'
+import MathInput from '../components/MathInput.jsx'
 import MathText from '../components/MathText.jsx'
 import QuestionImage from '../components/QuestionImage.jsx'
 import { fitsAiLimits, gradeAnswersWithAi, MAX_AI_GRADED } from '../lib/gradeAnswers.js'
@@ -115,7 +110,7 @@ function QuestionField({ question, value, onChange }) {
   }
 
   return (
-    <MathField
+    <MathInput
       className="quiz-text-input px-round"
       value={value ?? ''}
       onChange={onChange}
@@ -178,7 +173,6 @@ function PracticeQuizPage() {
     if (q.type === 'true_false') return typeof value === 'boolean'
     return String(value ?? '').trim() !== ''
   }).length
-  const hasTypedAnswers = questions.some((q) => q.type === 'short_answer')
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -353,51 +347,43 @@ function PracticeQuizPage() {
         {questions.length} {questions.length === 1 ? 'question' : 'questions'}
       </p>
 
-      <MathToolsProvider>
-        <form onSubmit={handleSubmit}>
-          <ol className="quiz-list">
-            {questions.map((question, index) => (
-              <li key={question.id} className="quiz-item pixel-panel">
-                <span className="card-number" aria-hidden="true">
-                  {index + 1}
-                </span>
-                <div className="quiz-body">
-                  <QuestionImage path={question.imagePath} />
-                  <p className="quiz-prompt">
-                    <MathText text={question.prompt} />
-                  </p>
-                  <QuestionField
-                    question={question}
-                    value={responses[question.id]}
-                    onChange={(value) =>
-                      setResponses((prev) => ({ ...prev, [question.id]: value }))
-                    }
-                  />
-                </div>
-              </li>
-            ))}
-          </ol>
+      <form onSubmit={handleSubmit}>
+        <ol className="quiz-list">
+          {questions.map((question, index) => (
+            <li key={question.id} className="quiz-item pixel-panel">
+              <span className="card-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <div className="quiz-body">
+                <QuestionImage path={question.imagePath} />
+                <p className="quiz-prompt">
+                  <MathText text={question.prompt} />
+                </p>
+                <QuestionField
+                  question={question}
+                  value={responses[question.id]}
+                  onChange={(value) =>
+                    setResponses((prev) => ({ ...prev, [question.id]: value }))
+                  }
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
 
-          <div className="quiz-actions">
-            {hasTypedAnswers ? (
-              <MathToolsPanel hint="Click in an answer box, then pick a symbol." />
-            ) : null}
-            <button
-              type="submit"
-              className="pixel-btn pixel-btn--gold"
-              disabled={submitting}
-            >
-              {submitting ? 'Checking answers...' : 'Submit quiz'}
-            </button>
-            <span className="quiz-progress">
-              {answeredCount} of {questions.length} answered
-            </span>
-            {hasTypedAnswers ? (
-              <MathToolsButton className="pixel-btn pixel-btn--ghost quiz-math-btn" />
-            ) : null}
-          </div>
-        </form>
-      </MathToolsProvider>
+        <div className="quiz-actions">
+          <button
+            type="submit"
+            className="pixel-btn pixel-btn--gold"
+            disabled={submitting}
+          >
+            {submitting ? 'Checking answers...' : 'Submit quiz'}
+          </button>
+          <span className="quiz-progress">
+            {answeredCount} of {questions.length} answered
+          </span>
+        </div>
+      </form>
     </main>
   )
 }

@@ -45,27 +45,54 @@
 .math-palette {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px;
   border: 3px solid var(--px-border);
   background: var(--px-bg-deep);
 }
 
-.math-palette-group {
+.math-palette-tabs,
+.math-palette-symbols {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.math-palette-label {
-  width: 100%;
+.math-tab {
+  min-height: 30px;
+  padding: 0 8px;
+  border: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
   color: var(--px-muted);
-  font-size: 0.75rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.math-tab:hover:not(:disabled),
+.math-tab:focus-visible {
+  color: var(--px-ink);
+  outline: none;
+}
+
+.math-tab:focus-visible {
+  border-color: var(--px-border);
+}
+
+.math-tab[aria-pressed='true'] {
+  border-color: var(--px-gold);
+  color: var(--px-ink);
+}
+
+.math-tab:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 .math-symbol {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 32px;
+  min-height: 32px;
   padding: 0 4px;
   border: 2px solid var(--px-border);
   border-radius: 0;
@@ -80,15 +107,6 @@
 .math-symbol:focus-visible {
   border-color: var(--px-gold);
   outline: none;
-}
-
-.math-symbol--wide {
-  padding: 0 10px;
-  font-size: 0.95rem;
-}
-
-.math-symbol[aria-pressed='true'] {
-  border-color: var(--px-gold);
 }
 
 .math-symbol:disabled {
@@ -158,7 +176,7 @@
   font-size: 0.8rem;
 }
 
-/* The box the shared math button will type into. */
+/* The box the card's math button will type into. */
 .math-input input.math-target[type='text'] {
   --r-line: var(--px-gold);
   outline: 2px dashed var(--px-gold);

@@ -145,19 +145,33 @@ describe('Study set editor', () => {
     expect(screen.getByRole('button', { name: 'Move card 3 up' })).toHaveFocus()
   })
 
-  it('has one math button that types into the box you clicked', () => {
+  it('has one math button per card, typing into that card\'s question until another box is clicked', () => {
     renderEditor()
 
-    expect(screen.getAllByRole('button', { name: 'Math' })).toHaveLength(1)
-    expect(screen.queryByRole('button', { name: 'Math symbols' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Math symbols for card/ })).toHaveLength(3)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols for card 2' }))
+    fireEvent.click(screen.getByRole('button', { name: '²' }))
+    expect(questions()[1]).toHaveValue('²')
 
     act(() => answers()[1].focus())
-    fireEvent.click(screen.getByRole('button', { name: 'Math' }))
-    fireEvent.click(screen.getByRole('button', { name: '²' }))
+    fireEvent.click(screen.getByRole('button', { name: '³' }))
+    expect(answers()[1]).toHaveValue('³')
 
-    expect(answers()[1]).toHaveValue('²')
+    expect(questions()[0]).toHaveValue('')
     expect(answers()[0]).toHaveValue('')
-    expect(questions()[1]).toHaveValue('')
+  })
+
+  it('shows one group of symbols at a time', () => {
+    renderEditor()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols for card 1' }))
+    expect(screen.getByRole('button', { name: '²' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'θ' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Greek' }))
+    expect(screen.getByRole('button', { name: 'θ' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '²' })).not.toBeInTheDocument()
   })
 
   it('shows how many cards are ready and warns before leaving with unsaved changes', () => {

@@ -3,26 +3,38 @@ import { insertAt } from '../lib/mathSymbols.js'
 import MathPalette, { MathPreview } from './MathPalette.jsx'
 import './MathInput.css'
 
-// One math button for a page with many text boxes. Whichever MathField was
-// clicked last is the target, and symbols go in at its cursor.
+// One math button shared by a group of text boxes, such as the question and
+// answer of a card. Symbols go in at the cursor of the box clicked last, or
+// the default box until one is clicked.
 const MathToolsContext = createContext(null)
 
 export function MathToolsProvider({ children }) {
   const panelId = useId()
-  const [target, setTarget] = useState(null)
+  const [clicked, setTarget] = useState(null)
+  const [fallback, setFallback] = useState(null)
   const [open, setOpen] = useState(false)
+  const target = clicked ?? fallback
   const tools = useMemo(
-    () => ({ panelId, target, setTarget, open, setOpen }),
+    () => ({ panelId, target, setTarget, setFallback, open, setOpen }),
     [panelId, target, open],
   )
   return <MathToolsContext.Provider value={tools}>{children}</MathToolsContext.Provider>
 }
 
-// A text box the shared math button can type into. onChange receives the
+// A text box the shared math button can type into. defaultTarget makes it
+// the one symbols go into before any box is clicked. onChange receives the
 // new string, not an event.
-export function MathField({ value, onChange, className = '', onFocus, ...inputProps }) {
+export function MathField({
+  value,
+  onChange,
+  className = '',
+  onFocus,
+  defaultTarget = false,
+  ...inputProps
+}) {
   const tools = useContext(MathToolsContext)
   const setTarget = tools?.setTarget
+  const setFallback = tools?.setFallback
   const inputRef = useRef(null)
   const onChangeRef = useRef(onChange)
 
@@ -51,6 +63,12 @@ export function MathField({ value, onChange, className = '', onFocus, ...inputPr
     [setTarget, field],
   )
 
+  useEffect(() => {
+    if (!defaultTarget || !setFallback) return undefined
+    setFallback(field)
+    return () => setFallback((current) => (current === field ? null : current))
+  }, [defaultTarget, setFallback, field])
+
   const highlighted = Boolean(tools?.open && tools.target === field)
 
   return (
@@ -72,10 +90,11 @@ export function MathField({ value, onChange, className = '', onFocus, ...inputPr
   )
 }
 
-export function MathToolsButton({ className = '' }) {
+export function MathToolsButton({ className = '', ...buttonProps }) {
   const { panelId, open, setOpen } = useContext(MathToolsContext)
   return (
     <button
+      {...buttonProps}
       type="button"
       className={className}
       aria-expanded={open}
@@ -97,7 +116,7 @@ export function MathToolsPanel({ hint = 'Click in a text box first.' }) {
     <MathPalette
       id={panelId}
       disabled={!target}
-      note={target ? 'Adds to the highlighted box, at the cursor.' : hint}
+      note={target ? null : hint}
       onInsert={(text) => target?.insert(text)}
     />
   )

@@ -138,29 +138,11 @@
   outline: none;
 }
 
-/* Stays on screen while scrolling, so the math button is always in reach. */
 .quiz-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 12px 14px;
-  border: 3px solid var(--px-border);
-  background: var(--px-surface);
-  box-shadow: 0 -6px 0 var(--px-shadow);
-}
-
-.quiz-actions .math-palette {
-  width: 100%;
-  max-height: 45vh;
-  overflow-y: auto;
-}
-
-.quiz-math-btn {
-  margin-left: auto;
+  gap: 16px;
 }
 
 .quiz-progress {

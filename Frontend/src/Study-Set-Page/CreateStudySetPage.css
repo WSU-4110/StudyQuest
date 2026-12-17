@@ -269,6 +269,18 @@
   margin-left: auto;
 }
 
+.create-study-set .card-math-btn {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  font-family: system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+.create-study-set .card-math-btn + .card-move {
+  margin-left: 0;
+}
+
 .create-study-set .move-btn {
   min-width: 38px;
   min-height: 38px;
@@ -364,12 +376,6 @@
   border: 3px solid var(--px-border);
   background: var(--px-surface);
   box-shadow: 0 -6px 0 var(--px-shadow);
-}
-
-.create-study-set .editor-bar .math-palette {
-  width: 100%;
-  max-height: 45vh;
-  overflow-y: auto;
 }
 
 .create-study-set .editor-bar-error {
