@@ -88,4 +88,18 @@ describe('profile frames', () => {
     expect(container.querySelector('.hall-frame--omori')).toBeTruthy()
     expect(screen.queryByText('Purple Frame (Legacy)')).toBeNull()
   })
+
+  it('shows only the item for sale on each shop preview, not what the player is wearing', async () => {
+    const wings = { id: 'back_angel', name: 'Angel Wings', slot: 'back', price: 400, required_level: 4, rarity: 'epic', asset: 'back/angel-wings' }
+    const halo = { id: 'head_halo', name: 'Angel Halo', slot: 'head', price: 200, required_level: 2, rarity: 'rare', asset: 'head/angel-halo' }
+    shop.loadShopItems.mockResolvedValue([wings, halo, GOTHIC])
+    shop.loadOwnedIds.mockResolvedValue(new Set([wings.id]))
+    shop.loadEquipped.mockResolvedValue([{ slot: 'back', item_id: wings.id, shop_items: wings }])
+    const { container } = show(<ShopPage />)
+
+    expect(await screen.findByRole('button', { name: 'Unequip' })).toBeTruthy()
+    const cards = [...container.querySelectorAll('.shop-card')]
+    expect(cards).toHaveLength(3)
+    expect(cards.map((card) => card.querySelectorAll('[data-layer="back"] rect').length > 0)).toEqual([true, false, false])
+  })
 })
