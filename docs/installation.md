@@ -28,7 +28,7 @@ git --version
 
 - **Frontend:** React 19, Vite 8, React Router 7, Tailwind CSS 4
 - **Backend:** Supabase (Postgres database, authentication, and Edge Functions)
-- **AI:** Google Gemini, called from the `study-tips` and `generate-questions` Supabase Edge Functions
+- **AI:** Google Gemini, called from the `generate-questions`, `grade-answers` and `study-tips` Supabase Edge Functions
 - **Reading uploaded files:** pdf.js for PDFs, Mammoth for Word files
 - **Testing:** Vitest and React Testing Library
 - **Hosting:** Vercel
@@ -40,7 +40,7 @@ git clone https://github.com/WSU-4110/StudyQuest.git
 cd StudyQuest
 ```
 
-The React app lives in `Frontend/`. The database schema and migrations are in `Backend/`, and the study tips Edge Function is in `supabase/functions/`.
+The React app lives in `Frontend/`. The database schema and migrations are in `Backend/`, and all the Supabase Edge Functions are in `supabase/functions/` (its [README](../supabase/functions/README.md) lists what each one does).
 
 ## 2. Install dependencies
 
@@ -143,7 +143,10 @@ With the CLI: `supabase functions deploy grade-answers`. Until it is deployed, t
 
 The **Generate questions from a file** panel on the create page reads the uploaded PDF, Word file, or image in the browser, then sends the text or images to a Supabase Edge Function named `generate-questions`. That function calls Gemini and returns a title and cards.
 
-The code for `generate-questions` is not in this repository yet, so it can't be deployed from here. Until it is deployed to your Supabase project, generating from a file shows an error, and everything else still works.
+1. Deploy `supabase/functions/generate-questions/index.ts` the same way as `study-tips`, with JWT verification turned on.
+2. It uses the same `GEMINI_API_KEY` secret. Optional secrets: `GEMINI_MODEL` to pick the model (default `gemini-flash-lite-latest`) and `GEMINI_FALLBACK_MODELS`, a comma-separated list of models to try when the main one fails.
+
+With the CLI: `supabase functions deploy generate-questions`. Until it is deployed, generating from a file shows an error, and everything else still works.
 
 ## 6. Run the app locally
 

@@ -93,6 +93,11 @@ describe('isCloseMatch', () => {
     ).toBe(false)
   })
 
+  it('matches answer keys whose LaTeX Gemini wrote without markers', () => {
+    expect(isCloseMatch('Θ(n²)', '\\Theta(n^2)')).toBe(true)
+    expect(isCloseMatch('(n^2-n)/2', JSON.parse('"\\frac{n^2-n}{2}"'))).toBe(true)
+  })
+
   it('rejects empty answers', () => {
     expect(isCloseMatch('', 'Paris')).toBe(false)
     expect(isCloseMatch('   ', 'Paris')).toBe(false)
