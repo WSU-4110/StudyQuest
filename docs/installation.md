@@ -74,7 +74,7 @@ Run SQL files in the **SQL Editor** in the Supabase Dashboard: paste in a whole 
 
 **New, empty project:**
 
-Run all of `Backend/schema.sql`. It creates every table, row-level security policy, and function the app uses: study sets, quiz and game attempts, XP and coins, friends, the shop, avatars, profiles, and achievements and titles. It already includes everything the migrations in `Backend/migrations/` add, so a new project doesn't need any of them.
+Run all of `Backend/schema.sql`. It creates every table, row-level security policy, and function the app uses: study sets and their question pictures (including the public `question-images` Storage bucket), quiz and game attempts, XP and coins, friends, the shop, avatars, profiles, and achievements and titles. It already includes everything the migrations in `Backend/migrations/` add, so a new project doesn't need any of them.
 
 > **Warning:** `schema.sql` starts by dropping existing tables. Never run it on a project that already has data you want to keep.
 
@@ -102,6 +102,7 @@ The order isn't the same as the filename order. Several migrations rebuild the `
 | 16 | `20261208_remove_auth_users_from_public_profiles.sql` |
 | 17 | `20261208_limit_users_update_columns.sql` |
 | 18 | `20261208_user_avatars.sql` |
+| 19 | `20261216_question_images.sql` (adds question pictures and the `question-images` Storage bucket) |
 
 If your project still stores study sets the old way, as one JSON list per user in the `studysets` table, run `20261207_study_sets_tables.sql` and then `20261207_migrate_study_set_blobs.sql` to move each set into its own row.
 

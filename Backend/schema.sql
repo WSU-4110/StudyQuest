@@ -875,6 +875,9 @@ create table if not exists public.study_questions (
   answer jsonb,
   options text[],
   correct_indexes integer[],
+  -- Path of the question's picture in the question-images Storage bucket.
+  image_path text
+    check (image_path is null or length(image_path) between 1 and 300),
   unique (study_set_id, position),
   constraint study_questions_answer_matches_type check (
     (type = 'short_answer' and jsonb_typeof(answer) = 'string')
@@ -1102,7 +1105,7 @@ create trigger game_attempts_count_play
 -- ---------------------------------------------------------------------------
 
 -- Turns a card from the app ({ type, question, answer, options,
--- correctIndexes }) into a study_questions row for p_set_id.
+-- correctIndexes, imagePath }) into a study_questions row for p_set_id.
 create or replace function public.study_question_from_card(
   p_set_id uuid,
   p_position integer,
@@ -1121,6 +1124,7 @@ begin
   v_row.position := p_position;
   v_row.type := v_type;
   v_row.question := coalesce(p_card->>'question', '');
+  v_row.image_path := nullif(trim(coalesce(p_card->>'imagePath', '')), '');
 
   if v_type = 'multiple_choice' then
     v_row.options := array(
@@ -1233,6 +1237,7 @@ grant execute on function public.save_study_set(
 ) to authenticated;
 
 -- Copies a set you can see into your own library as a new private set.
+-- The copy points at the same picture files as the original.
 create or replace function public.clone_study_set(p_id uuid)
 returns uuid
 language plpgsql
@@ -1263,10 +1268,11 @@ begin
   );
 
   insert into public.study_questions (
-    study_set_id, position, type, question, answer, options, correct_indexes
+    study_set_id, position, type, question, answer, options, correct_indexes,
+    image_path
   )
   select v_new_id, q.position, q.type, q.question, q.answer, q.options,
-         q.correct_indexes
+         q.correct_indexes, q.image_path
   from public.study_questions as q
   where q.study_set_id = p_id;
 
@@ -1936,3 +1942,35 @@ from public, anon, authenticated;
 
 grant select on public.public_profiles
 to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Question pictures
+-- ---------------------------------------------------------------------------
+
+-- Pictures live under a folder named after the uploader's auth user id.
+-- File names are random UUIDs, so a picture can only be found through a set
+-- that shows it.
+-- The app resizes pictures to JPEGs under 2 MB before uploading.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'question-images',
+  'question-images',
+  true,
+  2097152,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+-- Signed-in users may upload into their own folder only. Reading needs no
+-- policy because the bucket is public. Files are never deleted by the app,
+-- since cloned sets share them with the original.
+drop policy if exists question_images_insert_own on storage.objects;
+create policy question_images_insert_own on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'question-images'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );

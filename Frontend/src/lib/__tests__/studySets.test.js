@@ -127,6 +127,28 @@ describe('questionRowToCard', () => {
   })
 })
 
+describe('question pictures', () => {
+  const pictured = {
+    ...setRow.study_questions[1],
+    image_path: `${OWNER_ID}/pic.jpg`,
+  }
+
+  it('adds imagePath only to cards that have a picture', () => {
+    expect(questionRowToCard(pictured).imagePath).toBe(`${OWNER_ID}/pic.jpg`)
+    expect(questionRowToCard(setRow.study_questions[1])).not.toHaveProperty('imagePath')
+  })
+
+  it('sends imagePath back when saving', () => {
+    const params = toSaveParams({
+      id: SET_ID,
+      title: 'T',
+      cards: [questionRowToCard(pictured), questionRowToCard(setRow.study_questions[2])],
+    })
+    expect(params.p_cards[0].imagePath).toBe(`${OWNER_ID}/pic.jpg`)
+    expect(params.p_cards[1]).not.toHaveProperty('imagePath')
+  })
+})
+
 describe('rowToStudySet', () => {
   it('keeps the old set shape and adds the discovery fields', () => {
     const set = rowToStudySet(setRow)

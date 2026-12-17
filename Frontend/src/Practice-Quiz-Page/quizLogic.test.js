@@ -279,3 +279,12 @@ describe('acceptAnswers', () => {
     expect(acceptAnswers(scored, [])).toBe(scored)
   })
 })
+
+describe('generateQuiz pictures', () => {
+  it('keeps a card picture on the question', () => {
+    const [question] = generateQuiz({
+      cards: [{ type: 'short_answer', question: 'Name it', answer: 'x', imagePath: 'u/p.jpg' }],
+    })
+    expect(question.imagePath).toBe('u/p.jpg')
+  })
+})

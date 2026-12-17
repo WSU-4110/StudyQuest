@@ -2,16 +2,37 @@
 // and free. It accepts small typos but not answers that mean something else;
 // different wording is left for the AI check in gradeAnswers.js.
 
-const LEADING_ARTICLE = /^(the|a|an) /
+// Only before a word, so the "a" in "a + b" stays.
+const LEADING_ARTICLE = /^(the|a|an) (?=\p{L})/u
 
-// "The U.S.A.!" -> "usa", "Café-au-lait" -> "cafe au lait"
+const SUPERSCRIPTS = {
+  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6',
+  '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−', 'ⁿ': 'n',
+}
+const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉'
+
+// x² -> x^2 so either way of typing a power matches. H₂O -> H2O.
+function plainScripts(text) {
+  return text
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ]+/gu, (run) =>
+      `^${[...run].map((c) => SUPERSCRIPTS[c]).join('')}`,
+    )
+    .replace(/[₀-₉]/gu, (c) => String(SUBSCRIPTS.indexOf(c)))
+}
+
+// "The U.S.A.!" -> "usa", "Café-au-lait" -> "cafe au lait", "x² ≤ -3.5" ->
+// "x^2 ≤ −3.5". Math symbols, decimal points and minus signs are kept.
 export function simplifyAnswer(value) {
-  return String(value ?? '')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/['’.]/g, '')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+  return plainScripts(
+    String(value ?? '')
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase(),
+  )
+    .replace(/['’]/g, '')
+    .replace(/(?<!\p{N})\.|\.(?!\p{N})/gu, '')
+    .replace(/[-−](?=\p{N})|(?<=\p{N})[-−]/gu, '−')
+    .replace(/[^\p{L}\p{N}\p{Sm}^/.]+/gu, ' ')
     .trim()
     .replace(LEADING_ARTICLE, '')
 }
@@ -49,6 +70,7 @@ function allowedTypos(length) {
 }
 
 const numbersIn = (text) => (text.match(/\p{N}+/gu) ?? []).join(' ')
+const symbolsIn = (text) => (text.match(/[\p{Sm}^/]/gu) ?? []).join('')
 
 export function isCloseMatch(response, expected) {
   const given = simplifyAnswer(response)
@@ -61,8 +83,9 @@ export function isCloseMatch(response, expected) {
   }
   if (!given) return false
 
-  // 1945 vs 1946 is a different answer, not a typo.
+  // 1945 vs 1946, or x < 5 vs x ≤ 5, is a different answer, not a typo.
   if (numbersIn(given) !== numbersIn(wanted)) return false
+  if (symbolsIn(given) !== symbolsIn(wanted)) return false
 
   const a = given.replace(/ /g, '')
   const b = wanted.replace(/ /g, '')

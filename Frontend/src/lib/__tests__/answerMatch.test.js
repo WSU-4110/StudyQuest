@@ -11,6 +11,12 @@ describe('simplifyAnswer', () => {
   it('keeps an article that is not at the start', () => {
     expect(simplifyAnswer('Vitamin A')).toBe('vitamin a')
   })
+
+  it('keeps math symbols, decimal points and minus signs', () => {
+    expect(simplifyAnswer('x² ≤ -3.5')).toBe('x^2 ≤ −3.5')
+    expect(simplifyAnswer('a + b')).toBe('a + b')
+    expect(simplifyAnswer('H₂O')).toBe('h2o')
+  })
 })
 
 describe('editDistance', () => {
@@ -46,6 +52,31 @@ describe('isCloseMatch', () => {
   it('rejects a different number', () => {
     expect(isCloseMatch('1946', '1945')).toBe(false)
     expect(isCloseMatch('World War 1', 'World War 2')).toBe(false)
+  })
+
+  it('treats x² and x^2 as the same', () => {
+    expect(isCloseMatch('x^2', 'x²')).toBe(true)
+    expect(isCloseMatch('a² + b² = c²', 'a^2+b^2=c^2')).toBe(true)
+    expect(isCloseMatch('H2O', 'H₂O')).toBe(true)
+  })
+
+  it('rejects answers that differ by a math symbol, power or sign', () => {
+    expect(isCloseMatch('x2', 'x²')).toBe(false)
+    expect(isCloseMatch('x³', 'x²')).toBe(false)
+    expect(isCloseMatch('2', '√2')).toBe(false)
+    expect(isCloseMatch('x < 5000', 'x ≤ 5000')).toBe(false)
+    expect(isCloseMatch('5', '-5')).toBe(false)
+    expect(isCloseMatch('314', '3.14')).toBe(false)
+  })
+
+  it('accepts a minus sign typed as a hyphen', () => {
+    expect(isCloseMatch('-5', '−5')).toBe(true)
+    expect(isCloseMatch('carbon-dioxide', 'carbon dioxide')).toBe(true)
+  })
+
+  it('accepts Greek letters and typos around them', () => {
+    expect(isCloseMatch('2πr', '2πr')).toBe(true)
+    expect(isCloseMatch('sin θ', 'sinθ')).toBe(true)
   })
 
   it('rejects empty answers', () => {

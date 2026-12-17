@@ -4,6 +4,12 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from './StudySetContext.jsx'
 import GenerateFromFile from './GenerateFromFile.jsx'
 import VisibilityToggle from './VisibilityToggle.jsx'
+import MathInput from '../components/MathInput.jsx'
+import QuestionImage from '../components/QuestionImage.jsx'
+import {
+  QUESTION_IMAGE_ACCEPT,
+  uploadQuestionImage,
+} from '../lib/questionImages.js'
 import {
   DEFAULT_VISIBILITY,
   formatTags,
@@ -79,6 +85,7 @@ function isCardComplete(card) {
 
 function serializeCard(card) {
   const question = card.question.trim()
+  const image = card.imagePath ? { imagePath: card.imagePath } : {}
 
   if (card.type === 'multiple_choice') {
     const options = card.options.map((option) => option.trim())
@@ -101,6 +108,7 @@ function serializeCard(card) {
       options: remappedOptions,
       correctIndexes:
         correctIndexes.length > 0 ? correctIndexes : [0],
+      ...image,
     }
   }
 
@@ -109,6 +117,7 @@ function serializeCard(card) {
       type: 'true_false',
       question,
       answer: Boolean(card.answer),
+      ...image,
     }
   }
 
@@ -116,12 +125,14 @@ function serializeCard(card) {
     type: 'short_answer',
     question,
     answer: String(card.answer ?? '').trim(),
+    ...image,
   }
 }
 
 function hydrateCard(card) {
   const type = card.type ?? 'short_answer'
   const id = crypto.randomUUID()
+  const image = card.imagePath ? { imagePath: card.imagePath } : {}
 
   if (type === 'multiple_choice') {
     const options =
@@ -134,7 +145,7 @@ function hydrateCard(card) {
         ? [card.correctIndex]
         : [0]
 
-    return { id, type, question: card.question ?? '', options, correctIndexes }
+    return { id, type, question: card.question ?? '', options, correctIndexes, ...image }
   }
 
   if (type === 'true_false') {
@@ -143,6 +154,7 @@ function hydrateCard(card) {
       type,
       question: card.question ?? '',
       answer: Boolean(card.answer),
+      ...image,
     }
   }
 
@@ -151,6 +163,7 @@ function hydrateCard(card) {
     type: 'short_answer',
     question: card.question ?? '',
     answer: card.answer ?? '',
+    ...image,
   }
 }
 
@@ -212,16 +225,37 @@ function CreateStudySetPage() {
   }, [id, existingSet?.id])
 
   function updateCard(id, field, value) {
+    setCardFields(id, { [field]: value })
+  }
+
+  function setCardFields(id, fields) {
     setCards((prev) =>
-      prev.map((card) => (card.id === id ? { ...card, [field]: value } : card)),
+      prev.map((card) => (card.id === id ? { ...card, ...fields } : card)),
     )
+  }
+
+  async function handleImagePick(cardId, file) {
+    if (!file) return
+    setCardFields(cardId, { imageUploading: true, imageError: '' })
+    try {
+      const path = await uploadQuestionImage(file, session?.user?.id)
+      setCardFields(cardId, { imagePath: path, imageUploading: false })
+    } catch (err) {
+      setCardFields(cardId, { imageUploading: false, imageError: err.message })
+    }
   }
 
   function changeCardType(id, type) {
     setCards((prev) =>
       prev.map((card) =>
         card.id === id
-          ? { id: card.id, question: card.question, type, ...fieldsForType(type) }
+          ? {
+              id: card.id,
+              question: card.question,
+              imagePath: card.imagePath,
+              type,
+              ...fieldsForType(type),
+            }
           : card,
       ),
     )
@@ -311,6 +345,11 @@ function CreateStudySetPage() {
 
     const trimmedTitle = title.trim()
     const filledCards = cards.filter(isCardComplete)
+
+    if (cards.some((card) => card.imageUploading)) {
+      setError('Wait for your pictures to finish uploading.')
+      return
+    }
 
     if (!trimmedTitle) {
       setError('Enter a study set title.')
@@ -469,16 +508,61 @@ function CreateStudySetPage() {
               </div>
 
               <div className="card-fields">
+                {session ? (
+                  <div className="card-image">
+                    {card.imagePath ? (
+                      <QuestionImage path={card.imagePath} />
+                    ) : null}
+                    <div className="card-image-actions">
+                      <input
+                        id={`image-${card.id}`}
+                        type="file"
+                        accept={QUESTION_IMAGE_ACCEPT}
+                        hidden
+                        onChange={(e) => {
+                          handleImagePick(card.id, e.target.files?.[0])
+                          e.target.value = ''
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="pixel-btn pixel-btn--ghost"
+                        disabled={card.imageUploading}
+                        onClick={() =>
+                          document.getElementById(`image-${card.id}`)?.click()
+                        }
+                      >
+                        {card.imageUploading
+                          ? 'Uploading…'
+                          : card.imagePath
+                            ? 'Change picture'
+                            : 'Add picture'}
+                      </button>
+                      {card.imagePath && !card.imageUploading ? (
+                        <button
+                          type="button"
+                          className="pixel-btn pixel-btn--ghost"
+                          onClick={() => updateCard(card.id, 'imagePath', undefined)}
+                        >
+                          Remove picture
+                        </button>
+                      ) : null}
+                    </div>
+                    {card.imageError ? (
+                      <p className="form-error" role="alert">
+                        {card.imageError}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 <div className="field">
                   <label htmlFor={`question-${card.id}`}>Question</label>
-                  <input
+                  <MathInput
                     id={`question-${card.id}`}
-                    type="text"
                     className="px-round"
                     value={card.question}
-                    onChange={(e) =>
-                      updateCard(card.id, 'question', e.target.value)
-                    }
+                    onChange={(value) => updateCard(card.id, 'question', value)}
                     placeholder="Enter a question"
                     autoComplete="off"
                   />
@@ -487,14 +571,11 @@ function CreateStudySetPage() {
                 {card.type === 'short_answer' ? (
                   <div className="field">
                     <label htmlFor={`answer-${card.id}`}>Answer</label>
-                    <input
+                    <MathInput
                       id={`answer-${card.id}`}
-                      type="text"
                       className="px-round"
                       value={card.answer}
-                      onChange={(e) =>
-                        updateCard(card.id, 'answer', e.target.value)
-                      }
+                      onChange={(value) => updateCard(card.id, 'answer', value)}
                       placeholder="Enter an answer"
                       autoComplete="off"
                     />
@@ -544,18 +625,14 @@ function CreateStudySetPage() {
                               }
                               aria-label={`Mark option ${optionIndex + 1} as correct`}
                             />
-                            <input
-                              type="text"
+                            <MathInput
                               className="px-round"
                               value={option}
-                              onChange={(e) =>
-                                updateOption(
-                                  card.id,
-                                  optionIndex,
-                                  e.target.value,
-                                )
+                              onChange={(value) =>
+                                updateOption(card.id, optionIndex, value)
                               }
                               placeholder={`Option ${optionIndex + 1}`}
+                              aria-label={`Option ${optionIndex + 1}`}
                               autoComplete="off"
                             />
                           </label>

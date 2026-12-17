@@ -221,3 +221,7 @@ a.game-tile:focus-visible {
     gap: 14px;
   }
 }
+
+.study-set-detail .detail-fields .question-image {
+  margin-bottom: 8px;
+}

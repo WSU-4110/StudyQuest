@@ -2880,3 +2880,8 @@
   color: #ff8d7d;
   font-weight: 700;
 }
+
+.question-card-image {
+  max-height: 240px;
+  margin: 0 auto 12px;
+}

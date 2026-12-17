@@ -14,19 +14,20 @@ export function toQuestions(cards) {
     const type = card.type ?? 'short_answer'
     const prompt = String(card.question ?? '').trim()
     if (!prompt) return
+    const image = card.imagePath ? { imagePath: card.imagePath } : {}
 
     if (type === 'multiple_choice') {
       const options = Array.isArray(card.options) ? card.options : []
       const correctIndexes = getCorrectIndexes(card)
       if (options.length < 2 || correctIndexes.length === 0) return
-      questions.push({ id: index, type, prompt, options, correctIndexes })
+      questions.push({ id: index, type, prompt, options, correctIndexes, ...image })
     } else if (type === 'true_false') {
       if (typeof card.answer !== 'boolean') return
-      questions.push({ id: index, type, prompt, answer: card.answer })
+      questions.push({ id: index, type, prompt, answer: card.answer, ...image })
     } else {
       const answer = String(card.answer ?? '').trim()
       if (!answer) return
-      questions.push({ id: index, type: 'short_answer', prompt, answer })
+      questions.push({ id: index, type: 'short_answer', prompt, answer, ...image })
     }
   })
 
