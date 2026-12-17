@@ -524,314 +524,318 @@ function CreateStudySetPage() {
         <GenerateFromFile disabled={!session} onGenerated={handleGenerated} />
       ) : null}
 
-      <MathToolsProvider>
-        <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleFormKeyDown}>
+      <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleFormKeyDown}>
+        <div className="field">
+          <label htmlFor="study-set-title">Title</label>
+          <input
+            id="study-set-title"
+            type="text"
+            className="px-round"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter a title"
+            autoComplete="off"
+          />
+        </div>
+
+        <div className="set-details-row">
           <div className="field">
-            <label htmlFor="study-set-title">Title</label>
+            <label htmlFor="study-set-subject">Subject (optional)</label>
             <input
-              id="study-set-title"
+              id="study-set-subject"
               type="text"
               className="px-round"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter a title"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="e.g. Biology"
+              maxLength={80}
               autoComplete="off"
             />
           </div>
-
-          <div className="set-details-row">
-            <div className="field">
-              <label htmlFor="study-set-subject">Subject (optional)</label>
-              <input
-                id="study-set-subject"
-                type="text"
-                className="px-round"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. Biology"
-                maxLength={80}
-                autoComplete="off"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="study-set-tags">Tags (optional)</label>
-              <input
-                id="study-set-tags"
-                type="text"
-                className="px-round"
-                value={tagsText}
-                onChange={(e) => setTagsText(e.target.value)}
-                placeholder="e.g. cells, exam 2"
-                aria-describedby="study-set-tags-hint"
-                autoComplete="off"
-              />
-              <p id="study-set-tags-hint" className="field-hint">
-                Separate tags with commas, up to {MAX_TAGS}.
-              </p>
-            </div>
+          <div className="field">
+            <label htmlFor="study-set-tags">Tags (optional)</label>
+            <input
+              id="study-set-tags"
+              type="text"
+              className="px-round"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder="e.g. cells, exam 2"
+              aria-describedby="study-set-tags-hint"
+              autoComplete="off"
+            />
+            <p id="study-set-tags-hint" className="field-hint">
+              Separate tags with commas, up to {MAX_TAGS}.
+            </p>
           </div>
+        </div>
 
-          <VisibilityToggle
-            value={visibility}
-            onChange={setVisibility}
-            disabled={!session}
-          />
+        <VisibilityToggle
+          value={visibility}
+          onChange={setVisibility}
+          disabled={!session}
+        />
 
-          <ol className="card-list">
-            {cards.map((card, index) => {
-              const problem = flaggedIds.includes(card.id) ? cardProblem(card) : null
-              return (
-              <li
-                key={card.id}
-                className={problem ? 'card-row pixel-panel card-row--flagged' : 'card-row pixel-panel'}
-              >
-                <div className="card-header">
-                  <span className="card-number" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <div
-                    className="card-type-chips"
-                    role="group"
-                    aria-label={`Card ${index + 1} type`}
-                  >
-                    {CARD_TYPES.map((type) => (
-                      <button
-                        key={type.value}
-                        type="button"
-                        className={
-                          card.type === type.value
-                            ? 'type-chip px-round active'
-                            : 'type-chip px-round'
-                        }
-                        aria-pressed={card.type === type.value}
-                        onClick={() => changeCardType(card.id, type.value)}
-                      >
-                        {type.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="card-move">
-                    <button
-                      id={`move-up-${card.id}`}
-                      type="button"
-                      className="move-btn pixel-btn pixel-btn--ghost"
-                      onClick={() => moveCard(card.id, -1)}
-                      disabled={index === 0}
-                      aria-label={`Move card ${index + 1} up`}
-                      title="Move up"
+        <ol className="card-list">
+          {cards.map((card, index) => {
+            const problem = flaggedIds.includes(card.id) ? cardProblem(card) : null
+            return (
+              <MathToolsProvider key={card.id}>
+                <li
+                  className={problem ? 'card-row pixel-panel card-row--flagged' : 'card-row pixel-panel'}
+                >
+                  <div className="card-header">
+                    <span className="card-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <div
+                      className="card-type-chips"
+                      role="group"
+                      aria-label={`Card ${index + 1} type`}
                     >
-                      ↑
-                    </button>
-                    <button
-                      id={`move-down-${card.id}`}
-                      type="button"
-                      className="move-btn pixel-btn pixel-btn--ghost"
-                      onClick={() => moveCard(card.id, 1)}
-                      disabled={index === cards.length - 1}
-                      aria-label={`Move card ${index + 1} down`}
-                      title="Move down"
-                    >
-                      ↓
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    className="remove-btn pixel-btn pixel-btn--ghost"
-                    onClick={() => removeCard(card.id)}
-                    disabled={cards.length <= 1}
-                    aria-label={`Remove card ${index + 1}`}
-                  >
-                    Remove
-                  </button>
-                </div>
-
-                {problem ? (
-                  <p className="card-problem" role="alert">
-                    This card needs you to {problem}.
-                  </p>
-                ) : null}
-
-                <div className="card-fields">
-                  {session ? (
-                    <div className="card-image">
-                      {card.imagePath ? (
-                        <QuestionImage path={card.imagePath} />
-                      ) : null}
-                      <div className="card-image-actions">
-                        <input
-                          id={`image-${card.id}`}
-                          type="file"
-                          accept={QUESTION_IMAGE_ACCEPT}
-                          hidden
-                          onChange={(e) => {
-                            handleImagePick(card.id, e.target.files?.[0])
-                            e.target.value = ''
-                          }}
-                        />
+                      {CARD_TYPES.map((type) => (
                         <button
+                          key={type.value}
                           type="button"
-                          className="pixel-btn pixel-btn--ghost"
-                          disabled={card.imageUploading}
-                          onClick={() =>
-                            document.getElementById(`image-${card.id}`)?.click()
+                          className={
+                            card.type === type.value
+                              ? 'type-chip px-round active'
+                              : 'type-chip px-round'
                           }
+                          aria-pressed={card.type === type.value}
+                          onClick={() => changeCardType(card.id, type.value)}
                         >
-                          {card.imageUploading
-                            ? 'Uploading…'
-                            : card.imagePath
-                              ? 'Change picture'
-                              : 'Add picture'}
+                          {type.label}
                         </button>
-                        {card.imagePath && !card.imageUploading ? (
+                      ))}
+                    </div>
+                    <MathToolsButton
+                      className="card-math-btn pixel-btn pixel-btn--ghost"
+                      aria-label={`Math symbols for card ${index + 1}`}
+                    />
+                    <div className="card-move">
+                      <button
+                        id={`move-up-${card.id}`}
+                        type="button"
+                        className="move-btn pixel-btn pixel-btn--ghost"
+                        onClick={() => moveCard(card.id, -1)}
+                        disabled={index === 0}
+                        aria-label={`Move card ${index + 1} up`}
+                        title="Move up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        id={`move-down-${card.id}`}
+                        type="button"
+                        className="move-btn pixel-btn pixel-btn--ghost"
+                        onClick={() => moveCard(card.id, 1)}
+                        disabled={index === cards.length - 1}
+                        aria-label={`Move card ${index + 1} down`}
+                        title="Move down"
+                      >
+                        ↓
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      className="remove-btn pixel-btn pixel-btn--ghost"
+                      onClick={() => removeCard(card.id)}
+                      disabled={cards.length <= 1}
+                      aria-label={`Remove card ${index + 1}`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  {problem ? (
+                    <p className="card-problem" role="alert">
+                      This card needs you to {problem}.
+                    </p>
+                  ) : null}
+
+                  <MathToolsPanel hint="Click in the question or answer first." />
+
+                  <div className="card-fields">
+                    {session ? (
+                      <div className="card-image">
+                        {card.imagePath ? (
+                          <QuestionImage path={card.imagePath} />
+                        ) : null}
+                        <div className="card-image-actions">
+                          <input
+                            id={`image-${card.id}`}
+                            type="file"
+                            accept={QUESTION_IMAGE_ACCEPT}
+                            hidden
+                            onChange={(e) => {
+                              handleImagePick(card.id, e.target.files?.[0])
+                              e.target.value = ''
+                            }}
+                          />
                           <button
                             type="button"
                             className="pixel-btn pixel-btn--ghost"
-                            onClick={() => updateCard(card.id, 'imagePath', undefined)}
+                            disabled={card.imageUploading}
+                            onClick={() =>
+                              document.getElementById(`image-${card.id}`)?.click()
+                            }
                           >
-                            Remove picture
+                            {card.imageUploading
+                              ? 'Uploading…'
+                              : card.imagePath
+                                ? 'Change picture'
+                                : 'Add picture'}
                           </button>
+                          {card.imagePath && !card.imageUploading ? (
+                            <button
+                              type="button"
+                              className="pixel-btn pixel-btn--ghost"
+                              onClick={() => updateCard(card.id, 'imagePath', undefined)}
+                            >
+                              Remove picture
+                            </button>
+                          ) : null}
+                        </div>
+                        {card.imageError ? (
+                          <p className="form-error" role="alert">
+                            {card.imageError}
+                          </p>
                         ) : null}
                       </div>
-                      {card.imageError ? (
-                        <p className="form-error" role="alert">
-                          {card.imageError}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
+                    ) : null}
 
-                  <div className="field">
-                    <label htmlFor={`question-${card.id}`}>Question</label>
-                    <MathField
-                      id={`question-${card.id}`}
-                      className="px-round"
-                      value={card.question}
-                      onChange={(value) => updateCard(card.id, 'question', value)}
-                      placeholder="Enter a question"
-                      autoComplete="off"
-                    />
-                  </div>
-
-                  {card.type === 'short_answer' ? (
                     <div className="field">
-                      <label htmlFor={`answer-${card.id}`}>Answer</label>
+                      <label htmlFor={`question-${card.id}`}>Question</label>
                       <MathField
-                        id={`answer-${card.id}`}
+                        id={`question-${card.id}`}
+                        defaultTarget
                         className="px-round"
-                        value={card.answer}
-                        onChange={(value) => updateCard(card.id, 'answer', value)}
-                        placeholder="Enter an answer"
+                        value={card.question}
+                        onChange={(value) => updateCard(card.id, 'question', value)}
+                        placeholder="Enter a question"
                         autoComplete="off"
                       />
                     </div>
-                  ) : null}
 
-                  {card.type === 'true_false' ? (
-                    <fieldset className="tf-fieldset">
-                      <legend>Correct answer</legend>
-                      <label className="choice-row">
-                        <input
-                          type="radio"
-                          name={`tf-${card.id}`}
-                          checked={card.answer === true}
-                          onChange={() => updateCard(card.id, 'answer', true)}
+                    {card.type === 'short_answer' ? (
+                      <div className="field">
+                        <label htmlFor={`answer-${card.id}`}>Answer</label>
+                        <MathField
+                          id={`answer-${card.id}`}
+                          className="px-round"
+                          value={card.answer}
+                          onChange={(value) => updateCard(card.id, 'answer', value)}
+                          placeholder="Enter an answer"
+                          autoComplete="off"
                         />
-                        True
-                      </label>
-                      <label className="choice-row">
-                        <input
-                          type="radio"
-                          name={`tf-${card.id}`}
-                          checked={card.answer === false}
-                          onChange={() => updateCard(card.id, 'answer', false)}
-                        />
-                        False
-                      </label>
-                    </fieldset>
-                  ) : null}
+                      </div>
+                    ) : null}
 
-                  {card.type === 'multiple_choice' ? (
-                    <div className="mc-options">
-                      <p className="mc-label">
-                        Options — check all that are correct
-                      </p>
-                      <ul className="option-list">
-                        {card.options.map((option, optionIndex) => (
-                          <li key={`${card.id}-option-${optionIndex}`}>
-                            <label className="choice-row option-row">
-                              <input
-                                type="checkbox"
-                                checked={(card.correctIndexes ?? []).includes(
-                                  optionIndex,
-                                )}
-                                onChange={() =>
-                                  toggleCorrectOption(card.id, optionIndex)
-                                }
-                                aria-label={`Mark option ${optionIndex + 1} as correct`}
-                              />
-                              <MathField
-                                className="px-round"
-                                value={option}
-                                onChange={(value) =>
-                                  updateOption(card.id, optionIndex, value)
-                                }
-                                placeholder={`Option ${optionIndex + 1}`}
-                                aria-label={`Option ${optionIndex + 1}`}
-                                autoComplete="off"
-                              />
-                            </label>
-                            <button
-                              type="button"
-                              className="remove-option-btn pixel-btn pixel-btn--ghost"
-                              onClick={() => removeOption(card.id, optionIndex)}
-                              disabled={card.options.length <= 2}
-                            >
-                              Remove
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                      <button
-                        type="button"
-                        className="add-option-btn pixel-btn pixel-btn--ghost"
-                        onClick={() => addOption(card.id)}
-                      >
-                        + Add option
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              </li>
-              )
-            })}
-          </ol>
+                    {card.type === 'true_false' ? (
+                      <fieldset className="tf-fieldset">
+                        <legend>Correct answer</legend>
+                        <label className="choice-row">
+                          <input
+                            type="radio"
+                            name={`tf-${card.id}`}
+                            checked={card.answer === true}
+                            onChange={() => updateCard(card.id, 'answer', true)}
+                          />
+                          True
+                        </label>
+                        <label className="choice-row">
+                          <input
+                            type="radio"
+                            name={`tf-${card.id}`}
+                            checked={card.answer === false}
+                            onChange={() => updateCard(card.id, 'answer', false)}
+                          />
+                          False
+                        </label>
+                      </fieldset>
+                    ) : null}
 
-          <div className="actions editor-bar">
-            <MathToolsPanel hint="Click in a question, answer or option, then pick a symbol." />
-            {error ? (
-              <p className="form-error editor-bar-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <p className="editor-bar-status">
-              {cards.filter(isCardComplete).length} of {cards.length} cards ready
-              {dirty ? ' · Unsaved changes' : ''}
-              <span className="editor-bar-hint">
-                {' '}· Enter: next field · {SAVE_SHORTCUT}: save
-              </span>
+                    {card.type === 'multiple_choice' ? (
+                      <div className="mc-options">
+                        <p className="mc-label">
+                          Options — check all that are correct
+                        </p>
+                        <ul className="option-list">
+                          {card.options.map((option, optionIndex) => (
+                            <li key={`${card.id}-option-${optionIndex}`}>
+                              <label className="choice-row option-row">
+                                <input
+                                  type="checkbox"
+                                  checked={(card.correctIndexes ?? []).includes(
+                                    optionIndex,
+                                  )}
+                                  onChange={() =>
+                                    toggleCorrectOption(card.id, optionIndex)
+                                  }
+                                  aria-label={`Mark option ${optionIndex + 1} as correct`}
+                                />
+                                <MathField
+                                  className="px-round"
+                                  value={option}
+                                  onChange={(value) =>
+                                    updateOption(card.id, optionIndex, value)
+                                  }
+                                  placeholder={`Option ${optionIndex + 1}`}
+                                  aria-label={`Option ${optionIndex + 1}`}
+                                  autoComplete="off"
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                className="remove-option-btn pixel-btn pixel-btn--ghost"
+                                onClick={() => removeOption(card.id, optionIndex)}
+                                disabled={card.options.length <= 2}
+                              >
+                                Remove
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                        <button
+                          type="button"
+                          className="add-option-btn pixel-btn pixel-btn--ghost"
+                          onClick={() => addOption(card.id)}
+                        >
+                          + Add option
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              </MathToolsProvider>
+            )
+          })}
+        </ol>
+
+        <div className="actions editor-bar">
+          {error ? (
+            <p className="form-error editor-bar-error" role="alert">
+              {error}
             </p>
-            <div className="editor-bar-buttons">
-              <MathToolsButton className="pixel-btn pixel-btn--ghost" />
-              <button type="button" className="pixel-btn pixel-btn--ghost" onClick={addCard}>
-                + Add card
-              </button>
-              <button type="submit" className="pixel-btn pixel-btn--gold">
-                {isEditing ? 'Save changes' : 'Create'}
-              </button>
-            </div>
+          ) : null}
+          <p className="editor-bar-status">
+            {cards.filter(isCardComplete).length} of {cards.length} cards ready
+            {dirty ? ' · Unsaved changes' : ''}
+            <span className="editor-bar-hint">
+              {' '}· Enter: next field · {SAVE_SHORTCUT}: save
+            </span>
+          </p>
+          <div className="editor-bar-buttons">
+            <button type="button" className="pixel-btn pixel-btn--ghost" onClick={addCard}>
+              + Add card
+            </button>
+            <button type="submit" className="pixel-btn pixel-btn--gold">
+              {isEditing ? 'Save changes' : 'Create'}
+            </button>
           </div>
-        </form>
-      </MathToolsProvider>
+        </div>
+      </form>
     </main>
   )
 }
