@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
+import useProfilePictures from '../lib/useProfilePictures.js'
+import ProfilePicture from '../components/ProfilePicture.jsx'
 
 function formatLastStudied(value) {
   if (!value) return 'No study activity yet'
@@ -29,6 +31,7 @@ function FriendsList({ className = 'hero-box' }) {
   const [friends, setFriends] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const pictures = useProfilePictures(friends.map((friend) => friend.other_userdata_id))
 
   useEffect(() => {
     if (!session || profileLoading || !isPersisted) {
@@ -80,9 +83,12 @@ function FriendsList({ className = 'hero-box' }) {
         <ul className="friends-list-items">
           {friends.map((friend) => (
             <li className="friends-list-item" key={friend.other_userdata_id}>
-              <span className="friends-list-avatar" aria-hidden="true">
-                {friend.username.charAt(0).toUpperCase()}
-              </span>
+              <ProfilePicture
+                className="friends-list-avatar"
+                avatar={pictures[friend.other_userdata_id]?.avatar}
+                equipped={pictures[friend.other_userdata_id]?.equipped}
+                name={friend.username}
+              />
               <span className="friends-list-details">
                 <span className="friends-list-username">@{friend.username}</span>
                 <span className="friends-list-last-studied">

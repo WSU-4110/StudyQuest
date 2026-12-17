@@ -13,6 +13,7 @@ import './Study-Set-Page/StudySetDetailPage.css'
 import './Study-Set-Page/StudySetLibraryPage.css'
 import './Discover-Page/Discover.css'
 import './Practice-Quiz-Page/PracticeQuizPage.css'
+import './Practice-Page/PracticePages.css'
 import './Shop-Page/ShopPage.css'
 import './QuizResults-Page/results.css'
 import './Inventory-Page/InventoryPage.css'
@@ -35,6 +36,8 @@ const StudySetLibraryPage = lazy(() => import('./Study-Set-Page/StudySetLibraryP
 const DiscoverPage = lazy(() => import('./Discover-Page/DiscoverPage.jsx'))
 const StudySetPreviewPage = lazy(() => import('./Discover-Page/StudySetPreviewPage.jsx'))
 const PracticeQuizPage = lazy(() => import('./Practice-Quiz-Page/PracticeQuizPage.jsx'))
+const FlashcardsPage = lazy(() => import('./Practice-Page/FlashcardsPage.jsx'))
+const FreePracticePage = lazy(() => import('./Practice-Page/FreePracticePage.jsx'))
 const ShopPage = lazy(() => import('./Shop-Page/ShopPage.jsx'))
 const ProfilePage = lazy(() => import('./Profile-Page/ProfilePage.jsx'))
 const EditProfilePage = lazy(() => import('./Profile-Page/EditProfilePage.jsx'))
@@ -96,6 +99,8 @@ function App() {
               <Route path="/studysets/:id" element={<StudySetDetailPage />} />
               <Route path="/studysets/:id/play" element={<RedirectToStudySet />} />
               <Route path="/studysets/:id/quiz" element={<PracticeQuizPage />} />
+              <Route path="/studysets/:id/flashcards" element={<FlashcardsPage />} />
+              <Route path="/studysets/:id/practice" element={<FreePracticePage />} />
               {/* Results and Inventory are tabs on the profile now; the old
                   addresses still work. */}
               <Route

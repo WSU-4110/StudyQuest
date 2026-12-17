@@ -31,3 +31,14 @@
   .avatar-layout { grid-template-columns: 1fr; }
   .avatar-row { grid-template-columns: 1fr; }
 }
+.avatar-pfp-row { align-items: start; }
+.avatar-pfp { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.avatar-pfp-controls { display: flex; flex: 1 1 220px; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.avatar-color-picker { display: inline-flex; align-items: center; gap: 0.6rem; width: fit-content; cursor: pointer; }
+.avatar-color-picker input {
+  width: 44px; height: 32px; padding: 0; cursor: pointer;
+  border: 3px solid #1b1626; background: none;
+}
+.avatar-color-picker input:focus-visible { outline: 4px solid #ffffff; outline-offset: 2px; }
+.avatar-color-picker input:disabled { cursor: default; }
+.avatar-color-picker code { color: var(--px-muted); font-family: var(--font-pixel); font-size: 0.8rem; }

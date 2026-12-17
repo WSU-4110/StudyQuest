@@ -72,3 +72,27 @@ describe('Avatar page', () => {
     expect(readAvatarCache(AUTH_ID)).toMatchObject({ avatar: { hair: 'surfer' }, equipped })
   })
 })
+
+describe('Profile picture background', () => {
+  it('picks a preset or any colour and saves it with the avatar', async () => {
+    renderPage()
+    await act(async () => finishLoading(MULLET))
+    const preview = () =>
+      document.querySelector('.avatar-pfp .profile-picture-disc').getAttribute('fill')
+
+    const gold = screen.getByRole('button', { name: 'Background: Gold' })
+    fireEvent.click(gold)
+    expect(gold).toHaveAttribute('aria-pressed', 'true')
+    expect(preview()).toBe('#ffd23f')
+
+    fireEvent.change(screen.getByLabelText(/Any colour/), { target: { value: '#00aa88' } })
+    expect(preview()).toBe('#00aa88')
+    expect(gold).toHaveAttribute('aria-pressed', 'false')
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+    expect(saveMyAvatar).toHaveBeenCalledWith(
+      AUTH_ID,
+      expect.objectContaining({ body: 'male', hair: 'mullet', background: '#00aa88' }),
+    )
+  })
+})

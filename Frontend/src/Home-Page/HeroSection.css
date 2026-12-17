@@ -114,15 +114,7 @@
 }
 
 .friends-list-avatar {
-  display: grid;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 50%;
-  background: #7555af;
-  color: #fff;
-  font-weight: 700;
+  flex: 0 0 48px;
 }
 
 .friends-list-details {
@@ -188,15 +180,7 @@
 }
 
 .weekly-leaderboard-avatar {
-  display: grid;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 50%;
-  background: #7555af;
-  color: #fff;
-  font-weight: 700;
+  flex: 0 0 48px;
 }
 
 .weekly-leaderboard-details {

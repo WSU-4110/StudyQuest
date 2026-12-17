@@ -1,0 +1,39 @@
+.profile-picture {
+  --pfp-cell: 2px;
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.profile-picture > svg {
+  display: block;
+  filter: drop-shadow(var(--pfp-cell) var(--pfp-cell) 0 var(--px-shadow, #0b0820));
+}
+
+.profile-picture-ring {
+  fill: var(--px-shadow, #0b0820);
+}
+
+.profile-picture-light {
+  fill: #ffffff;
+  fill-opacity: 0.3;
+}
+
+.profile-picture-shade {
+  fill: #000000;
+  fill-opacity: 0.25;
+}
+
+.profile-picture-initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: calc(var(--pfp-cell) * 9);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: var(--pfp-cell) var(--pfp-cell) 0 rgba(0, 0, 0, 0.35);
+}

@@ -22,10 +22,10 @@ import QuizResults from '../QuizResults-Page/results.jsx'
 import Inventory from '../Inventory-Page/InventoryPage.jsx'
 
 
-import quizIcon from '../assets/game-modes/race-book.svg'
-import scoreIcon from '../assets/game-modes/dizzy-star.svg'
+import quizIcon from '../assets/practice/practice-quiz.svg'
+import scoreIcon from '../assets/progress/star.svg'
 import streakIcon from '../assets/game-modes/rule-flame.svg'
-import gamesIcon from '../assets/game-modes/rule-stairs.svg'
+import gamesIcon from '../assets/progress/games-played.svg'
 
 import './ProfilePage.css'
 

@@ -107,7 +107,31 @@ export function normalizeAvatar(raw) {
   for (const [key, options] of Object.entries(OPTIONS_BY_KEY)) {
     if (findOption(options, value[key])) avatar[key] = value[key]
   }
+  if (isHexColor(value.background)) avatar.background = value.background.toLowerCase()
   return avatar
+}
+
+export const DEFAULT_BACKGROUND = '#7555af'
+
+export const BACKGROUND_PRESETS = [
+  { id: '#7555af', label: 'Purple' },
+  { id: '#3a5bd9', label: 'Blue' },
+  { id: '#2f8f9d', label: 'Teal' },
+  { id: '#2f8f4e', label: 'Green' },
+  { id: '#ffd23f', label: 'Gold' },
+  { id: '#ff9f1c', label: 'Orange' },
+  { id: '#e04848', label: 'Red' },
+  { id: '#ff8fb1', label: 'Pink' },
+  { id: '#c3b8e6', label: 'Lilac' },
+  { id: '#2a2152', label: 'Night' },
+]
+
+export function isHexColor(value) {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+}
+
+export function avatarBackground(raw) {
+  return isHexColor(raw?.background) ? raw.background.toLowerCase() : DEFAULT_BACKGROUND
 }
 
 // Saved avatars always include a body, so {} means the player hasn't made one.

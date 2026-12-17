@@ -45,9 +45,6 @@
   font-size: 0.85rem;
 }
 
-.study-set-detail .practice-quiz-link {
-  margin: 12px 0 32px;
-}
 
 .study-set-detail .section-heading {
   margin: 0 0 14px;
@@ -56,6 +53,25 @@
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.practice-tiles-section {
+  margin-bottom: 32px;
+}
+
+.practice-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .practice-tiles {
+    gap: 12px;
+  }
 }
 
 /* Games */

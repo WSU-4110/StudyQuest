@@ -1,9 +1,9 @@
 import { getLevelProgress } from '../lib/levelProgress.js'
-import stairsIcon from '../assets/game-modes/rule-stairs.svg'
-import starIcon from '../assets/game-modes/dizzy-star.svg'
+import levelIcon from '../assets/progress/level.svg'
+import xpIcon from '../assets/progress/total-xp.svg'
 import coinIcon from '../assets/game-modes/coin.svg'
-import bookIcon from '../assets/game-modes/race-book.svg'
-import flameIcon from '../assets/game-modes/rule-flame.svg'
+import gamesIcon from '../assets/progress/games-played.svg'
+import starIcon from '../assets/progress/star.svg'
 
 const PLACEHOLDER = '–'
 
@@ -14,18 +14,18 @@ function ProgressTiles({ rewards, summary, loading }) {
   const tiles = [
     {
       key: 'level',
-      icon: stairsIcon,
+      icon: levelIcon,
       value: rewards ? `LV ${rewards.level}` : show(null),
       label: rewards
         ? `${xpProgress.current}/${xpProgress.needed} XP to next level`
         : 'Level',
     },
-    { key: 'xp', icon: starIcon, value: show(rewards?.xp), label: 'Total XP' },
+    { key: 'xp', icon: xpIcon, value: show(rewards?.xp), label: 'Total XP' },
     { key: 'coins', icon: coinIcon, value: show(rewards?.currency), label: 'Coins' },
-    { key: 'played', icon: bookIcon, value: show(summary.played), label: 'Games played' },
+    { key: 'played', icon: gamesIcon, value: show(summary.played), label: 'Games played' },
     {
       key: 'average',
-      icon: flameIcon,
+      icon: starIcon,
       value: show(summary.averageScore === null ? null : `${summary.averageScore}%`),
       label: 'Average score',
     },

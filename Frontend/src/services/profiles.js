@@ -144,3 +144,23 @@ export async function getProfilePublicStudySets(userId) {
     createdAt: row.created_at,
   }))
 }
+export async function getProfilePictures(userdataIds) {
+  const ids = [...new Set(userdataIds)].filter((id) => id !== null && id !== undefined)
+  if (!supabase || ids.length === 0) return {}
+
+  const { data, error } = await supabase
+    .from('public_profiles')
+    .select('userdata_id, avatar, equipped')
+    .in('userdata_id', ids)
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return Object.fromEntries(
+    (data ?? []).map((row) => [
+      row.userdata_id,
+      { avatar: row.avatar ?? {}, equipped: row.equipped ?? {} },
+    ]),
+  )
+}
