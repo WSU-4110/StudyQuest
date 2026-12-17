@@ -6,9 +6,9 @@ import {
   parseCount,
 } from '../lib/generateQuestions.js'
 
-// Upload panel for the Create page. It only produces cards; the Create page's own
-// editor handles review/edit/remove and saving with addStudySet.
-function GenerateFromFile({ disabled, onGenerated }) {
+// Upload panel for the Create and Edit pages. It only produces cards; the page's own
+// editor handles review/edit/remove and saving.
+function GenerateFromFile({ disabled, editing = false, onGenerated }) {
   const inputRef = useRef(null)
   const [file, setFile] = useState(null)
   const [countText, setCountText] = useState('10')
@@ -33,7 +33,8 @@ function GenerateFromFile({ disabled, onGenerated }) {
         setMessage(`Generating questions… ${done} of ${total} done`),
       )
       onGenerated(result)
-      const added = `Added ${result.cards.length} questions below. Review, edit or remove them, then click Create.`
+      const where = editing ? 'to the end of this set' : 'below'
+      const added = `Added ${result.cards.length} questions ${where}. Review, edit or remove them, then click ${editing ? 'Save changes' : 'Create'}.`
       if (result.warning) {
         setIsError(true)
         setMessage(`${result.warning} ${added}`)
@@ -56,7 +57,9 @@ function GenerateFromFile({ disabled, onGenerated }) {
 
   return (
     <section className="generate-panel pixel-panel" aria-labelledby="generate-heading">
-      <h2 id="generate-heading">Generate questions from a file</h2>
+      <h2 id="generate-heading">
+        {editing ? 'Add more questions from a file' : 'Generate questions from a file'}
+      </h2>
       <p className="generate-hint">
         Upload a PDF, Word (.docx) file, or photo of your notes (max 10 MB).
       </p>

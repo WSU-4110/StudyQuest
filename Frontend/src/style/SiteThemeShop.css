@@ -1,0 +1,103 @@
+html[data-frame='gothic'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/gothic/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(7, 5, 26, 0.5) 0 calc(9 * var(--h)), rgba(7, 5, 26, 0.36) 0 calc(13 * var(--h)), rgba(7, 5, 26, 0.24) 0 calc(17 * var(--h)), rgba(7, 5, 26, 0.12) 0 calc(21 * var(--h)), rgba(7, 5, 26, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/gothic/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #4a2a16;
+}
+
+html[data-frame='gothic'] .shop-shelf {
+  background-image: url('../assets/theme/gothic/shop/shelf-a.png');
+}
+
+html[data-frame='gothic'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/gothic/shop/shelf-b.png');
+}
+
+html[data-frame='gothic'] .shop-window {
+  background-image: url('../assets/theme/gothic/shop/window.png');
+}
+
+html[data-frame='gothic'] .shop-counter {
+  background:
+    url('../assets/theme/gothic/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/gothic/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='gothic'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/gothic/shop/scale.png');
+}
+
+html[data-frame='gothic'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/gothic/shop/ledger.png');
+}
+
+html[data-frame='gothic'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/gothic/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='gothic'] .shop-board::before {
+  background:
+    url('../assets/theme/gothic/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/gothic/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/gothic/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/gothic/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/gothic/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/gothic/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/gothic/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/gothic/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='gothic'] .shop-stall {
+  background:
+    url('../assets/theme/gothic/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(7, 5, 26, 0.6) 0 calc(26 * var(--u)), rgba(7, 5, 26, 0.42) 0 calc(31 * var(--u)), rgba(7, 5, 26, 0.26) 0 calc(36 * var(--u)), rgba(7, 5, 26, 0.12) 0 calc(41 * var(--u)), rgba(7, 5, 26, 0) 0 calc(100% - 26 * var(--u)), rgba(7, 5, 26, 0.14) 0 calc(100% - 20 * var(--u)), rgba(7, 5, 26, 0.3) 0 calc(100% - 14 * var(--u)), rgba(7, 5, 26, 0.48) 0),
+    url('../assets/theme/gothic/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #26160d;
+}
+
+html[data-frame='gothic'] .shop-stall::before,
+html[data-frame='gothic'] .shop-stall::after {
+  background: url('../assets/theme/gothic/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='gothic'] .shop-awning {
+  background:
+    url('../assets/theme/gothic/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/gothic/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='gothic'] .shop-card {
+  background: url('../assets/theme/gothic/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #1c1335;
+}
+
+html[data-frame='gothic'] .shop-card::before {
+  background:
+    url('../assets/theme/gothic/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/gothic/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/gothic/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/gothic/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='gothic'] .shop-card::after {
+  background:
+    url('../assets/theme/gothic/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/gothic/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/gothic/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/gothic/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='gothic'] .shop-card-display::after {
+  background: url('../assets/theme/gothic/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='gothic'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/gothic/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='gothic'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #08050e, inset 0 0 0 2px #5c5570;
+  color: #f3e6cc;
+}

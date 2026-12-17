@@ -3,6 +3,8 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import { getPage } from '../lib/paging.js'
 import Pager from '../components/Pager.jsx'
+import { getGameMode } from '../Game-Page/gameModes.js'
+import practiceIcon from '../assets/practice/practice-quiz.svg'
 import './results.css'
 
 const MAX_TIP_QUESTIONS = 10
@@ -154,7 +156,7 @@ function formatMode(modeId) {
 
 // The player's saved game results, newest first. Shown in the Results tab
 // on their profile.
-function QuizResults() {
+function QuizResults({ plain = false }) {
   const { session, loading: authLoading } = useAuth()
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(true)
@@ -241,41 +243,48 @@ function QuizResults() {
         {results.map((result) => (
           <li
             key={result.attempt_id}
-            className="quiz-result px-round"
+            className={`quiz-result${plain ? ' px-round' : ''}`}
             hidden={!shown.has(result.attempt_id)}
           >
-            <div className="quiz-result-head">
-              <h3>{result.study_set_title}</h3>
-              <span className="quiz-result-score">
-                {result.correct}/{result.total}
-              </span>
-            </div>
-            {/* Meta on the left, the tips button on the right. Tips that
-                have been asked for wrap onto their own full-width line. */}
-            <div className="quiz-result-sub">
-              <p className="quiz-result-meta">
-                {formatMode(result.mode_id)}
-                {result.score != null && ` \u00B7 ${result.score} points`}
-                {' \u00B7 '}
-                <time dateTime={result.completed_at}>
-                  {new Date(result.completed_at).toLocaleString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                </time>
-              </p>
-              {/* Tips only make sense when some questions were missed. */}
-              {Array.isArray(result.missed_questions) &&
-                result.missed_questions.length > 0 && (
-                  <StudyTips
-                    attemptId={result.attempt_id}
-                    title={result.study_set_title}
-                    missedQuestions={result.missed_questions}
-                  />
-                )}
+            <img
+              className="quiz-result-icon"
+              src={getGameMode(result.mode_id)?.icon ?? practiceIcon}
+              alt=""
+            />
+            <div className="quiz-result-body">
+              <div className="quiz-result-head">
+                <h3>{result.study_set_title}</h3>
+                <span className="quiz-result-score">
+                  {result.correct}/{result.total}
+                </span>
+              </div>
+              {/* Meta on the left, the tips button on the right. Tips that
+                  have been asked for wrap onto their own full-width line. */}
+              <div className="quiz-result-sub">
+                <p className="quiz-result-meta">
+                  {formatMode(result.mode_id)}
+                  {result.score != null && ` \u00B7 ${result.score} points`}
+                  {' \u00B7 '}
+                  <time dateTime={result.completed_at}>
+                    {new Date(result.completed_at).toLocaleString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })}
+                  </time>
+                </p>
+                {/* Tips only make sense when some questions were missed. */}
+                {Array.isArray(result.missed_questions) &&
+                  result.missed_questions.length > 0 && (
+                    <StudyTips
+                      attemptId={result.attempt_id}
+                      title={result.study_set_title}
+                      missedQuestions={result.missed_questions}
+                    />
+                  )}
+              </div>
             </div>
           </li>
         ))}

@@ -17,7 +17,8 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 480px; /* the dungeon art's height */
+  min-height: max(480px, calc(100vh - 68px));
+  min-height: max(480px, calc(100svh - 68px));
   padding: 4rem 1rem;
   background-color: #07051a;
 }
@@ -36,9 +37,23 @@
   right: 0;
   bottom: 0;
   z-index: 1;
-  height: 72px;
-  background: linear-gradient(to bottom, rgba(28, 23, 63, 0), #1c173f);
+  height: 200px;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 5, 26, 0),
+    rgba(7, 5, 26, 0.04) 25%,
+    rgba(7, 5, 26, 0.18) 45%,
+    rgba(7, 5, 26, 0.45) 65%,
+    rgba(7, 5, 26, 0.75) 82%,
+    rgba(7, 5, 26, 0.93) 93%,
+    #07051a
+  );
   pointer-events: none;
+}
+
+.home-divide {
+  height: 140px;
+  background: #07051a;
 }
 
 /* The fill is a sweeping shine band over a two-tone fill, clipped to the
@@ -60,7 +75,7 @@
       transparent 47% 50.5%,
       #ffffff 50.5% 53%,
       transparent 53%),
-    linear-gradient(180deg, #ddd0f7 0 55%, #ab92e2 55%);
+    linear-gradient(180deg, var(--title-light, #ddd0f7) 0 55%, var(--title-dark, #ab92e2) 55%);
   background-size: 300% 100%, 100% 100%;
   background-position: 100% 0, 0 0;
   background-repeat: no-repeat;
@@ -68,7 +83,7 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   filter:
-    drop-shadow(0 4px 0 #7555af)
+    drop-shadow(0 4px 0 var(--title-edge, #7555af))
     drop-shadow(4px 4px 0 #0b0820);
   animation: title-shine 4s steps(24) infinite;
 }
@@ -90,7 +105,7 @@
   font-size: 2rem;
   font-weight:900;
   margin: 0 0 3rem;
-  color: #a68bdc;
+  color: var(--title-welcome, #a68bdc);
   /* Outline for readability over the dungeon. */
   text-shadow:
     2px 0 0 #07051a,
@@ -133,8 +148,8 @@
   justify-content: center;
   align-items: stretch;
   gap: 0;
-  margin: 3rem 20px auto;
-  padding: 10px 6px;
+  margin: 2.5rem 20px 0;
+  padding: 16px 10px;
   width: fit-content;
 }
 
@@ -142,8 +157,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 2px 22px;
+  gap: 6px;
+  padding: 4px 34px;
 }
 
 .player-reward + .player-reward {
@@ -153,7 +168,7 @@
 .player-reward dt {
   color: var(--px-muted);
   font-family: var(--font-pixel);
-  font-size: 0.85rem;
+  font-size: 1rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -162,9 +177,19 @@
   margin: 0;
   color: var(--px-gold);
   font-family: var(--font-pixel);
-  font-size: 1.6rem;
+  font-size: 2.2rem;
   line-height: 1.1;
-  text-shadow: 2px 2px 0 var(--px-shadow);
+  text-shadow: 3px 3px 0 var(--px-shadow);
+}
+
+@media (max-width: 600px) {
+  .player-reward {
+    padding: 4px 18px;
+  }
+
+  .player-reward dd {
+    font-size: 1.7rem;
+  }
 }
 
 @media (max-width: 420px) {
@@ -172,7 +197,11 @@
     padding: 2px 12px;
   }
 
+  .player-reward dt {
+    font-size: 0.85rem;
+  }
+
   .player-reward dd {
-    font-size: 1.3rem;
+    font-size: 1.35rem;
   }
 }

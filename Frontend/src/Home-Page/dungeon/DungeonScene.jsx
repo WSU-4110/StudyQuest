@@ -26,7 +26,7 @@ const EMBERS = TORCHES.flatMap((torch, t) =>
 const MOTES = Array.from({ length: 7 }, (_, i) => ({
   key: i,
   x: ARCH.left + 10 + ((i * 23) % 52),
-  y: 68 + ((i * 17) % 40),
+  y: 68 + ((i * 17) % 70),
   duration: 7 + (i % 4) * 1.6,
   delay: -i * 1.3,
 }))
@@ -48,9 +48,9 @@ export default function DungeonScene() {
   return (
     <div className="home-dungeon" ref={stageRef} aria-hidden="true" data-testid="home-dungeon-scene">
       <div className="home-dungeon-stage">
+        <div className="home-dungeon-wall" />
         <div className="home-dungeon-layer home-dungeon-layer--back">
-          <div className="home-dungeon-art home-dungeon-art--back" />
-          <div className="home-dungeon-sprite home-dungeon-door-glow" style={place(VANISH.x - 36, 58)} />
+          <div className="home-dungeon-sprite home-dungeon-door-glow" style={place(VANISH.x - 36, VANISH.y - 62)} />
           {MOTES.map((mote) => (
             <span
               key={mote.key}
@@ -70,8 +70,8 @@ export default function DungeonScene() {
           ))}
         </div>
 
+        <div className="home-dungeon-pillars" />
         <div className="home-dungeon-layer home-dungeon-layer--mid">
-          <div className="home-dungeon-art home-dungeon-art--mid" />
           {TORCHES.map((torch, i) => (
             <div
               key={`glow-${torch.x}`}
@@ -99,6 +99,9 @@ export default function DungeonScene() {
               })}
             />
           ))}
+        </div>
+
+        <div className="home-dungeon-ceiling">
           {CHAINS.map((chain, i) => (
             <div
               key={chain.x}

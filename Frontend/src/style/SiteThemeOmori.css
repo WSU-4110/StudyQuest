@@ -1,0 +1,326 @@
+html[data-frame='omori'] {
+  --px-bg: #e8e8e8;
+  --px-bg-deep: #f7f7f7;
+  --px-surface: #f7f7f7;
+  --px-surface-raised: #dbdbdb;
+  --px-border: #2a2a2a;
+  --px-border-bright: #0a0a0a;
+  --px-ink: #191919;
+  --px-muted: #555555;
+  --px-shadow: #bbbbbb;
+  --site-muted: #555555;
+  --title-light: #ffffff;
+  --title-dark: #bdbdbd;
+  --title-edge: #3a3a3a;
+  --title-welcome: #eeeeee;
+  --px-gold: #1a1a1a;
+  --px-gold-hover: #444444;
+  --px-gold-ink: #ffffff;
+
+  --bg-page: #e8e8e8;
+  --bg-surface: #f7f7f7;
+  --bg-card: rgba(20, 20, 20, 0.08);
+  --bg-card-hover: rgba(20, 20, 20, 0.14);
+  --bg-glass: rgba(20, 20, 20, 0.06);
+  --text-heading: #191919;
+  --text-body: #191919;
+  --purp-main: #1a1a1a;
+  --purp-highlight: #191919;
+  --purp-dark: #cfcfcf;
+  --purp-hover: #444444;
+  --border-solid: #2a2a2a;
+  --border-card: rgba(20, 20, 20, 0.3);
+  --border-soft: rgba(20, 20, 20, 0.2);
+
+  --site-page: #e8e8e8;
+  --site-on: #cfcfcf;
+  --site-on-ink: #141414;
+  --site-action: #1a1a1a;
+  --site-action-hover: #444444;
+  --site-action-ink: #ffffff;
+  --site-btn: url('../assets/theme/omori/btn.png');
+  --site-panel: url('../assets/theme/omori/panel.png');
+  --site-panel-fill: #171717;
+  --site-nav: #121212;
+  --site-nav-edge: url('../assets/theme/omori/nav-edge.png');
+  --site-nav-edge-size: 144px 21px;
+}
+
+html[data-frame='omori'] :is(.sq-nav-shell, .pixel-panel, .px-round--drop, .hall-frame, .question-card, .battle-textbox, .match-textbox, .homepage-container, .jump-card, .match-board, .shop-hero, .shop-stall) {
+  --px-bg: #161616;
+  --px-bg-deep: #0f0f0f;
+  --px-surface: #171717;
+  --px-surface-raised: #2a2a2a;
+  --px-border: #b8b8b8;
+  --px-border-bright: #ffffff;
+  --px-ink: #f5f5f5;
+  --px-muted: #c3c3c3;
+  --px-shadow: #060606;
+  --site-muted: #c3c3c3;
+  --title-light: #ffffff;
+  --title-dark: #c5c5c5;
+  --title-edge: #494949;
+  --title-welcome: #dedede;
+  --px-gold: #ffffff;
+  --px-gold-hover: #dddddd;
+  --px-gold-ink: #141414;
+
+  --bg-page: #161616;
+  --bg-surface: #171717;
+  --bg-card: rgba(183, 183, 183, 0.2);
+  --bg-card-hover: rgba(183, 183, 183, 0.3);
+  --bg-glass: rgba(183, 183, 183, 0.14);
+  --text-heading: #ffffff;
+  --text-body: #f5f5f5;
+  --purp-main: #ffffff;
+  --purp-highlight: #f5f5f5;
+  --purp-dark: #444444;
+  --purp-hover: #bbbbbb;
+  --border-solid: #b8b8b8;
+  --border-card: rgba(255, 255, 255, 0.3);
+  --border-soft: rgba(255, 255, 255, 0.25);
+
+  --site-on: #444444;
+  --site-on-ink: #ffffff;
+  --site-action: #f4f4f4;
+  --site-action-hover: #cfcfcf;
+  --site-action-ink: #141414;
+  --site-btn: url('../assets/theme/omori/btn-dark.png');
+  --site-panel: url('../assets/theme/omori/panel.png');
+  --site-panel-fill: #171717;
+  color: var(--px-ink);
+}
+
+html[data-frame='omori'] .sq-nav-brand { text-shadow: 3px 3px 0 #666666; }
+
+html[data-frame='omori'] .sq-nav-link.active {
+  --r-fill: var(--site-on);
+  color: var(--site-on-ink);
+  --r-line: #ffffff;
+}
+
+html[data-frame='omori'] .pixel-btn { text-shadow: 1px 1px 0 #060606; }
+
+html[data-frame='omori'] .pixel-btn:hover:not(:disabled) { --r-fill: var(--px-surface-raised); }
+
+html[data-frame='omori'] .pixel-btn--gold {
+  --r-fill: var(--site-action);
+  color: var(--site-action-ink);
+}
+
+html[data-frame='omori'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: var(--site-action-hover); }
+
+html[data-frame='omori'] .pager { gap: 16px; }
+
+html[data-frame='omori'] .pager .pixel-btn {
+  --way: url('../assets/profile/omori/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='omori'] .pager .pixel-btn:first-child { --way: url('../assets/profile/omori/arrow-prev.png'); }
+
+html[data-frame='omori'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/omori/arrow-hover-next.png'); }
+
+html[data-frame='omori'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/omori/arrow-hover-prev.png'); }
+
+html[data-frame='omori'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/omori/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='omori'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/omori/arrow-focus-prev.png'); }
+
+html[data-frame='omori'] .pager-count {
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #0a0a0a;
+}
+
+html[data-frame='omori'] .profile-page {
+  --profile-fill: #171717;
+  --profile-card: #121212;
+  --profile-line: #b8b8b8;
+  --profile-line-bright: #ffffff;
+  --profile-drop: #060606;
+}
+
+html[data-frame='omori'] .profile-hall-floor { background-image: url('../assets/theme/omori/floor.png'); }
+
+html[data-frame='omori'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #444444; }
+
+html[data-frame='omori'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: var(--site-on);
+  color: var(--site-on-ink);
+  --r-line: #ffffff;
+}
+
+html[data-frame='omori'] .match-board {
+  border-image-source: url('../assets/theme/omori/match/table-frame.png');
+  background-color: #171717;
+  background-image: url('../assets/theme/omori/match/table.png');
+}
+
+html[data-frame='omori'] .match-heading { border-image-source: url('../assets/theme/omori/match/plaque.png'); }
+
+html[data-frame='omori'] .quiz-swatch.is-answered {
+  border-color: #ffffff;
+  background: #444444;
+}
+
+html[data-frame='omori'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/omori/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(7, 5, 26, 0.5) 0 calc(9 * var(--h)), rgba(7, 5, 26, 0.36) 0 calc(13 * var(--h)), rgba(7, 5, 26, 0.24) 0 calc(17 * var(--h)), rgba(7, 5, 26, 0.12) 0 calc(21 * var(--h)), rgba(7, 5, 26, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/omori/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #171717;
+}
+
+html[data-frame='omori'] .shop-shelf {
+  background-image: url('../assets/theme/omori/shop/shelf-a.png');
+}
+
+html[data-frame='omori'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/omori/shop/shelf-b.png');
+}
+
+html[data-frame='omori'] .shop-window {
+  background-image: url('../assets/theme/omori/shop/window.png');
+}
+
+html[data-frame='omori'] .shop-counter {
+  background:
+    url('../assets/theme/omori/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/omori/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='omori'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/omori/shop/scale.png');
+}
+
+html[data-frame='omori'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/omori/shop/ledger.png');
+}
+
+html[data-frame='omori'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/omori/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='omori'] .shop-board::before {
+  background:
+    url('../assets/theme/omori/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/omori/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/omori/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/omori/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/omori/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/omori/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/omori/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/omori/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='omori'] .shop-stall {
+  background:
+    url('../assets/theme/omori/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(7, 5, 26, 0.6) 0 calc(26 * var(--u)), rgba(7, 5, 26, 0.42) 0 calc(31 * var(--u)), rgba(7, 5, 26, 0.26) 0 calc(36 * var(--u)), rgba(7, 5, 26, 0.12) 0 calc(41 * var(--u)), rgba(7, 5, 26, 0) 0 calc(100% - 26 * var(--u)), rgba(7, 5, 26, 0.14) 0 calc(100% - 20 * var(--u)), rgba(7, 5, 26, 0.3) 0 calc(100% - 14 * var(--u)), rgba(7, 5, 26, 0.48) 0),
+    url('../assets/theme/omori/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #121212;
+}
+
+html[data-frame='omori'] .shop-stall::before,
+html[data-frame='omori'] .shop-stall::after {
+  background: url('../assets/theme/omori/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='omori'] .shop-awning {
+  background:
+    url('../assets/theme/omori/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/omori/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='omori'] .shop-card {
+  background: url('../assets/theme/omori/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #141414;
+}
+
+html[data-frame='omori'] .shop-card::before {
+  background:
+    url('../assets/theme/omori/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/omori/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/omori/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/omori/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='omori'] .shop-card::after {
+  background:
+    url('../assets/theme/omori/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/omori/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/omori/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/omori/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='omori'] .shop-card-display::after {
+  background: url('../assets/theme/omori/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='omori'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/omori/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='omori'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #0a0a0a, inset 0 0 0 2px #b8b8b8;
+  color: #ffffff;
+}
+
+html[data-frame='omori'] .pixel-btn { text-shadow: none; }
+
+:where(html[data-frame='omori'] .pixel-btn) { --r-fill: var(--site-action); }
+html[data-frame='omori'] .pixel-btn:not(.pixel-btn--ghost) { color: var(--site-action-ink); }
+html[data-frame='omori'] .pixel-btn:not(.pixel-btn--ghost, .pixel-btn--icon):hover:not(:disabled) { --r-fill: var(--site-action-hover); }
+
+html[data-frame='omori'] .app-shell {
+  isolation: isolate;
+  background: var(--site-page);
+}
+
+html[data-frame='omori'] .theme-purp {
+  position: relative;
+  background: none;
+}
+
+html[data-frame='omori'] .theme-purp::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  height: 132px;
+  background: url('../assets/theme/omori/doodles.png') 50% 0 / 576px 396px repeat-x;
+  image-rendering: pixelated;
+  animation: omori-doodles 1.2s steps(3) infinite;
+  pointer-events: none;
+}
+
+html[data-frame='omori'] .theme-purp:has(.profile-hall)::before { display: none; }
+
+@keyframes omori-doodles {
+  to { background-position-y: -396px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-frame='omori'] :is(.profile-hall, .theme-purp)::before { animation: none; }
+}

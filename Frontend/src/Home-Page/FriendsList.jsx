@@ -4,6 +4,7 @@ import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import useProfilePictures from '../lib/useProfilePictures.js'
 import ProfilePicture from '../components/ProfilePicture.jsx'
+import './FriendsPanels.css'
 
 function formatLastStudied(value) {
   if (!value) return 'No study activity yet'
@@ -24,8 +25,7 @@ function formatLastStudied(value) {
   return `Last studied ${new Date(timestamp).toLocaleDateString()}`
 }
 
-// className picks the look: hero-box on the home page, the dashboard passes its own.
-function FriendsList({ className = 'hero-box' }) {
+function FriendsList({ className = '' }) {
   const { session } = useAuth()
   const { loading: profileLoading, isPersisted, error: profileError } = useStudySets()
   const [friends, setFriends] = useState([])

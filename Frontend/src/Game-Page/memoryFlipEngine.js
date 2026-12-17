@@ -1,25 +1,5 @@
 import { formatCorrectAnswer, normalizeText, shuffle } from './gameEngine.js'
 
-const SOFT_HYPHEN = '­'
-const LONG_WORD = /\p{L}{10,}/gu
-const HYPHEN_EVERY = 5
-const MIN_TAIL = 3
-
-// The pixel font is wide, so long words don't fit on narrow cards. Soft
-// hyphens let them wrap with a visible hyphen; browsers only draw the hyphen
-// where they actually break the line.
-export function addSoftHyphens(text) {
-  return text.replace(LONG_WORD, (word) => {
-    let result = ''
-    for (let i = 0; i < word.length; i += HYPHEN_EVERY) {
-      const tail = word.length - (i + HYPHEN_EVERY)
-      result += word.slice(i, i + HYPHEN_EVERY)
-      if (tail >= MIN_TAIL) result += SOFT_HYPHEN
-    }
-    return result
-  })
-}
-
 // True/false statements don't get their own answer card. They're sorted onto
 // a shared True or False card instead.
 const BIN_LABELS = { true: 'True', false: 'False' }

@@ -11,42 +11,103 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: url('../../assets/dungeon/outer.png') repeat-x 0 0 / calc(48 * var(--u)) calc(160 * var(--u));
+  background:
+    url('../../assets/dungeon/outer-ceiling.png') repeat-x 0 0 / calc(48 * var(--u)) calc(84 * var(--u)),
+    url('../../assets/dungeon/outer.png') repeat-x 0 100% / calc(48 * var(--u)) calc(200 * var(--u)),
+    url('../../assets/dungeon/outer-tile.png') repeat 0 calc(100% - 200 * var(--u)) / calc(48 * var(--u)) calc(140 * var(--u));
   image-rendering: pixelated;
 }
 
 .home-dungeon-stage {
   --fade: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   position: absolute;
-  left: 50%;
   top: 0;
+  bottom: 0;
+  left: 50%;
   width: calc(640 * var(--u));
-  height: calc(160 * var(--u));
   transform: translateX(-50%);
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
 }
 
-.home-dungeon-layer {
+.home-dungeon-wall,
+.home-dungeon-pillars {
   position: absolute;
   inset: 0;
+  image-rendering: pixelated;
 }
 
-.home-dungeon-fogs,
+.home-dungeon-wall {
+  background:
+    url('../../assets/dungeon/back.png') no-repeat 0 100% / 100% calc(340 * var(--u)),
+    url('../../assets/dungeon/back-tile.png') repeat-y 0 calc(100% - 340 * var(--u)) / 100% calc(140 * var(--u));
+}
+
+.home-dungeon-pillars {
+  background: url('../../assets/dungeon/mid.png') no-repeat 0 100% / 100% calc(340 * var(--u));
+}
+
+.home-dungeon-pillars::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: calc(340 * var(--u));
+  left: 0;
+  background: url('../../assets/dungeon/mid-tile.png') repeat-y 0 100% / 100% calc(140 * var(--u));
+}
+
+.home-dungeon-layer,
+.home-dungeon-fogs {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.home-dungeon-layer {
+  height: calc(200 * var(--u));
+}
+
+.home-dungeon-fogs {
+  height: calc(160 * var(--u));
+}
+
+.home-dungeon-ceiling {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(84 * var(--u));
+  background: url('../../assets/dungeon/ceiling.png') no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
 .home-dungeon-edges {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: calc(160 * var(--u));
+  inset: 0;
 }
 
 .home-dungeon-edge {
   position: absolute;
   top: 0;
+  bottom: 0;
   width: calc(44 * var(--u));
-  height: 100%;
-  background: url('../../assets/dungeon/front-edge.png') no-repeat 0 0 / 100% 100%;
+  background:
+    url('../../assets/dungeon/front-edge-top.png') no-repeat 0 0 / 100% calc(28 * var(--u)),
+    url('../../assets/dungeon/front-edge.png') no-repeat 0 100% / 100% calc(34 * var(--u)),
+    url('../../assets/dungeon/front-edge-tile.png') repeat-y 0 calc(100% - 34 * var(--u)) / 100% calc(14 * var(--u));
+  image-rendering: pixelated;
+}
+
+.home-dungeon-edge::after {
+  content: '';
+  position: absolute;
+  top: calc(6 * var(--u));
+  left: calc(20 * var(--u));
+  width: calc(32 * var(--u));
+  height: calc(34 * var(--u));
+  background: url('../../assets/dungeon/cobweb.png') no-repeat 0 0 / 100% 100%;
   image-rendering: pixelated;
 }
 .home-dungeon-edge--left {
@@ -78,20 +139,12 @@
   }
 }
 
-.home-dungeon-art,
 .home-dungeon-sprite,
 .home-dungeon-fog {
   position: absolute;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
-
-.home-dungeon-art {
-  inset: 0;
-  background-size: 100% 100%;
-}
-.home-dungeon-art--back { background-image: url('../../assets/dungeon/back.png'); }
-.home-dungeon-art--mid { background-image: url('../../assets/dungeon/mid.png'); }
 
 /* Sprites are frame strips; animations step the background one frame at a time. */
 .home-dungeon-sprite {

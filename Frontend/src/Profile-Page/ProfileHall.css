@@ -1,0 +1,592 @@
+.profile-hall {
+  --u: 3px;
+  --ink: #3b2414;
+  --half: min(550px, 50%);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 68px);
+  min-height: calc(100svh - 68px);
+  overflow: clip;
+  background:
+    linear-gradient(180deg, rgba(7, 5, 26, 0.85), rgba(7, 5, 26, 0.35) 90px, rgba(7, 5, 26, 0.1) 220px, rgba(7, 5, 26, 0) 75%, rgba(7, 5, 26, 0.6)),
+    #1b1230 url('../assets/team-hall/wall.png') repeat 50% 0 / calc(52 * var(--u)) calc(24 * var(--u));
+  image-rendering: pixelated;
+}
+
+.profile-hall > .profile-page {
+  position: relative;
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.profile-hall-wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.profile-hall-wall span {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.profile-hall-wall .profile-hall-web {
+  top: 0;
+  width: calc(32 * var(--u));
+  height: calc(34 * var(--u));
+  background-image: url('../assets/dungeon/cobweb.png');
+  opacity: 0.5;
+}
+
+.profile-hall-web--left { left: 0; }
+
+.profile-hall-web--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.profile-hall-wall .profile-hall-flag {
+  top: 0;
+  width: calc(22 * var(--u));
+  height: calc(56 * var(--u));
+  background-image: url('../assets/team-hall/banner.png');
+}
+
+.profile-hall-flag--left { left: calc(50% - var(--half) - 90px); }
+.profile-hall-flag--right { right: calc(50% - var(--half) - 90px); }
+
+.profile-hall-wall .profile-hall-vine {
+  top: 0;
+  width: calc(14 * var(--u));
+  height: calc(46 * var(--u));
+  background-image: url('../assets/team-hall/vine.png');
+}
+
+.profile-hall-vine--left { left: calc(50% - var(--half) - 160px); }
+.profile-hall-vine--right { right: calc(50% - var(--half) - 160px); }
+
+.profile-torch {
+  top: calc(98 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(14 * var(--u));
+}
+
+.profile-torch--left { left: calc(50% - var(--half) - 70px); }
+.profile-torch--right { right: calc(50% - var(--half) - 70px); }
+
+.profile-torch .profile-torch-sconce {
+  inset: 0;
+  background-image: url('../assets/team-hall/sconce.png');
+}
+
+.profile-torch .profile-torch-flame {
+  top: calc(-13 * var(--u));
+  left: 0;
+  width: calc(9 * var(--u));
+  height: calc(15 * var(--u));
+  background-image: url('../assets/dungeon/torch-flame.png');
+  background-size: auto 100%;
+  animation: profile-torch 0.56s steps(4) infinite;
+}
+
+.profile-torch .profile-torch-glow {
+  top: calc(-54 * var(--u));
+  left: calc(-44 * var(--u));
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  background-image: url('../assets/team-hall/light.png');
+  mix-blend-mode: screen;
+  animation: profile-flicker 1.9s step-end infinite;
+}
+
+.profile-torch--right .profile-torch-flame,
+.profile-torch--right .profile-torch-glow { animation-delay: -0.29s; }
+
+.profile-hall-floor {
+  position: relative;
+  flex-shrink: 0;
+  height: calc(16 * var(--u));
+  background: url('../assets/team-hall/floor.png') repeat-x 50% 0 / calc(48 * var(--u)) 100%;
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-layout {
+  grid-template-columns: 344px minmax(0, 1fr);
+  gap: 26px;
+}
+
+.profile-hall .profile-card,
+.profile-hall .profile-panel { padding: 12px; }
+
+.profile-hall .profile-panel { position: relative; }
+
+.profile-hall .profile-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-alcove {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(40 * var(--u));
+  height: calc(60 * var(--u));
+  background: url('../assets/team-hall/alcove.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.profile-alcove > span {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+}
+
+.profile-alcove-glow {
+  top: calc(26 * var(--u));
+  left: calc(5 * var(--u));
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  background-image: url('../assets/dungeon/candle-glow.png');
+  animation: profile-flicker 2.3s step-end infinite;
+}
+
+.profile-alcove-flame {
+  top: calc(38 * var(--u));
+  width: calc(3 * var(--u));
+  height: calc(6 * var(--u));
+  background-image: url('../assets/dungeon/candle-flame.png');
+  animation: profile-candle 0.8s steps(4) infinite;
+}
+
+.profile-alcove-flame--left { left: calc(10 * var(--u)); }
+
+.profile-alcove-flame--right {
+  left: calc(29 * var(--u));
+  animation-delay: -0.3s;
+}
+
+.profile-alcove-avatar {
+  top: calc(18 * var(--u));
+  left: calc(4 * var(--u));
+  animation: profile-idle 2.4s step-end infinite;
+}
+
+.profile-alcove .avatar {
+  display: block;
+  overflow: visible;
+}
+
+.profile-hall .profile-information h2 {
+  color: #ffe9b0;
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  text-shadow: 2px 2px 0 #07051a;
+}
+
+.profile-hall .profile-information .profile-edit-link {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+}
+
+.profile-hall .profile-xp-details { align-items: center; }
+
+.profile-hall .profile-level {
+  position: relative;
+  margin-left: calc(6 * var(--u));
+  padding: 0 8px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(4 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+  border-image: url('../assets/team-hall/nameplate.png') 4 5 5 4 /
+    calc(4 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) stretch;
+  background: #2e1a52 url('../assets/team-hall/nameplate-fill.png') 0 0 / calc(4 * var(--u)) calc(4 * var(--u));
+  background-clip: padding-box;
+  color: var(--px-gold, #ffd23f);
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 18px;
+  text-shadow: 2px 2px 0 #07051a;
+  white-space: nowrap;
+}
+
+.profile-hall .profile-level::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: calc(-6 * var(--u));
+  left: calc(-6 * var(--u));
+  height: calc(8 * var(--u));
+  background:
+    url('../assets/team-hall/nameplate-gem.png') 0 0 / calc(7 * var(--u)) 100% no-repeat,
+    url('../assets/team-hall/nameplate-gem.png') 100% 0 / calc(7 * var(--u)) 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-xp-total,
+.profile-hall .profile-join-date { color: #c3b8e6; }
+
+.profile-hall .hall-frame:not(.hall-frame--plain) .profile-bio,
+.profile-hall .hall-frame:not(.hall-frame--plain) .profile-achievement-card {
+  position: relative;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(6 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u));
+  border-image: url('../assets/bounty-board/paper.png') 6 8 8 6 /
+    calc(6 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) repeat;
+  background: #eedfb8 url('../assets/bounty-board/paper-fill.png') repeat 0 0 / calc(16 * var(--u)) calc(16 * var(--u));
+  background-clip: padding-box;
+  color: var(--ink);
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-bio { font-weight: 600; }
+
+.profile-hall .profile-bio::before,
+.profile-hall .profile-achievement-card::before,
+.profile-hall .profile-achievement-card::after {
+  content: '';
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-bio::before,
+.profile-hall .profile-achievement-card::before {
+  top: calc(-5 * var(--u));
+  left: calc(50% - 2 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(5 * var(--u));
+  background-image: url('../assets/bounty-board/nail.png');
+}
+
+.profile-hall .profile-achievement-card::after {
+  top: calc(-3 * var(--u));
+  right: calc(-4 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  background-image: url('../assets/bounty-board/seal.png');
+}
+
+.profile-hall .profile-achievement-card { padding: 2px 0 0; }
+
+.profile-hall .profile-achievement-icon {
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+  background: #2e1a52;
+  box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 6px #b8975c;
+}
+
+.profile-hall .profile-achievement-card h3 {
+  padding-right: 24px;
+  color: #7a2e1c;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.profile-hall .profile-achievement-description,
+.profile-hall .profile-achievement-meta,
+.profile-hall .profile-achievement-title { color: var(--ink); }
+
+.profile-hall .profile-achievement-description { font-weight: 600; }
+
+.profile-hall .profile-achievements-details {
+  color: #ffe9b0;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 #2a160b;
+}
+
+.profile-hall .profile-stat-tile {
+  --r-fill: #1b132d;
+  --r-line: #7a5468;
+}
+
+.profile-hall .profile-tabs {
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.profile-hall .profile-tab {
+  --r-s: 3px;
+  --r-e: 4px;
+  --r-fill: linear-gradient(rgba(24, 11, 4, 0.5) 0 0), url('../assets/bounty-board/sign-fill.png') 0 0 / calc(64 * var(--u)) calc(24 * var(--u)), #744726;
+  --r-line: #2a160b;
+  --r-drop: #07051a;
+  color: #ecd9b4;
+  text-shadow: 1px 1px 0 #2a160b;
+}
+
+.profile-hall .profile-tab:hover { --r-line: #b8873f; }
+
+.profile-hall .profile-tab[aria-selected='true'] {
+  --r-fill: linear-gradient(rgba(24, 11, 4, 0.08) 0 0), url('../assets/bounty-board/sign-fill.png') 0 0 / calc(64 * var(--u)) calc(24 * var(--u)), #744726;
+  --r-line: #e0a82e;
+  color: #fff3cf;
+}
+
+.profile-hall .profile-tab:focus-visible { --r-line: #ffffff; }
+
+.profile-hall .profile-tab-count { color: #ffd23f; }
+
+.profile-hall .profile-study-sets-grid { gap: 14px 0; }
+
+.profile-study-set-slot {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  padding: 0 8px calc(7 * var(--u));
+}
+
+.profile-study-set-slot::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(7 * var(--u));
+  background: url('../assets/shop/beam.png') 0 0 / calc(16 * var(--u)) 100% repeat-x;
+  box-shadow: 0 var(--u) 0 rgba(7, 5, 26, 0.5);
+  image-rendering: pixelated;
+}
+
+.profile-study-set-slot:last-child:nth-child(odd)::after { width: 200%; }
+
+.profile-study-set-slot:last-child:nth-child(odd)::before {
+  content: '';
+  position: absolute;
+  bottom: calc(6 * var(--u));
+  left: calc(150% - 34 * var(--u));
+  width: calc(68 * var(--u));
+  height: calc(15 * var(--u));
+  background:
+    url('../assets/shop/scale.png') 0 100% / calc(19 * var(--u)) calc(15 * var(--u)) no-repeat,
+    url('../assets/shop/ledger.png') calc(24 * var(--u)) 100% / calc(24 * var(--u)) calc(12 * var(--u)) no-repeat,
+    url('../assets/shop/crystal.png') 100% 100% / calc(13 * var(--u)) calc(15 * var(--u)) no-repeat;
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-study-set-card {
+  --book: url('../assets/profile/book-purple.png');
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 150px;
+  padding: 24px 30px 30px 48px;
+  isolation: isolate;
+  transition: transform 120ms steps(2);
+}
+
+.profile-study-set-slot:nth-child(4n + 2) .profile-study-set-card { --book: url('../assets/profile/book-red.png'); }
+.profile-study-set-slot:nth-child(4n + 3) .profile-study-set-card { --book: url('../assets/profile/book-blue.png'); }
+.profile-study-set-slot:nth-child(4n) .profile-study-set-card { --book: url('../assets/profile/book-green.png'); }
+
+.profile-study-set-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: solid transparent;
+  border-width: calc(12 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)) calc(21 * var(--u));
+  border-image: var(--book) 12 16 16 21 fill / calc(12 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)) calc(21 * var(--u)) repeat;
+  image-rendering: pixelated;
+}
+
+.profile-study-set-card::after {
+  content: '';
+  position: absolute;
+  right: calc(16 * var(--u));
+  bottom: calc(-5 * var(--u));
+  z-index: 1;
+  width: calc(5 * var(--u));
+  height: calc(10 * var(--u));
+  background: url('../assets/profile/ribbon.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.profile-study-set-emblem {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.profile-study-set-text { min-width: 0; }
+
+.profile-hall .profile-study-set-card h3 {
+  color: #ffe08a;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 400;
+  text-shadow: 2px 2px 0 rgba(7, 5, 26, 0.7);
+}
+
+.profile-hall .profile-study-set-meta {
+  margin-top: 4px;
+  color: #f1e6ff;
+}
+
+.profile-hall .profile-study-set-tags { margin-top: 8px; }
+
+.profile-hall .profile-study-set-tags li {
+  --r-fill: rgba(7, 5, 26, 0.45);
+  --r-line: #d99a1e;
+  color: #ffe9b0;
+}
+
+.profile-hall .profile-study-set-card:hover { transform: translateY(calc(-1 * var(--u))); }
+
+.profile-hall .profile-study-set-card:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 1px;
+}
+
+.profile-trophies {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+}
+
+.profile-trophies-row {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 42px;
+}
+
+.profile-trophy {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  background: url('../assets/team-hall/shield-blue.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.profile-trophy--green { background-image: url('../assets/team-hall/shield-green.png'); }
+
+.profile-trophy--window {
+  position: relative;
+  width: calc(47 * var(--u));
+  height: calc(47 * var(--u));
+  background-image: url('../assets/team-hall/window.png');
+}
+
+.profile-trophy--window::before {
+  content: '';
+  position: absolute;
+  inset: calc(-24 * var(--u));
+  z-index: -1;
+  background: url('../assets/team-hall/window-glow.png') 0 0 / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+@container (min-height: 150px) {
+  .profile-trophies-row { display: flex; }
+}
+
+.profile-shelves {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.profile-shelf {
+  flex: 0 0 auto;
+  width: calc(64 * var(--u));
+  height: calc(26 * var(--u));
+  background: url('../assets/shop/shelf-a.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.profile-shelf--b { background-image: url('../assets/shop/shelf-b.png'); }
+
+.profile-visibility {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: #ffe08a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-visibility--private::before {
+  content: '';
+  width: 9px;
+  height: 11px;
+  background: url('../assets/shop/lock.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+@keyframes profile-flicker {
+  0% { opacity: 0.85; }
+  20% { opacity: 1; }
+  35% { opacity: 0.75; }
+  55% { opacity: 0.95; }
+  70% { opacity: 0.7; }
+  85% { opacity: 1; }
+}
+
+@keyframes profile-candle {
+  to { background-position-x: calc(-12 * var(--u)); }
+}
+
+@keyframes profile-torch {
+  to { background-position-x: calc(-36 * var(--u)); }
+}
+
+@keyframes profile-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(-1 * var(--u))); }
+}
+
+@media (max-width: 1290px) {
+  .profile-hall-flag,
+  .profile-torch { display: none; }
+}
+
+@media (max-width: 1430px) {
+  .profile-hall-vine { display: none; }
+}
+
+@media (max-width: 860px) {
+  .profile-hall .profile-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-hall .profile-card { position: relative; top: auto; }
+  .profile-hall-web { display: none; }
+}
+
+@media (max-width: 600px) {
+  .profile-hall .profile-page { padding: 16px 10px; }
+
+  .profile-hall .profile-card,
+  .profile-hall .profile-panel { padding: 6px; }
+
+  .profile-hall .profile-tab { padding: 8px 4px; }
+  .profile-shelf--b { display: none; }
+  .profile-study-set-slot:last-child:nth-child(odd)::after { width: 100%; }
+  .profile-study-set-slot:last-child:nth-child(odd)::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-hall .profile-study-set-card { transition: none; }
+
+  .profile-torch .profile-torch-flame,
+  .profile-torch .profile-torch-glow,
+  .profile-alcove-glow,
+  .profile-alcove-flame,
+  .profile-alcove-avatar { animation: none; }
+}

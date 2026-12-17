@@ -1,0 +1,254 @@
+.hall-frame--noob {
+  background:
+    linear-gradient(rgba(3, 4, 4, 0.15) 0 0),
+    #120f15 url('../assets/profile/noob/wall.png') repeat 50% 0 / calc(96 * var(--u)) calc(96 * var(--u));
+  background-clip: padding-box;
+}
+
+.profile-hall .profile-layout--noob .profile-tabs { gap: 14px 16px; }
+
+.profile-hall .profile-layout--noob .profile-tab {
+  --tab: url('../assets/profile/noob/tab.png');
+  position: relative;
+  border: 3px solid transparent;
+  border-image: var(--tab) 8 8 7 fill / calc(8 * var(--u)) calc(8 * var(--u)) calc(7 * var(--u)) / calc(3 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)) stretch;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: #c0b9c8;
+  text-shadow: 1px 1px 0 #060507;
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-layout--noob .profile-tab:hover { --tab: url('../assets/profile/noob/tab-hover.png'); }
+
+.profile-hall .profile-layout--noob .profile-tab[aria-selected='true'] {
+  --tab: url('../assets/profile/noob/tab-open.png');
+  color: #f4eefa;
+}
+
+.profile-hall .profile-layout--noob .profile-tab[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  top: calc(-5 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background: url('../assets/profile/noob/gem.png') 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.profile-hall .profile-layout--noob .profile-tab:focus-visible { --tab: url('../assets/profile/noob/tab-focus.png'); }
+
+.profile-hall .profile-layout--noob .profile-tab-count { color: #baa0d8; }
+
+.profile-layout--noob .profile-alcove { background-image: url('../assets/profile/noob/alcove.png'); }
+
+.profile-hall .profile-layout--noob .profile-title { color: #baa0d8; }
+
+.profile-hall .profile-layout--noob .profile-level {
+  border-image-source: url('../assets/profile/noob/nameplate.png');
+  background: #131016;
+  background-clip: padding-box;
+  color: #e6daf4;
+}
+
+.profile-hall .profile-layout--noob .profile-level::before {
+  background:
+    url('../assets/profile/noob/nameplate-gem.png') 0 0 / calc(7 * var(--u)) 100% no-repeat,
+    url('../assets/profile/noob/nameplate-gem.png') 100% 0 / calc(7 * var(--u)) 100% no-repeat;
+}
+
+.profile-layout--noob .profile-xp-bar,
+.profile-layout--noob .profile-achievements-bar { --fill: #6e42a1; }
+
+.profile-hall .profile-layout--noob .profile-stat-tile {
+  --r-fill: #0f0d12;
+  --r-line: #413a4a;
+}
+
+.profile-hall .profile-layout--noob .profile-stat-value { color: #e6daf4; }
+
+.profile-hall .profile-layout--noob .hall-frame .profile-bio,
+.profile-hall .profile-layout--noob .hall-frame .profile-achievement-card {
+  border-width: calc(6 * var(--u));
+  border-image: url('../assets/profile/noob/slab.png') 8 / calc(8 * var(--u)) / calc(1 * var(--u)) stretch;
+  background: #19161d;
+  background-clip: padding-box;
+  color: #d8d3de;
+}
+
+.profile-hall .profile-layout--noob .profile-bio::before { display: none; }
+
+.profile-hall .profile-layout--noob .profile-achievements-grid { gap: 18px 14px; }
+
+.profile-hall .profile-layout--noob .profile-achievement-card::before {
+  top: calc(-11 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background-image: url('../assets/profile/noob/gem.png');
+}
+
+.profile-hall .profile-layout--noob .profile-achievement-card::after { display: none; }
+
+.profile-hall .profile-layout--noob .profile-achievement-icon {
+  background: #09080b;
+  box-shadow: inset 0 0 0 3px #60566b, inset 0 0 0 6px #27232c;
+}
+
+.profile-hall .profile-layout--noob .profile-achievement-card h3 {
+  padding-right: 0;
+  color: #baa0d8;
+  text-shadow: 2px 2px 0 #060507;
+}
+
+.profile-hall .profile-layout--noob .profile-achievement-description { color: #d8d3de; }
+.profile-hall .profile-layout--noob .profile-achievement-meta { color: #a199aa; }
+.profile-hall .profile-layout--noob .profile-achievement-title { color: #c0b9c8; }
+
+.profile-hall .profile-layout--noob .profile-study-set-card { --book: url('../assets/profile/noob/book-shade.png'); }
+.profile-hall .profile-layout--noob .profile-study-set-slot:nth-child(4n + 2) .profile-study-set-card { --book: url('../assets/profile/noob/book-spirit.png'); }
+.profile-hall .profile-layout--noob .profile-study-set-slot:nth-child(4n + 3) .profile-study-set-card { --book: url('../assets/profile/noob/book-slate.png'); }
+.profile-hall .profile-layout--noob .profile-study-set-slot:nth-child(4n) .profile-study-set-card { --book: url('../assets/profile/noob/book-ash.png'); }
+
+.profile-hall .profile-layout--noob .profile-study-set-slot::after { background-image: url('../assets/profile/noob/beam.png'); }
+
+.profile-hall .profile-layout--noob .profile-study-set-slot:last-child:nth-child(odd)::before {
+  background-image:
+    url('../assets/profile/noob/scale.png'),
+    url('../assets/profile/noob/ledger.png'),
+    url('../assets/profile/noob/crystal.png');
+}
+
+.profile-hall .profile-layout--noob .profile-study-set-card h3 { color: #e6daf4; }
+.profile-hall .profile-layout--noob .profile-study-set-meta { color: #c9c2d0; }
+.profile-hall .profile-layout--noob .profile-visibility { color: #baa0d8; }
+
+.profile-hall .profile-layout--noob .profile-study-set-tags li {
+  --r-fill: #0c0a0e;
+  --r-line: #60566b;
+  color: #d8d3de;
+}
+
+.profile-layout--noob .profile-trophy { background-image: url('../assets/profile/noob/shield-spirit.png'); }
+.profile-layout--noob .profile-trophy--green { background-image: url('../assets/profile/noob/shield-ash.png'); }
+.profile-layout--noob .profile-trophy--window { background-image: url('../assets/profile/noob/window.png'); }
+
+.profile-layout--noob .quiz-result { color: #d8d3de; }
+.profile-layout--noob .quiz-result::before { border-image-source: url('../assets/profile/noob/scroll.png'); }
+
+.profile-layout--noob .quiz-result-icon {
+  background: #09080b;
+  box-shadow: inset 0 0 0 3px #27232c, 0 0 0 3px #60566b;
+}
+
+.profile-layout--noob .quiz-result-head h3 {
+  color: #baa0d8;
+  text-shadow: 2px 2px 0 #060507;
+}
+
+.profile-layout--noob .quiz-result-score {
+  background: #241635;
+  box-shadow: 0 0 0 3px #83798e, 0 0 0 5px #060507;
+  color: #f4eefa;
+}
+
+.profile-layout--noob .quiz-result .quiz-result-meta { color: #b6afbd; }
+
+.profile-layout--noob .quiz-result .result-tips {
+  border-top-color: #60566b;
+  color: #d8d3de;
+}
+
+.profile-layout--noob .quiz-result .result-tips h3 { color: #baa0d8; }
+
+.profile-layout--noob .quiz-result .result-tips p,
+.profile-layout--noob .quiz-result .result-tips-note { color: #d8d3de; }
+
+.profile-layout--noob .inventory-card { --niche: url('../assets/profile/noob/niche.png'); }
+.profile-layout--noob .inventory-card.is-equipped { --niche: url('../assets/profile/noob/niche-spirit.png'); }
+.profile-layout--noob .inventory-display::after { background-image: url('../assets/profile/noob/pedestal.png'); }
+
+.profile-layout--noob .inventory-card h3 {
+  background: #19161d;
+  box-shadow: 0 0 0 2px #60566b, 0 0 0 4px #060507;
+  color: #d8d3de;
+}
+
+.profile-hall .profile-layout--noob .frame-choice {
+  --plate: url('../assets/profile/noob/plate-dark.png');
+  border: 3px solid transparent;
+  border-image: var(--plate) 5 fill / calc(5 * var(--u)) / calc(1 * var(--u)) stretch;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: #e6daf4;
+  text-shadow: 1px 1px 0 #060507;
+  image-rendering: pixelated;
+}
+
+.profile-layout--noob .frame-choice:hover:not([aria-pressed='true']) { filter: brightness(1.3); }
+
+.profile-hall .profile-layout--noob .frame-choice:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.profile-hall .profile-layout--noob .frame-choice {
+  --plate: url('../assets/profile/noob/plate-dark.png');
+  position: relative;
+  color: #c0b9c8;
+}
+
+.profile-hall .profile-layout--noob .frame-choice[aria-pressed='true'] {
+  --plate: url('../assets/profile/noob/plate-open.png');
+  color: #f4eefa;
+}
+
+.profile-layout--noob .frame-choice[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  top: calc(-5 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background: url('../assets/profile/noob/gem.png') 0 0 / 100% 100% no-repeat;
+}
+
+.profile-layout--noob .frame-picker { margin-top: 16px; }
+.profile-layout--noob .frame-picker-options { gap: 14px; }
+.profile-layout--noob .frame-choice-status { color: #a199aa; }
+
+.profile-layout--noob .frame-choice[aria-pressed='true'] .frame-choice-status,
+.profile-layout--noob a.frame-choice .frame-choice-status { color: #baa0d8; }
+
+.profile-hall .profile-layout--noob .frame-picker h3,
+.profile-hall .profile-layout--noob .inventory-summary,
+.profile-hall .profile-layout--noob .profile-achievements-details,
+.profile-hall .profile-layout--noob .profile-achievements-details span { color: #e6daf4; }
+
+.profile-layout--noob { margin-top: 16px; }
+.profile-hall .profile-layout--noob .profile-achievement-card::before { display: none; }
+
+.profile-layout--noob .profile-alcove-avatar {
+  filter: drop-shadow(-12px -6px 0 rgba(92, 52, 140, 0.45)) drop-shadow(0 0 6px rgba(0, 0, 0, 0.9));
+}
+
+html[data-frame='noob'] :is(.profile-torch, .profile-alcove-flame, .profile-alcove-glow) { filter: hue-rotate(235deg) saturate(0.7); }
+html[data-frame='noob'] .profile-hall-flag { filter: grayscale(0.9) brightness(0.55); }
+
+html[data-frame='noob'] .profile-hall::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: calc(16 * var(--u));
+  left: 0;
+  height: 132px;
+  background: url('../assets/theme/noob/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: noob-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+.profile-hall .profile-layout--noob :is(.profile-stat-label, .profile-xp-total, .profile-xp-text, .profile-join-date) { color: #b6afbd; }
+.profile-hall .profile-layout--noob .profile-information h2 { color: #f4eefa; }

@@ -5,6 +5,8 @@ import PixelAvatar from '../components/PixelAvatar.jsx'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getPage } from '../lib/paging.js'
 import Pager from '../components/Pager.jsx'
+import { getFrameByAsset } from '../lib/profileFrames.js'
+import FramePicker from './FramePicker.jsx'
 import {
   equipItem,
   getUserId,
@@ -17,11 +19,10 @@ import './InventoryPage.css'
 const SLOT_LABELS = {
   hat: 'Hat',
   face: 'Face',
-  back: 'Cape',
+  back: 'Back',
   armor: 'Armor',
   weapon: 'Weapon',
   background: 'Background',
-  frame: 'Frame',
   title: 'Title',
 }
 
@@ -66,12 +67,15 @@ export default function Inventory() {
   // In slot order, 8 to a page (two rows), with arrows for the rest.
   const owned = slots.flatMap((slot) => bySlot[slot].map((item) => ({ item, slot })))
   const itemPage = getPage(owned, pageIndex, 8)
+  const equippedCount = owned.filter(({ item }) => equippedIds.has(item.id)).length
+  const ownedIds = new Set(inventory.map((row) => row.item_id))
+  const frameRow = equippedRows.find((row) => row.slot === 'frame')
 
-  async function toggle(item, isEquipped) {
+  async function run(action) {
     setBusy(true)
     setMessage('')
     try {
-      await (isEquipped ? unequipSlot(item.slot) : equipItem(item.id))
+      await action()
       await refresh()
     } catch (error) {
       setMessage(error.message)
@@ -85,7 +89,7 @@ export default function Inventory() {
       <div className="inventory-header">
         <p className="inventory-summary">
           {loaded
-            ? `${inventory.length} ${inventory.length === 1 ? 'item' : 'items'} · ${equippedRows.length} equipped`
+            ? `${owned.length} ${owned.length === 1 ? 'item' : 'items'} · ${equippedCount} equipped`
             : 'Loading inventory...'}
         </p>
         <Link className="pixel-btn pixel-btn--gold inventory-shop-link" to="/shop">
@@ -97,10 +101,21 @@ export default function Inventory() {
         {message}
       </p>
 
+      {loaded && (
+        <FramePicker
+          current={getFrameByAsset(frameRow?.shop_items?.asset)}
+          ownedIds={ownedIds}
+          busy={busy}
+          onChoose={(frame) =>
+            run(() => (frame.itemId ? equipItem(frame.itemId) : unequipSlot('frame')))
+          }
+        />
+      )}
+
       {loaded && slots.length === 0 && (
         <p className="inventory-empty">
-          Your inventory is empty. Visit the <Link to="/shop">shop</Link> to get your first
-          item.
+          You have nothing to wear yet. Visit the <Link to="/shop">shop</Link> to get your
+          first item.
         </p>
       )}
 
@@ -113,14 +128,17 @@ export default function Inventory() {
               return (
                 <li
                   key={item.id}
-                  className={`inventory-card px-round rarity-${item.rarity}${isEquipped ? ' is-equipped' : ''}`}
+                  className={`inventory-card rarity-${item.rarity}${isEquipped ? ' is-equipped' : ''}`}
                 >
-                  <PixelAvatar
-                    avatar={avatar}
-                    equipped={item.asset ? { [item.slot]: item.asset } : {}}
-                    size={56}
-                    style={ready ? undefined : HIDDEN}
-                  />
+                  <span className="inventory-gem" aria-hidden="true" />
+                  <div className="inventory-display">
+                    <PixelAvatar
+                      avatar={avatar}
+                      equipped={item.asset ? { [item.slot]: item.asset } : {}}
+                      size={64}
+                      style={ready ? undefined : HIDDEN}
+                    />
+                  </div>
                   <h3>{item.name}</h3>
                   <p className="inventory-rarity">
                     <span className="inventory-slot">{SLOT_LABELS[slot]}</span>
@@ -132,7 +150,9 @@ export default function Inventory() {
                     className="pixel-btn pixel-btn--ghost"
                     disabled={busy}
                     aria-pressed={isEquipped}
-                    onClick={() => toggle(item, isEquipped)}
+                    onClick={() =>
+                      run(() => (isEquipped ? unequipSlot(item.slot) : equipItem(item.id)))
+                    }
                   >
                     {isEquipped ? 'Unequip' : 'Equip'}
                   </button>

@@ -792,6 +792,13 @@ declare
   v_slot text;
 begin
   select u.user_id into v_uid from public.users u where u.auth_user_id = auth.uid();
+  if v_uid is null then raise exception 'Not authenticated'; end if;
+
+  insert into public.inventory (user_id, item_id)
+  select v_uid, s.id from public.shop_items s
+  where s.id = p_item_id and s.active and s.price = 0
+  on conflict (user_id, item_id) do nothing;
+
   select s.slot into v_slot
   from public.inventory i join public.shop_items s on s.id = i.item_id
   where i.user_id = v_uid and i.item_id = p_item_id;
@@ -825,7 +832,17 @@ insert into public.shop_items (id, name, slot, price, required_level, rarity, as
   ('hat_graduation_cap', 'Graduation Cap',   'hat',  150, 2, 'uncommon',  'head/graduation-cap'),
   ('hat_helicopter_hat', 'Helicopter Hat',   'hat',  250, 3, 'rare',      'head/helicopter-hat'),
   ('hat_crown',          'Crown',            'hat',  500, 5, 'legendary', 'head/crown'),
-  ('back_cape',          'Hero Cape',        'back', 300, 4, 'epic',      'back/cape')
+  ('hat_angel_halo',     'Angel Halo',       'hat',  450, 5, 'epic',      'head/angel-halo'),
+  ('hat_demon_horns',    'Demon Horns',      'hat',  450, 5, 'epic',      'head/demon-horns'),
+  ('back_cape',          'Hero Cape',        'back', 300, 4, 'epic',      'back/cape'),
+  ('back_angel_wings',   'Angel Wings',      'back', 750, 6, 'legendary', 'back/angel-wings'),
+  ('back_demon_wings',   'Demon Wings',      'back', 750, 6, 'legendary', 'back/demon-wings'),
+  ('frame_plain',        'Purple Frame (Legacy)', 'frame', 0, 1, 'common',    'frame/plain'),
+  ('frame_wood',         'Wooden Frame',     'frame', 150, 2, 'uncommon', 'frame/wood'),
+  ('frame_gothic',       'Gothic Frame',     'frame', 500, 5, 'epic',     'frame/gothic'),
+  ('frame_royal',        'Royal Frame',      'frame', 1000, 8, 'legendary', 'frame/royal'),
+  ('frame_noob',         'Noob Frame',       'frame', 750, 6, 'legendary', 'frame/noob'),
+  ('frame_omori',        'Daydream Frame',   'frame', 300, 3, 'rare',      'frame/omori')
 on conflict (id) do nothing;
 
 
@@ -1926,7 +1943,7 @@ left join (
   join public.shop_items as si
     on si.id = eq.item_id
     and si.slot = eq.slot
-  where eq.slot in ('hat', 'face', 'back')
+  where eq.slot in ('hat', 'face', 'back', 'frame')
     and si.asset is not null
     and si.active = true
   group by eq.user_id

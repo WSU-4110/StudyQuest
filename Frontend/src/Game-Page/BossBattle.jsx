@@ -113,6 +113,17 @@ function Popup({ message, forAnim }) {
   )
 }
 
+const SPORES = [
+  { x: '9%', y: '34%', delay: '0s', color: '#6ae8ff' },
+  { x: '21%', y: '22%', delay: '-2.6s', color: '#c08aff' },
+  { x: '33%', y: '40%', delay: '-5.1s', color: '#8af0b0' },
+  { x: '44%', y: '18%', delay: '-1.3s', color: '#6ae8ff' },
+  { x: '56%', y: '30%', delay: '-3.9s', color: '#c08aff' },
+  { x: '67%', y: '44%', delay: '-6.2s', color: '#6ae8ff' },
+  { x: '78%', y: '24%', delay: '-0.7s', color: '#8af0b0' },
+  { x: '90%', y: '36%', delay: '-4.4s', color: '#c08aff' },
+]
+
 function BossBattle({ questions, settings, onFinish }) {
   const bossMaxHp = getBossMaxHp(settings, questions.length)
   const myAvatar = useMyAvatar()
@@ -231,6 +242,35 @@ function BossBattle({ questions, settings, onFinish }) {
   return (
     <section className="game-play battle">
       <div className="battle-scene">
+        <div className="battle-room" aria-hidden="true">
+          <span className="battle-cave" />
+          <span className="battle-floor" />
+          <span className="battle-ceiling" />
+          <span className="battle-shade" />
+          <span className="battle-glow battle-glow--pool" />
+          <span className="battle-crack" />
+          <span className="battle-falls" />
+          <span className="battle-pool" />
+          <span className="battle-glow battle-glow--purple" />
+          <span className="battle-crystal battle-crystal--purple" />
+          <span className="battle-glow battle-glow--cyan" />
+          <span className="battle-crystal battle-crystal--cyan" />
+          <span className="battle-mushrooms" />
+          <span className="battle-sword" />
+          <span className="battle-remains" />
+          {SPORES.map((spore) => (
+            <span
+              key={spore.x}
+              className="battle-spore"
+              style={{
+                '--x': spore.x,
+                '--y': spore.y,
+                '--delay': spore.delay,
+                '--spore': spore.color,
+              }}
+            />
+          ))}
+        </div>
         <div className="battle-row enemy-row">
           <StatusPanel
             name={BOSS_NAME}

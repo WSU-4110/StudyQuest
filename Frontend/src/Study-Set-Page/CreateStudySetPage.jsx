@@ -520,9 +520,11 @@ function CreateStudySetPage() {
         <p className="form-error">{syncError}</p>
       ) : null}
 
-      {!isEditing ? (
-        <GenerateFromFile disabled={!session} onGenerated={handleGenerated} />
-      ) : null}
+      <GenerateFromFile
+        disabled={!session}
+        editing={isEditing}
+        onGenerated={handleGenerated}
+      />
 
       <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleFormKeyDown}>
         <div className="field">

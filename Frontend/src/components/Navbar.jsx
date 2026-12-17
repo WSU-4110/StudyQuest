@@ -69,9 +69,13 @@ function Navbar() {
   const homePath = session ? SIGNED_IN_HOME : SIGNED_OUT_HOME
   const links = [
     { to: homePath, label: 'Home', end: true },
-    { to: '/studysets', label: 'Library', end: true },
-    { to: '/shop', label: 'Shop' },
-    ...(session ? [{ to: '/profile', label: 'Profile' }] : []),
+    ...(session
+      ? [
+          { to: '/studysets', label: 'Library', end: true },
+          { to: '/shop', label: 'Shop' },
+          { to: '/profile', label: 'Profile' },
+        ]
+      : []),
   ]
 
   const level = rewards?.level ?? 1

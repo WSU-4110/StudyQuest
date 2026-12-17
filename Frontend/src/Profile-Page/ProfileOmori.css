@@ -1,0 +1,259 @@
+.hall-frame--omori {
+  background:
+    linear-gradient(rgba(10, 10, 10, 0.15) 0 0),
+    #141414 url('../assets/profile/omori/wall.png') repeat 50% 0 / calc(64 * var(--u)) calc(64 * var(--u));
+  background-clip: padding-box;
+}
+
+.profile-hall .profile-layout--omori .profile-tabs { gap: 14px 16px; }
+
+.profile-hall .profile-layout--omori .profile-tab {
+  --tab: url('../assets/profile/omori/tab.png');
+  position: relative;
+  border: 3px solid transparent;
+  border-image: var(--tab) 8 8 7 fill / calc(8 * var(--u)) calc(8 * var(--u)) calc(7 * var(--u)) / calc(3 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)) stretch;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: #dbdbdb;
+  text-shadow: 1px 1px 0 #0a0a0a;
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-layout--omori .profile-tab:hover { --tab: url('../assets/profile/omori/tab-hover.png'); }
+
+.profile-hall .profile-layout--omori .profile-tab[aria-selected='true'] {
+  --tab: url('../assets/profile/omori/tab-open.png');
+  color: #ffffff;
+}
+
+.profile-hall .profile-layout--omori .profile-tab[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  top: calc(-5 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background: url('../assets/profile/omori/gem.png') 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.profile-hall .profile-layout--omori .profile-tab:focus-visible { --tab: url('../assets/profile/omori/tab-focus.png'); }
+
+.profile-hall .profile-layout--omori .profile-tab-count { color: #ffffff; }
+
+.profile-layout--omori .profile-alcove { background-image: url('../assets/profile/omori/alcove.png'); }
+
+.profile-hall .profile-layout--omori .profile-title { color: #ffffff; }
+
+.profile-hall .profile-layout--omori .profile-level {
+  border-image-source: url('../assets/profile/omori/nameplate.png');
+  background: #232323;
+  background-clip: padding-box;
+  color: #ffffff;
+}
+
+.profile-hall .profile-layout--omori .profile-level::before {
+  background:
+    url('../assets/profile/omori/nameplate-gem.png') 0 0 / calc(7 * var(--u)) 100% no-repeat,
+    url('../assets/profile/omori/nameplate-gem.png') 100% 0 / calc(7 * var(--u)) 100% no-repeat;
+}
+
+.profile-layout--omori .profile-xp-bar,
+.profile-layout--omori .profile-achievements-bar { --fill: #ffffff; }
+
+.profile-hall .profile-layout--omori .profile-stat-tile {
+  --r-fill: #161616;
+  --r-line: #9a9a9a;
+}
+
+.profile-hall .profile-layout--omori .profile-stat-value { color: #ffffff; }
+
+.profile-hall .profile-layout--omori .hall-frame .profile-bio,
+.profile-hall .profile-layout--omori .hall-frame .profile-achievement-card {
+  border-width: calc(6 * var(--u));
+  border-image: url('../assets/profile/omori/slab.png') 8 / calc(8 * var(--u)) / calc(1 * var(--u)) stretch;
+  background: #171717;
+  background-clip: padding-box;
+  color: #eaeaea;
+}
+
+.profile-hall .profile-layout--omori .profile-bio::before { display: none; }
+
+.profile-hall .profile-layout--omori .profile-achievements-grid { gap: 18px 14px; }
+
+.profile-hall .profile-layout--omori .profile-achievement-card::before {
+  top: calc(-11 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background-image: url('../assets/profile/omori/gem.png');
+}
+
+.profile-hall .profile-layout--omori .profile-achievement-card::after { display: none; }
+
+.profile-hall .profile-layout--omori .profile-achievement-icon {
+  background: #0f0f0f;
+  box-shadow: inset 0 0 0 3px #cecece, inset 0 0 0 6px #2a2a2a;
+}
+
+.profile-hall .profile-layout--omori .profile-achievement-card h3 {
+  padding-right: 0;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #0a0a0a;
+}
+
+.profile-hall .profile-layout--omori .profile-achievement-description { color: #eaeaea; }
+.profile-hall .profile-layout--omori .profile-achievement-meta { color: #afafaf; }
+.profile-hall .profile-layout--omori .profile-achievement-title { color: #dbdbdb; }
+
+.profile-hall .profile-layout--omori .profile-study-set-card { --book: url('../assets/profile/omori/book-lilac.png'); }
+.profile-hall .profile-layout--omori .profile-study-set-slot:nth-child(4n + 2) .profile-study-set-card { --book: url('../assets/profile/omori/book-pink.png'); }
+.profile-hall .profile-layout--omori .profile-study-set-slot:nth-child(4n + 3) .profile-study-set-card { --book: url('../assets/profile/omori/book-teal.png'); }
+.profile-hall .profile-layout--omori .profile-study-set-slot:nth-child(4n) .profile-study-set-card { --book: url('../assets/profile/omori/book-gold.png'); }
+
+.profile-hall .profile-layout--omori .profile-study-set-slot::after { background-image: url('../assets/profile/omori/beam.png'); }
+
+.profile-hall .profile-layout--omori .profile-study-set-slot:last-child:nth-child(odd)::before {
+  background-image:
+    url('../assets/profile/omori/scale.png'),
+    url('../assets/profile/omori/ledger.png'),
+    url('../assets/profile/omori/crystal.png');
+}
+
+.profile-hall .profile-layout--omori .profile-study-set-card h3 { color: #ffffff; }
+.profile-hall .profile-layout--omori .profile-study-set-meta { color: #d7d7d7; }
+.profile-hall .profile-layout--omori .profile-visibility { color: #ffffff; }
+
+.profile-hall .profile-layout--omori .profile-study-set-tags li {
+  --r-fill: #121212;
+  --r-line: #cecece;
+  color: #eaeaea;
+}
+
+.profile-layout--omori .profile-trophy { background-image: url('../assets/profile/omori/shield-lilac.png'); }
+.profile-layout--omori .profile-trophy--green { background-image: url('../assets/profile/omori/shield-ash.png'); }
+.profile-layout--omori .profile-trophy--window { background-image: url('../assets/profile/omori/window.png'); }
+
+.profile-layout--omori .quiz-result { color: #eaeaea; }
+.profile-layout--omori .quiz-result::before { border-image-source: url('../assets/profile/omori/scroll.png'); }
+
+.profile-layout--omori .quiz-result-icon {
+  background: #0f0f0f;
+  box-shadow: inset 0 0 0 3px #2a2a2a, 0 0 0 3px #cecece;
+}
+
+.profile-layout--omori .quiz-result-head h3 {
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #0a0a0a;
+}
+
+.profile-layout--omori .quiz-result-score {
+  background: #444444;
+  box-shadow: 0 0 0 3px #e5e5e5, 0 0 0 5px #0a0a0a;
+  color: #ffffff;
+}
+
+.profile-layout--omori .quiz-result .quiz-result-meta { color: #c3c3c3; }
+
+.profile-layout--omori .quiz-result .result-tips {
+  border-top-color: #cecece;
+  color: #eaeaea;
+}
+
+.profile-layout--omori .quiz-result .result-tips h3 { color: #ffffff; }
+
+.profile-layout--omori .quiz-result .result-tips p,
+.profile-layout--omori .quiz-result .result-tips-note { color: #eaeaea; }
+
+.profile-layout--omori .inventory-card { --niche: url('../assets/profile/omori/niche.png'); }
+.profile-layout--omori .inventory-card.is-equipped { --niche: url('../assets/profile/omori/niche-white.png'); }
+.profile-layout--omori .inventory-display::after { background-image: url('../assets/profile/omori/pedestal.png'); }
+
+.profile-layout--omori .inventory-card h3 {
+  background: #171717;
+  box-shadow: 0 0 0 2px #cecece, 0 0 0 4px #0a0a0a;
+  color: #eaeaea;
+}
+
+.profile-hall .profile-layout--omori .frame-choice {
+  --plate: url('../assets/profile/omori/plate-dark.png');
+  border: 3px solid transparent;
+  border-image: var(--plate) 5 fill / calc(5 * var(--u)) / calc(1 * var(--u)) stretch;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #0a0a0a;
+  image-rendering: pixelated;
+}
+
+.profile-layout--omori .frame-choice:hover:not([aria-pressed='true']) { filter: brightness(1.3); }
+
+.profile-hall .profile-layout--omori .frame-choice:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.profile-hall .profile-layout--omori .frame-choice {
+  --plate: url('../assets/profile/omori/plate-dark.png');
+  position: relative;
+  color: #dbdbdb;
+}
+
+.profile-hall .profile-layout--omori .frame-choice[aria-pressed='true'] {
+  --plate: url('../assets/profile/omori/plate-open.png');
+  color: #ffffff;
+}
+
+.profile-layout--omori .frame-choice[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  top: calc(-5 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background: url('../assets/profile/omori/gem.png') 0 0 / 100% 100% no-repeat;
+}
+
+.profile-layout--omori .frame-picker { margin-top: 16px; }
+.profile-layout--omori .frame-picker-options { gap: 14px; }
+.profile-layout--omori .frame-choice-status { color: #afafaf; }
+
+.profile-layout--omori .frame-choice[aria-pressed='true'] .frame-choice-status,
+.profile-layout--omori a.frame-choice .frame-choice-status { color: #ffffff; }
+
+.profile-hall .profile-layout--omori .frame-picker h3,
+.profile-hall .profile-layout--omori .inventory-summary,
+.profile-hall .profile-layout--omori .profile-achievements-details,
+.profile-hall .profile-layout--omori .profile-achievements-details span { color: #ffffff; }
+
+.profile-layout--omori { margin-top: 22px; }
+
+.profile-layout--omori .profile-xp-details { color: #c2c2c2; }
+
+.profile-layout--omori .profile-study-set-card::after { filter: grayscale(1); }
+.profile-hall .profile-layout--omori .profile-achievement-card::before { display: none; }
+.profile-layout--omori :is(.profile-alcove-glow, .profile-alcove-flame) { display: none; }
+
+.profile-hall .profile-layout--omori :is(.profile-tab[aria-selected='true'], .frame-choice[aria-pressed='true'])::before {
+  background-image: url('../assets/profile/omori/gem.png');
+}
+
+.profile-hall .profile-layout--omori :is(.profile-stat-label, .profile-xp-total, .profile-join-date) { color: #c3c3c3; }
+.profile-hall .profile-layout--omori .profile-information h2 { color: #ffffff; }
+
+html[data-frame='omori'] .profile-hall { background: #e8e8e8; }
+html[data-frame='omori'] .profile-hall-wall { display: none; }
+
+html[data-frame='omori'] .profile-hall::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: calc(16 * var(--u));
+  left: 0;
+  height: 132px;
+  background: url('../assets/theme/omori/doodles.png') 50% 0 / 576px 396px repeat-x;
+  animation: omori-doodles 1.2s steps(3) infinite;
+  pointer-events: none;
+}

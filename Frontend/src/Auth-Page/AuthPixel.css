@@ -1,30 +1,263 @@
 /* Login, confirm email and reset password pages. Built on the pixel-* classes. */
 
+.theme-purp:has(> .auth-pixel) {
+  display: flex;
+  flex-direction: column;
+}
+
 .auth-pixel {
+  --u: 3px;
+  --card-half: 230px;
+  --side: calc(50% - var(--card-half) - 46 * var(--u));
+  position: relative;
+  isolation: isolate;
   display: grid;
+  flex: 1 0 auto;
   place-items: center;
-  min-height: calc(100svh - 120px);
-  padding: 32px 16px 64px;
+  min-height: calc(100svh - 68px);
+  padding: calc(7 * var(--u)) 16px calc(29 * var(--u));
   box-sizing: border-box;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #07051a, rgba(7, 5, 26, 0.6) calc(14 * var(--u)), rgba(7, 5, 26, 0) calc(46 * var(--u))),
+    linear-gradient(90deg, rgba(7, 5, 26, 0.85), rgba(7, 5, 26, 0) 22%, rgba(7, 5, 26, 0) 78%, rgba(7, 5, 26, 0.85)),
+    url('../assets/team-hall/wall.png') repeat 50% 0 / calc(52 * var(--u)) calc(24 * var(--u)),
+    #0d0a23;
+  image-rendering: pixelated;
+}
+
+.auth-room {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+:where(.auth-room > span, .auth-sprite-art) {
+  position: absolute;
+  display: block;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.auth-web {
+  top: 0;
+  width: calc(32 * var(--u));
+  height: calc(34 * var(--u));
+  background-image: url('../assets/dungeon/cobweb.png');
+}
+
+.auth-web--left {
+  left: 0;
+}
+
+.auth-web--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.auth-banner {
+  top: calc(4 * var(--u));
+  left: calc(var(--side) / 2 - 17.5 * var(--u));
+  width: calc(35 * var(--u));
+  height: calc(70 * var(--u));
+  background-image: url('../assets/auth/banner.png');
+}
+
+.auth-banner--right {
+  right: calc(var(--side) / 2 - 17.5 * var(--u));
+  left: auto;
+}
+
+.auth-pillar {
+  top: 0;
+  bottom: calc(22 * var(--u));
+  left: max(calc(3 * var(--u)), var(--side));
+  width: calc(30 * var(--u));
+  background:
+    url('../assets/auth/pillar-cap.png') 50% 0 / calc(30 * var(--u)) calc(16 * var(--u)) no-repeat,
+    url('../assets/auth/pillar-base.png') 50% 100% / calc(30 * var(--u)) calc(14 * var(--u)) no-repeat,
+    url('../assets/auth/pillar-shaft.png') 50% 0 / calc(22 * var(--u)) calc(24 * var(--u)) repeat-y;
+}
+
+.auth-pillar--right {
+  right: max(calc(3 * var(--u)), var(--side));
+  left: auto;
+}
+
+.auth-torch {
+  position: absolute;
+  top: 34%;
+  left: calc(10.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(14 * var(--u));
+}
+
+.auth-torch-glow {
+  top: calc(-54 * var(--u));
+  left: calc(-44 * var(--u));
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  background-image: url('../assets/team-hall/light.png');
+  mix-blend-mode: screen;
+  animation: auth-flicker 1.7s step-end infinite;
+}
+
+.auth-torch-sconce {
+  inset: 0;
+  background-image: url('../assets/team-hall/sconce.png');
+}
+
+.auth-torch-flame {
+  top: calc(-13 * var(--u));
+  left: 0;
+  width: calc(9 * var(--u));
+  height: calc(15 * var(--u));
+  background-image: url('../assets/dungeon/torch-flame.png');
+  background-size: auto 100%;
+  animation: auth-torch 0.56s steps(4) infinite;
+}
+
+.auth-pillar--right .auth-torch-flame {
+  animation-delay: -0.29s;
+}
+
+.auth-pillar--right .auth-torch-glow {
+  animation-delay: -0.8s;
+}
+
+.auth-floor {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(26 * var(--u));
+  background:
+    linear-gradient(90deg, rgba(7, 5, 26, 0.8), rgba(7, 5, 26, 0) 22%, rgba(7, 5, 26, 0) 78%, rgba(7, 5, 26, 0.8)),
+    linear-gradient(180deg, rgba(7, 5, 26, 0) 60%, rgba(7, 5, 26, 0.5)),
+    url('../assets/auth/floor.png') 50% 0 / calc(48 * var(--u)) calc(26 * var(--u)) repeat-x;
+}
+
+.auth-floor::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: calc(14 * var(--u));
+  background: linear-gradient(180deg, rgba(7, 5, 26, 0), rgba(7, 5, 26, 0.6));
+}
+
+.auth-prop {
+  bottom: calc(10 * var(--u));
+}
+
+.auth-prop--chest {
+  left: max(calc(1 * var(--u)), calc(var(--side) - 49 * var(--u)));
+  width: calc(45 * var(--u));
+  height: calc(20 * var(--u));
+  background-image: url('../assets/auth/chest.png');
+}
+
+.auth-prop--potion {
+  left: calc(var(--side) - 66 * var(--u));
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  background-image: url('../assets/auth/potion.png');
+}
+
+.auth-prop--skull {
+  right: max(calc(1 * var(--u)), calc(var(--side) - 33 * var(--u)));
+  width: calc(28 * var(--u));
+  height: calc(14 * var(--u));
+  background-image: url('../assets/auth/skull.png');
+}
+
+.auth-prop--books {
+  right: calc(var(--side) - 57 * var(--u));
+  width: calc(24 * var(--u));
+  height: calc(14 * var(--u));
+  background-image: url('../assets/auth/books.png');
+}
+
+.auth-mote {
+  bottom: calc(26 * var(--u));
+  left: calc(var(--x) * 1%);
+  width: var(--u);
+  height: var(--u);
+  background: #b48cff;
+  opacity: 0;
+  animation: auth-drift 9s steps(90) var(--delay) infinite;
+}
+
+.auth-mote:nth-child(odd) {
+  background: #ffd23f;
 }
 
 .auth-pixel .auth-card {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 16px;
   width: 100%;
-  max-width: 440px;
-  padding: 28px 24px 32px;
+  max-width: calc(2 * var(--card-half));
+  padding: calc(8 * var(--u) + 20px) calc(8 * var(--u) + 18px) calc(8 * var(--u) + 22px);
   box-sizing: border-box;
   text-align: center;
+  background:
+    linear-gradient(180deg, rgba(180, 140, 255, 0.1), rgba(180, 140, 255, 0) 28%, rgba(7, 5, 26, 0) 60%, rgba(7, 5, 26, 0.45)),
+    url('../assets/auth/slate.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #181233;
+  box-shadow: calc(3 * var(--u)) calc(4 * var(--u)) 0 rgba(7, 5, 26, 0.65);
+  image-rendering: pixelated;
 }
 
-.auth-pixel .auth-sprite {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto;
-  filter: drop-shadow(4px 4px 0 var(--px-shadow));
+.auth-pixel .auth-card::before,
+.auth-pixel .auth-card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.auth-pixel .auth-card::before {
+  inset: 0;
+  background:
+    url('../assets/auth/frame-left.png') 0 0 / calc(8 * var(--u)) calc(48 * var(--u)) repeat-y,
+    url('../assets/auth/frame-right.png') 100% 0 / calc(8 * var(--u)) calc(48 * var(--u)) repeat-y,
+    url('../assets/auth/frame-top.png') 0 0 / calc(48 * var(--u)) calc(8 * var(--u)) repeat-x,
+    url('../assets/auth/frame-bottom.png') 0 100% / calc(48 * var(--u)) calc(8 * var(--u)) repeat-x;
+}
+
+.auth-pixel .auth-card::after {
+  inset: calc(-2 * var(--u));
+  background:
+    url('../assets/auth/bracket-tl.png') 0 0 / calc(16 * var(--u)) calc(16 * var(--u)) no-repeat,
+    url('../assets/auth/bracket-tr.png') 100% 0 / calc(16 * var(--u)) calc(16 * var(--u)) no-repeat,
+    url('../assets/auth/bracket-bl.png') 0 100% / calc(16 * var(--u)) calc(16 * var(--u)) no-repeat,
+    url('../assets/auth/bracket-br.png') 100% 100% / calc(16 * var(--u)) calc(16 * var(--u)) no-repeat;
+}
+
+.auth-pixel .auth-card .auth-title {
+  align-self: center;
+  width: max-content;
+  height: calc(16 * var(--u));
+  margin: 0 0 calc(-1 * var(--u));
+  padding: 0 calc(20 * var(--u)) calc(4 * var(--u));
+  box-sizing: border-box;
+  color: var(--px-ink);
+  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
+  line-height: calc(12 * var(--u));
+  white-space: nowrap;
+  text-shadow: 0 var(--u) 0 #1e0f33;
+  background:
+    url('../assets/auth/ribbon-left.png') 0 0 / calc(20 * var(--u)) calc(16 * var(--u)) no-repeat,
+    url('../assets/auth/ribbon-right.png') 100% 0 / calc(20 * var(--u)) calc(16 * var(--u)) no-repeat,
+    url('../assets/auth/ribbon-mid.png') 0 0 / calc(8 * var(--u)) calc(16 * var(--u)) repeat-x;
+  background-clip: border-box, border-box, content-box;
+  background-origin: padding-box, padding-box, content-box;
+  image-rendering: pixelated;
 }
 
 .auth-pixel .auth-card h1:focus {
@@ -54,23 +287,23 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-family: var(--font-body);
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
   color: var(--px-ink);
 }
 
 /* Inputs and notices use the rounded pixel corners (.px-round in
    StudyQuest-pixel.css), so their colours are --r-* properties. */
 .auth-pixel .auth-input {
-  --r-fill: var(--px-bg-deep);
-  --r-line: var(--px-border);
+  --r-fill: #0d0a23;
+  --r-line: #4b3b6c;
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
   box-sizing: border-box;
   border-radius: 0;
-  box-shadow: inset 3px 3px 0 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset var(--u) var(--u) 0 0 rgba(0, 0, 0, 0.5), inset 0 calc(-1 * var(--u)) 0 0 rgba(122, 102, 153, 0.18);
   color: var(--px-ink);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -78,11 +311,11 @@
 
 .auth-pixel .auth-input::placeholder {
   color: var(--px-muted);
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .auth-pixel .auth-input:hover {
-  --r-line: var(--px-border-bright);
+  --r-line: #7a6699;
 }
 
 /* An outline would be cut off by the corners; the border turns gold. */
@@ -94,6 +327,7 @@
 .auth-pixel .auth-hint {
   font-family: var(--font-body);
   font-size: 0.875rem;
+  letter-spacing: 0;
   color: var(--px-muted);
 }
 
@@ -151,6 +385,15 @@
   width: 100%;
 }
 
+.auth-pixel .auth-form .pixel-btn--gold::before {
+  content: '';
+  flex: none;
+  width: calc(15 * var(--u));
+  height: calc(7 * var(--u));
+  background: url('../assets/auth/key.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
 .auth-pixel .pixel-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -164,10 +407,11 @@
 }
 
 .auth-pixel .auth-mode {
-  --r-fill: var(--px-bg-deep);
-  --r-line: var(--px-border);
+  --r-fill: #1d1631;
+  --r-line: #4b3b6c;
   min-height: 44px;
   padding: 8px 12px;
+  box-shadow: inset 0 calc(-1 * var(--u)) 0 0 rgba(0, 0, 0, 0.4);
   color: var(--px-muted);
   font-family: var(--font-pixel);
   font-size: 1rem;
@@ -175,14 +419,16 @@
 }
 
 .auth-pixel .auth-mode:hover {
-  --r-fill: var(--px-surface-raised);
+  --r-fill: #2a2045;
   color: var(--px-ink);
 }
 
 .auth-pixel .auth-mode[aria-pressed='true'] {
-  --r-fill: var(--px-border);
-  --r-line: var(--px-border-bright);
+  --r-fill: #6a3a94;
+  --r-line: #b48cff;
+  box-shadow: inset 0 var(--u) 0 0 rgba(255, 255, 255, 0.16), inset 0 calc(-1 * var(--u)) 0 0 rgba(30, 15, 51, 0.6);
   color: var(--px-ink);
+  text-shadow: 0 2px 0 #2e1a52;
 }
 
 .auth-pixel .auth-mode:focus-visible {
@@ -238,6 +484,7 @@
   font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 700;
+  letter-spacing: 0;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -253,12 +500,78 @@
   outline-offset: 2px;
 }
 
+@keyframes auth-flicker {
+  0% { opacity: 0.85; }
+  20% { opacity: 1; }
+  35% { opacity: 0.75; }
+  55% { opacity: 0.95; }
+  75% { opacity: 0.8; }
+}
+
+@keyframes auth-torch {
+  to {
+    background-position-x: calc(-36 * var(--u));
+  }
+}
+
+@keyframes auth-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  70% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(8 * var(--u)), calc(-90 * var(--u)));
+  }
+}
+
+@media (max-width: 1099px) {
+  .auth-banner,
+  .auth-prop--potion,
+  .auth-prop--books {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .auth-pillar {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-pixel {
+    padding-bottom: calc(36 * var(--u));
+  }
+}
+
 @media (max-width: 380px) {
   .auth-pixel {
-    padding: 24px 12px 48px;
+    --u: 2px;
+    padding: calc(7 * var(--u)) 12px calc(36 * var(--u));
   }
 
   .auth-pixel .auth-card {
-    padding: 24px 16px 28px;
+    padding: calc(8 * var(--u) + 10px) calc(8 * var(--u) + 10px) calc(8 * var(--u) + 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-torch-glow,
+  .auth-torch-flame {
+    animation: none;
+  }
+
+  .auth-mote {
+    display: none;
   }
 }

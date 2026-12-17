@@ -1,6 +1,6 @@
 import { useId } from 'react'
-import { avatarBackground, isAvatarSet } from '../lib/avatarOptions.js'
-import { AvatarLayers } from './PixelAvatar.jsx'
+import { avatarBackground, isAvatarSet, risesAboveHead } from '../lib/avatarOptions.js'
+import { AvatarLayers, HatLayer } from './PixelAvatar.jsx'
 import './ProfilePicture.css'
 
 const GRID = 24
@@ -69,6 +69,8 @@ export default function ProfilePicture({
   const clipId = `pfp-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const background = avatarBackground(avatar)
   const showAvatar = isAvatarSet(avatar)
+  const popsOut = showAvatar && risesAboveHead(equipped?.hat)
+  const worn = popsOut ? { ...equipped, hat: undefined } : equipped
   const classes = ['profile-picture', className].filter(Boolean).join(' ')
 
   return (
@@ -95,10 +97,11 @@ export default function ProfilePicture({
         <g className="profile-picture-shade">{cells(SHADE)}</g>
         {showAvatar && (
           <g clipPath={`url(#${clipId})`}>
-            <AvatarLayers avatar={avatar} equipped={equipped} />
+            <AvatarLayers avatar={avatar} equipped={worn} />
           </g>
         )}
         <g className="profile-picture-ring">{cells(RING)}</g>
+        {popsOut && <HatLayer hat={equipped.hat} />}
       </svg>
       {!showAvatar && (
         <span className="profile-picture-initial">{name.charAt(0).toUpperCase()}</span>

@@ -202,6 +202,10 @@ export function getLayerTones(raw) {
   }
 }
 
+const RISES_ABOVE_HEAD = new Set(['head/angel-halo', 'head/demon-horns'])
+
+export const risesAboveHead = (hat) => RISES_ABOVE_HEAD.has(hat)
+
 // Swaps the fill of each <g data-tone="..." fill="#..."> found in tones.
 export function recolorSvg(svg, tones) {
   if (!tones) return svg

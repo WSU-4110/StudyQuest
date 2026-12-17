@@ -230,6 +230,9 @@
 /* No frame: the sprite stands on the card like the scholar in the banner. */
 .player-card-avatar .avatar {
   display: block;
+  margin-top: 8px;
+  overflow: visible;
+  clip-path: inset(-24px -3px -3px 0);
   filter: drop-shadow(3px 3px 0 var(--px-shadow));
 }
 
@@ -838,10 +841,8 @@
   align-items: start;
 }
 
-/* HeroSection.css styles these lists for the home page's grid; undo its grid
-   areas and rounded rows here. */
+/* FriendsPanels.css gives these lists rounded rows; restyle them here. */
 .dashboard .dashboard-friends-panel {
-  grid-area: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
