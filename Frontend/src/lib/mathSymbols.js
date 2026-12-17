@@ -5,7 +5,7 @@ export const SYMBOL_GROUPS = [
     label: 'Operators',
     symbols: ['×', '÷', '±', '·', '√', '∛', '≠', '≈', '≤', '≥', '∞', '°', '½', '¼', '¾', '∑', '∫', '∂', '→', '∠', '⊥', '∥', '∈', '∪', '∩'],
   },
-  { label: 'Greek', symbols: ['α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'π', 'σ', 'φ', 'ω', 'Δ', 'Σ', 'Ω'] },
+  { label: 'Greek', symbols: ['α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'π', 'σ', 'φ', 'ω', 'Δ', 'Θ', 'Π', 'Σ', 'Ω'] },
 ]
 
 // value with text put in place of the selection from start to end.

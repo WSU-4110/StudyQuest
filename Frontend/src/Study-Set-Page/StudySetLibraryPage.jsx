@@ -1,28 +1,68 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { useStudySets } from './StudySetContext.jsx'
-import { useState } from 'react'
-import { visibilityLabel } from '../lib/studySets.js'
+import { formatCount, visibilityLabel } from '../lib/studySets.js'
+import {
+  browseSets,
+  DEFAULT_LIBRARY_SORT,
+  formatAgo,
+  lastEdited,
+  LIBRARY_SORTS,
+} from '../lib/studySetBrowse.js'
 import BookIcon from './BookIcon.jsx'
 import './StudySetLibraryPage.css'
+
+const SORT_KEY = 'studyquest.librarySort'
+
+function loadSort() {
+  try {
+    const saved = localStorage.getItem(SORT_KEY)
+    return LIBRARY_SORTS.some((option) => option.value === saved)
+      ? saved
+      : DEFAULT_LIBRARY_SORT
+  } catch {
+    return DEFAULT_LIBRARY_SORT
+  }
+}
+
+function isTyping(target) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  )
+}
 
 function StudySetLibraryPage() {
   const { session } = useAuth()
   const { studySets, removeStudySet, loading, error, isPersisted } =
     useStudySets()
 
-  const [searchText, setSearchText] = useState('')
-  const [searchTerm, setSearchTerm] = useState('')
+  const searchRef = useRef(null)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState(loadSort)
 
-  const filterSets = studySets.filter((set) =>
-    set.title.toLowerCase().includes(searchTerm.trim().toLowerCase())
-  )
-  function handleSearch() {
-    setSearchTerm(searchText)
-  }
-  function handleClear() {
-    setSearchText('')
-    setSearchTerm('')
+  const shownSets = browseSets(studySets, { query, sort })
+  const searching = query.trim() !== ''
+
+  // "/" jumps to the search box, as on many sites.
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || isTyping(event.target)) return
+      event.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  function changeSort(value) {
+    setSort(value)
+    try {
+      localStorage.setItem(SORT_KEY, value)
+    } catch {
+      /* the choice just won't be remembered */
+    }
   }
 
   function handleDelete(event, id, title) {
@@ -62,29 +102,57 @@ function StudySetLibraryPage() {
       {loading ? (
         <p className="library-sync-note">Loading your study sets…</p>
       ) : null}
-      
-      <div className="search-container">
-        <input
-          type="text"
-          aria-label="Search study sets"
-          placeholder="Search study sets…"
-          className="search-input px-round"
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          onKeyDown={(e) => { 
-            if (e.key === 'Enter') handleSearch() }}
-        />
-        <button className="searchbar-button pixel-btn" onClick={handleSearch}>
-          Search
-        </button>
-        {searchTerm || searchText ? (
-          <button className="searchbar-button pixel-btn pixel-btn--ghost" onClick={handleClear}>
-            Clear
-          </button>
-        ) : null}
-      </div>
 
-    
+      {studySets.length > 0 ? (
+        <div className="library-toolbar">
+          <div className="search-container">
+            <input
+              ref={searchRef}
+              type="text"
+              aria-label="Search study sets"
+              aria-describedby="library-search-hint"
+              placeholder="Search by title, subject or tag"
+              className="search-input px-round"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setQuery('')
+              }}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="searchbar-button pixel-btn pixel-btn--ghost"
+                onClick={() => {
+                  setQuery('')
+                  searchRef.current?.focus()
+                }}
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+          <label className="library-sort">
+            Sort
+            <select value={sort} onChange={(e) => changeSort(e.target.value)}>
+              {LIBRARY_SORTS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
+
+      {studySets.length > 0 ? (
+        <p id="library-search-hint" className="library-count" aria-live="polite">
+          {searching
+            ? `${shownSets.length} of ${formatCount(studySets.length, 'set')} match`
+            : formatCount(studySets.length, 'set')}
+          <span className="library-shortcut"> · Press / to search</span>
+        </p>
+      ) : null}
 
       {!loading && studySets.length === 0 ? (
         <div className="empty-state pixel-panel">
@@ -95,50 +163,83 @@ function StudySetLibraryPage() {
         </div>
       ) : null}
 
-      {!loading && studySets.length > 0 && filterSets.length === 0 ? (
+      {!loading && studySets.length > 0 && shownSets.length === 0 ? (
         <div className="empty-state pixel-panel">
-          <p>No study sets match your search.</p>
+          <p>No study sets match “{query.trim()}”.</p>
+          <button
+            type="button"
+            className="pixel-btn pixel-btn--ghost"
+            onClick={() => setQuery('')}
+          >
+            Show all sets
+          </button>
         </div>
       ) : null}
 
-      {!loading && studySets.length > 0 ? (
+      {!loading && shownSets.length > 0 ? (
         <ul className="study-set-list">
-          {filterSets.map((set, index) => (
-            <li key={set.id} className="study-set-item px-round px-round--drop">
-              <Link className="study-set-main" to={`/studysets/${set.id}`}>
-                <span className="study-set-icon" aria-hidden="true">
-                  <BookIcon index={index} />
-                </span>
-                <div className="study-set-text">
-                  <h2>{set.title}</h2>
-                  <p>
-                    {set.cards.length}{' '}
-                    {set.cards.length === 1 ? 'card' : 'cards'}
-                    {set.subject ? ` · ${set.subject}` : ''}
-                    {session ? (
-                      <span
-                        className={`visibility-badge visibility-${set.visibility ?? 'private'}`}
-                      >
-                        {visibilityLabel(set.visibility)}
-                      </span>
+          {shownSets.map((set, index) => {
+            const edited = formatAgo(lastEdited(set))
+            return (
+              <li key={set.id} className="study-set-item px-round px-round--drop">
+                <Link className="study-set-main" to={`/studysets/${set.id}`}>
+                  <span className="study-set-icon" aria-hidden="true">
+                    <BookIcon index={index} />
+                  </span>
+                  <div className="study-set-text">
+                    <h2>{set.title}</h2>
+                    <p>
+                      {formatCount(set.cards.length, 'card')}
+                      {set.subject ? ` · ${set.subject}` : ''}
+                      {edited ? ` · Edited ${edited}` : ''}
+                      {session ? (
+                        <span
+                          className={`visibility-badge visibility-${set.visibility ?? 'private'}`}
+                        >
+                          {visibilityLabel(set.visibility)}
+                        </span>
+                      ) : null}
+                    </p>
+                    {set.tags?.length ? (
+                      <ul className="set-tags" aria-label="Tags">
+                        {set.tags.map((tag) => (
+                          <li key={tag} className="set-tag">
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
                     ) : null}
-                  </p>
-                </div>
-              </Link>
-              <div className="item-actions">
-                <Link className="edit-btn pixel-btn pixel-btn--ghost" to={`/studysets/${set.id}/edit`}>
-                  Edit
+                  </div>
                 </Link>
-                <button
-                  type="button"
-                  className="delete-btn pixel-btn pixel-btn--ghost"
-                  onClick={(event) => handleDelete(event, set.id, set.title)}
-                >
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
+                <div className="item-actions">
+                  {set.cards.length > 0 ? (
+                    <Link
+                      className="quiz-btn pixel-btn pixel-btn--ghost"
+                      to={`/studysets/${set.id}/quiz`}
+                      aria-label={`Practice quiz: ${set.title}`}
+                    >
+                      Quiz
+                    </Link>
+                  ) : null}
+                  <Link
+                    className="edit-btn pixel-btn pixel-btn--ghost"
+                    to={`/studysets/${set.id}/edit`}
+                    aria-label={`Edit ${set.title}`}
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    className="delete-btn pixel-btn pixel-btn--ghost"
+                    aria-label={`Delete ${set.title}`}
+                    onClick={(event) => handleDelete(event, set.id, set.title)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       ) : null}
     </main>

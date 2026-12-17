@@ -39,14 +39,14 @@
 }
 
 .study-set-detail .card-count {
-  margin: 0 0 20px;
+  margin: 0 0 6px;
   color: var(--px-muted);
   font-family: var(--font-pixel);
   font-size: 0.85rem;
 }
 
 .study-set-detail .practice-quiz-link {
-  margin-bottom: 32px;
+  margin: 12px 0 32px;
 }
 
 .study-set-detail .section-heading {
@@ -224,4 +224,104 @@ a.game-tile:focus-visible {
 
 .study-set-detail .detail-fields .question-image {
   margin-bottom: 8px;
+}
+
+.study-set-detail .card-types {
+  margin: 0 0 8px;
+  color: var(--px-muted);
+  font-size: 0.85rem;
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-tags li {
+  padding: 1px 6px;
+  border: 2px solid var(--px-border);
+  color: var(--px-muted);
+  font-size: 0.75rem;
+}
+
+.detail-cards-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.detail-cards-head .section-heading {
+  margin: 0;
+}
+
+.detail-cards-tools {
+  display: flex;
+  flex: 1 1 320px;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.study-set-detail .card-search {
+  --r-fill: var(--px-bg-deep);
+  --r-line: var(--px-border);
+  flex: 1;
+  max-width: 280px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  color: var(--px-ink);
+  font: inherit;
+}
+
+.study-set-detail .card-search:focus-visible {
+  --r-line: var(--px-gold);
+  outline: none;
+}
+
+.study-set-detail .hide-answers-btn {
+  min-height: 40px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.study-set-detail .hide-answers-btn[aria-pressed='true'] {
+  border-color: var(--px-gold);
+  color: var(--px-gold);
+}
+
+.study-set-detail .detail-cards-count,
+.study-set-detail .detail-cards-empty {
+  margin: 0 0 14px;
+  color: var(--px-muted);
+  font-size: 0.85rem;
+}
+
+.study-set-detail .link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--px-gold);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hidden-answer {
+  display: flex;
+  align-items: center;
+}
+
+.hidden-answer .pixel-btn {
+  min-height: 38px;
+  padding: 4px 14px;
+  font-size: 0.9rem;
 }
