@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.grade-answers]
 verify_jwt = true
+
+[functions.generate-questions]
+verify_jwt = true
