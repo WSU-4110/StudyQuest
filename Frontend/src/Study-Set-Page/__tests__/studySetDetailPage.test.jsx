@@ -113,6 +113,37 @@ describe('Study set detail page', () => {
     expect(screen.queryAllByRole('button', { name: /^Show answer for card/ })).toHaveLength(0)
   })
 
+  it('lists the practice modes above the games', () => {
+    renderDetail()
+
+    const practice = screen.getByRole('region', { name: 'Practice' })
+    const links = within(practice).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/studysets/s1/quiz',
+      '/studysets/s1/flashcards',
+      '/studysets/s1/practice',
+    ])
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Practice Quiz',
+      'Flashcards',
+      'Free Practice',
+    ])
+
+    const games = screen.getByRole('heading', { name: 'Games' })
+    expect(
+      practice.compareDocumentPosition(games) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('greys out practice when no card can be practiced', () => {
+    studySet = { ...studySet, cards: [{ type: 'short_answer', question: 'Blank?', answer: '' }] }
+    renderDetail()
+
+    const practice = screen.getByRole('region', { name: 'Practice' })
+    expect(within(practice).queryAllByRole('link')).toHaveLength(0)
+    expect(within(practice).getByText('Flashcards')).toBeInTheDocument()
+  })
+
   it('leaves out the card tools when the set has no cards', () => {
     studySet = { ...studySet, cards: [] }
     renderDetail()

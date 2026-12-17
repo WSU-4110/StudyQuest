@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { toQuestions } from '../Game-Page/gameEngine.js'
 import { GAME_MODES, getEligibleCards } from '../Game-Page/gameModes.js'
+import { PRACTICE_MODES } from '../Practice-Page/practiceModes.js'
 import { useStudySet, useStudySets } from './StudySetContext.jsx'
 import QuestionImage from '../components/QuestionImage.jsx'
 import MathText from '../components/MathText.jsx'
@@ -72,6 +74,54 @@ function CardAnswer({ card }) {
         <MathText text={card.answer} />
       </p>
     </div>
+  )
+}
+
+function PracticeTiles({ studySet }) {
+  const ready = toQuestions(studySet.cards).length > 0
+
+  return (
+    <section className="practice-tiles-section" aria-labelledby="practice-tiles-heading">
+      <h2 id="practice-tiles-heading" className="section-heading">
+        Practice
+      </h2>
+      <ul className="practice-tiles">
+        {PRACTICE_MODES.map((mode) => {
+          const content = (
+            <>
+              <img
+                className="pixel-icon"
+                src={mode.icon}
+                alt=""
+                width={48}
+                height={48}
+              />
+              <span className="game-tile-name">{mode.name}</span>
+            </>
+          )
+
+          return (
+            <li key={mode.id}>
+              {ready ? (
+                <Link
+                  className="game-tile px-round px-round--drop"
+                  to={`/studysets/${studySet.id}/${mode.path}`}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <span
+                  className="game-tile px-round px-round--drop disabled"
+                  title="Add a question with its answer to practice"
+                >
+                  {content}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 
@@ -293,15 +343,8 @@ function StudySetDetailPage() {
         </ul>
       ) : null}
 
-      {studySet.cards.length > 0 ? (
-        <Link
-          className="practice-quiz-link pixel-btn pixel-btn--gold"
-          to={`/studysets/${studySet.id}/quiz`}
-        >
-          Take practice quiz
-        </Link>
-      ) : null}
-      
+      {studySet.cards.length > 0 ? <PracticeTiles studySet={studySet} /> : null}
+
       {studySet.cards.length > 0 ? <GameTiles studySet={studySet} /> : null}
 
       <CardList key={studySet.id} cards={studySet.cards} />
