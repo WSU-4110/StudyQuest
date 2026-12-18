@@ -111,7 +111,7 @@
   width: min(100%, calc(300 * var(--u)));
   padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u));
   border: calc(10 * var(--u)) solid transparent;
-  border-image: url('../../assets/bounty-board/frame.png') 10 / calc(10 * var(--u)) stretch;
+  border-image: url('../../assets/bounty-board/frame.png') 60 / calc(10 * var(--u)) stretch;
   background:
     radial-gradient(ellipse 70% 80% at 50% 45%, rgba(20, 10, 4, 0) 55%, rgba(20, 10, 4, 0.4)),
     #4e301a url('../../assets/bounty-board/planks.png') repeat 0 0 / calc(64 * var(--u)) calc(32 * var(--u));
