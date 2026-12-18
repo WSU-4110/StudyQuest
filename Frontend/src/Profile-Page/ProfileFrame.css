@@ -22,7 +22,7 @@
 }
 
 .hall-frame--wood {
-  border-image: url('../assets/bounty-board/frame.png') 10 / calc(10 * var(--u)) stretch;
+  border-image: url('../assets/bounty-board/frame.png') 60 / calc(10 * var(--u)) stretch;
   box-shadow: 0 calc(3 * var(--u)) 0 rgba(7, 5, 26, 0.55);
 }
 
@@ -32,7 +32,7 @@
 }
 
 .hall-frame--gothic {
-  border-image: url('../assets/profile/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--gothic::before {
@@ -48,7 +48,7 @@
 }
 
 .hall-frame--royal {
-  border-image: url('../assets/profile/royal/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/royal/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--royal::before {
@@ -64,7 +64,7 @@
 }
 
 .hall-frame--noob {
-  border-image: url('../assets/profile/noob/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/noob/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--noob::before {
@@ -80,27 +80,27 @@
 }
 
 .hall-frame--forest {
-  border-image: url('../assets/profile/forest/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/forest/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--frozen {
-  border-image: url('../assets/profile/frozen/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/frozen/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--sea {
-  border-image: url('../assets/profile/sea/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/sea/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--sakura {
-  border-image: url('../assets/profile/sakura/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/sakura/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--celestial {
-  border-image: url('../assets/profile/celestial/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/celestial/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--apocalyptic {
-  border-image: url('../assets/profile/apocalyptic/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/apocalyptic/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--apocalyptic::before {
@@ -116,7 +116,7 @@
 }
 
 .hall-frame--omori {
-  border-image: url('../assets/profile/omori/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+  border-image: url('../assets/profile/omori/frame.png') 96 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
 }
 
 .hall-frame--omori::before {
