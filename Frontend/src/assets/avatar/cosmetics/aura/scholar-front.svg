@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <g class="aura-wave aura-wave--3">
+    <g data-tone="glyph" fill="#ffffff">
+      <rect x="2" y="11" width="1" height="1"/>
+      <rect x="4" y="11" width="1" height="1"/>
+      <rect x="3" y="12" width="1" height="1"/>
+      <rect x="2" y="13" width="1" height="1"/>
+      <rect x="4" y="13" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--4">
+    <g data-tone="glyph" fill="#ffffff">
+      <rect x="28" y="12" width="1" height="1"/>
+      <rect x="27" y="13" width="1" height="1"/>
+      <rect x="28" y="13" width="1" height="1"/>
+      <rect x="29" y="13" width="1" height="1"/>
+      <rect x="28" y="14" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--1">
+    <g data-tone="glyph" fill="#c9e4ff">
+      <rect x="14" y="0" width="1" height="1"/>
+    </g>
+  </g>
+</svg>

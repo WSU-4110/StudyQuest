@@ -1,0 +1,279 @@
+html[data-frame='sakura'] {
+  --px-bg: #1d0e16;
+  --px-bg-deep: #170b12;
+  --px-surface: #25131c;
+  --px-surface-raised: #301926;
+  --px-border: #573447;
+  --px-border-bright: #a07a88;
+  --px-ink: #f2e3e4;
+  --px-muted: #cfb1b9;
+  --px-shadow: #2e0b19;
+  --site-muted: #cfb1b9;
+  --title-light: #f2e3e4;
+  --title-dark: #a17b89;
+  --title-edge: #82244a;
+  --title-welcome: #ffc3d7;
+  --px-gold: #ffc3d7;
+  --px-gold-hover: #ffd6e4;
+  --px-gold-ink: #4b132a;
+
+  --bg-page: #1d0e16;
+  --bg-surface: #25131c;
+  --bg-card: rgba(88, 53, 72, 0.2);
+  --bg-card-hover: rgba(88, 53, 72, 0.3);
+  --bg-glass: rgba(88, 53, 72, 0.14);
+  --text-heading: #f1e1e2;
+  --text-body: #f2e3e4;
+  --purp-main: #ab3463;
+  --purp-highlight: #f2e3e4;
+  --purp-dark: #82244a;
+  --purp-hover: #d84c81;
+  --border-solid: #573447;
+  --border-card: rgba(161, 123, 137, 0.3);
+  --border-soft: rgba(161, 123, 137, 0.25);
+
+  --site-page:
+    linear-gradient(rgba(17, 8, 13, 0.2) 0 0),
+    #1d0e16 url('../assets/profile/sakura/wall.png') 50% 0 / 288px 288px repeat;
+  --site-on: #82244a;
+  --site-on-ink: #f2e3e4;
+  --site-action: #ab3463;
+  --site-action-hover: #c94377;
+  --site-action-ink: #f2e3e4;
+  --site-btn: url('../assets/theme/sakura/btn.png');
+  --site-panel: url('../assets/theme/sakura/panel.png');
+  --site-panel-fill: #25131c;
+  --site-nav: url('../assets/theme/sakura/floor.png') 50% 0 / 144px 48px repeat, #170b12;
+  --site-nav-edge: url('../assets/theme/sakura/nav-edge.png');
+  --site-nav-edge-size: 48px 21px;
+}
+
+html[data-frame='sakura'] .sq-nav-brand { text-shadow: 3px 3px 0 #a3305e; }
+
+html[data-frame='sakura'] .sq-nav-link.active {
+  --r-fill: #82244a;
+  --r-line: #fd9fbf;
+}
+
+html[data-frame='sakura'] .pixel-btn { text-shadow: 1px 1px 0 #2e0b19; }
+
+html[data-frame='sakura'] .pixel-btn:hover:not(:disabled) { --r-fill: #3d2130; }
+
+html[data-frame='sakura'] .pixel-btn--gold {
+  --r-fill: #ab3463;
+  color: #f6eaea;
+}
+
+html[data-frame='sakura'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #c94377; }
+
+html[data-frame='sakura'] .pager { gap: 16px; }
+
+html[data-frame='sakura'] .pager .pixel-btn {
+  --way: url('../assets/profile/sakura/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='sakura'] .pager .pixel-btn:first-child { --way: url('../assets/profile/sakura/arrow-prev.png'); }
+
+html[data-frame='sakura'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/sakura/arrow-hover-next.png'); }
+
+html[data-frame='sakura'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/sakura/arrow-hover-prev.png'); }
+
+html[data-frame='sakura'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/sakura/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='sakura'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/sakura/arrow-focus-prev.png'); }
+
+html[data-frame='sakura'] .pager-count {
+  color: #f1e1e2;
+  text-shadow: 2px 2px 0 #14090f;
+}
+
+html[data-frame='sakura'] .profile-page {
+  --profile-fill: #25131c;
+  --profile-card: #1a0c14;
+  --profile-line: #573447;
+  --profile-line-bright: #a07a88;
+  --profile-drop: #2e0b19;
+}
+
+html[data-frame='sakura'] .profile-hall { background-image: linear-gradient(180deg, rgba(17, 8, 13, 0.75), rgba(17, 8, 13, 0.15) 120px, rgba(17, 8, 13, 0) 75%, rgba(17, 8, 13, 0.55)), url('../assets/theme/sakura/hall.png'); }
+
+html[data-frame='sakura'] .profile-hall-floor { background-image: url('../assets/theme/sakura/floor.png'); }
+
+html[data-frame='sakura'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #82244a; }
+
+html[data-frame='sakura'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: #82244a;
+  --r-line: #fd9fbf;
+}
+
+html[data-frame='sakura'] .match-board {
+  border-image-source: url('../assets/theme/sakura/match/table-frame.png');
+  background-color: #25131c;
+  background-image: url('../assets/theme/sakura/match/table.png');
+}
+
+html[data-frame='sakura'] .match-heading { border-image-source: url('../assets/theme/sakura/match/plaque.png'); }
+
+html[data-frame='sakura'] .quiz-swatch.is-answered {
+  border-color: #fd9fbf;
+  background: #82244a;
+}
+
+html[data-frame='sakura'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/sakura/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(80, 20, 45, 0.5) 0 calc(9 * var(--h)), rgba(80, 20, 45, 0.36) 0 calc(13 * var(--h)), rgba(80, 20, 45, 0.24) 0 calc(17 * var(--h)), rgba(80, 20, 45, 0.12) 0 calc(21 * var(--h)), rgba(80, 20, 45, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/sakura/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #211019;
+}
+
+html[data-frame='sakura'] .shop-shelf {
+  background-image: url('../assets/theme/sakura/shop/shelf-a.png');
+}
+
+html[data-frame='sakura'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/sakura/shop/shelf-b.png');
+}
+
+html[data-frame='sakura'] .shop-window {
+  background-image: url('../assets/theme/sakura/shop/window.png');
+}
+
+html[data-frame='sakura'] .shop-counter {
+  background:
+    url('../assets/theme/sakura/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/sakura/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='sakura'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/sakura/shop/scale.png');
+}
+
+html[data-frame='sakura'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/sakura/shop/ledger.png');
+}
+
+html[data-frame='sakura'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/sakura/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='sakura'] .shop-board::before {
+  background:
+    url('../assets/theme/sakura/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sakura/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sakura/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sakura/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sakura/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/sakura/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/sakura/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/sakura/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='sakura'] .shop-stall {
+  background:
+    url('../assets/theme/sakura/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(80, 20, 45, 0.6) 0 calc(26 * var(--u)), rgba(80, 20, 45, 0.42) 0 calc(31 * var(--u)), rgba(80, 20, 45, 0.26) 0 calc(36 * var(--u)), rgba(80, 20, 45, 0.12) 0 calc(41 * var(--u)), rgba(80, 20, 45, 0) 0 calc(100% - 26 * var(--u)), rgba(80, 20, 45, 0.14) 0 calc(100% - 20 * var(--u)), rgba(80, 20, 45, 0.3) 0 calc(100% - 14 * var(--u)), rgba(80, 20, 45, 0.48) 0),
+    url('../assets/theme/sakura/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #1a0c14;
+}
+
+html[data-frame='sakura'] .shop-stall::before,
+html[data-frame='sakura'] .shop-stall::after {
+  background: url('../assets/theme/sakura/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='sakura'] .shop-awning {
+  background:
+    url('../assets/theme/sakura/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/sakura/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='sakura'] .shop-card {
+  background: url('../assets/theme/sakura/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #1f0f17;
+}
+
+html[data-frame='sakura'] .shop-card::before {
+  background:
+    url('../assets/theme/sakura/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/sakura/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/sakura/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/sakura/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='sakura'] .shop-card::after {
+  background:
+    url('../assets/theme/sakura/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/sakura/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/sakura/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/sakura/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='sakura'] .shop-card-display::after {
+  background: url('../assets/theme/sakura/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='sakura'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/sakura/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='sakura'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #14090f, inset 0 0 0 2px #573447;
+  color: #f1e1e2;
+}
+
+html[data-frame='sakura'] .app-shell {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(0, 0, 0, 0.45)),
+    var(--site-page);
+  image-rendering: pixelated;
+}
+
+html[data-frame='sakura'] .theme-purp {
+  position: relative;
+  background: none;
+}
+
+html[data-frame='sakura'] .theme-purp::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  height: 132px;
+  background: url('../assets/theme/sakura/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: sakura-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+html[data-frame='sakura'] .theme-purp:has(.profile-hall)::before { display: none; }
+
+@keyframes sakura-smoke {
+  to { background-position-y: -3168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-frame='sakura'] :is(.profile-hall, .theme-purp)::before { animation: none; }
+}

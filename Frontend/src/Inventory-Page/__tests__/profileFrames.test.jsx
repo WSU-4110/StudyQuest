@@ -32,6 +32,12 @@ const WOOD = { id: 'frame_wood', name: 'Wooden Frame', slot: 'frame', price: 150
 const GOTHIC = { id: 'frame_gothic', name: 'Gothic Frame', slot: 'frame', price: 500, required_level: 5, rarity: 'epic', asset: 'frame/gothic' }
 const ROYAL = { id: 'frame_royal', name: 'Royal Frame', slot: 'frame', price: 1000, required_level: 8, rarity: 'legendary', asset: 'frame/royal' }
 const NOOB = { id: 'frame_noob', name: 'Noob Frame', slot: 'frame', price: 750, required_level: 6, rarity: 'legendary', asset: 'frame/noob' }
+const APOCALYPTIC = { id: 'frame_apocalyptic', name: 'Apocalyptic Frame', slot: 'frame', price: 900, required_level: 7, rarity: 'legendary', asset: 'frame/apocalyptic' }
+const FROZEN = { id: 'frame_frozen', name: 'Frozen Frame', slot: 'frame', price: 600, required_level: 5, rarity: 'epic', asset: 'frame/frozen' }
+const FOREST = { id: 'frame_forest', name: 'Enchanted Forest Frame', slot: 'frame', price: 550, required_level: 5, rarity: 'epic', asset: 'frame/forest' }
+const SEA = { id: 'frame_sea', name: 'Deep Sea Frame', slot: 'frame', price: 600, required_level: 5, rarity: 'epic', asset: 'frame/sea' }
+const SAKURA = { id: 'frame_sakura', name: 'Sakura Frame', slot: 'frame', price: 600, required_level: 5, rarity: 'epic', asset: 'frame/sakura' }
+const CELESTIAL = { id: 'frame_celestial', name: 'Celestial Frame', slot: 'frame', price: 850, required_level: 7, rarity: 'legendary', asset: 'frame/celestial' }
 const OMORI = { id: 'frame_omori', name: 'Daydream Frame', slot: 'frame', price: 300, required_level: 3, rarity: 'rare', asset: 'frame/omori' }
 
 function show(page) {
@@ -42,7 +48,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   shop.loadInventory.mockResolvedValue([])
   shop.loadEquipped.mockResolvedValue([])
-  shop.loadShopItems.mockResolvedValue([PLAIN, WOOD, GOTHIC, ROYAL, NOOB, OMORI])
+  shop.loadShopItems.mockResolvedValue([PLAIN, WOOD, GOTHIC, ROYAL, NOOB, CELESTIAL, SAKURA, SEA, FOREST, FROZEN, APOCALYPTIC, OMORI])
 })
 
 afterEach(cleanup)
@@ -55,29 +61,29 @@ describe('profile frames', () => {
     expect(frameClass(getFrameByAsset('frame/gothic'))).toContain('hall-frame--gothic')
   })
 
-  it('gives everyone purple and sends them to the shop for the others', async () => {
-    show(<Inventory />)
-    expect(await screen.findByRole('button', { name: /Legacy.*In use/ })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Wooden.*Buy in shop/ })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Gothic.*Buy in shop/ })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Royal.*Buy in shop/ })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Noob.*Buy in shop/ })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Daydream.*Buy in shop/ })).toBeTruthy()
+  it('shows the free purple frame as an inventory card and leaves unowned frames to the shop', async () => {
+    const { container } = show(<Inventory />)
+    expect(await screen.findByRole('button', { name: /Purple \(Legacy\) Frame: in use/ })).toBeTruthy()
+    expect(container.querySelectorAll('.inventory-card')).toHaveLength(1)
+    expect(container.querySelector('.inventory-card .hall-frame--plain')).toBeTruthy()
+    expect(screen.queryByText(/Gothic/)).toBeNull()
   })
 
-  it('switches between owned frames and back to purple', async () => {
+  it('shows owned frames as cards like other cosmetics and switches between them', async () => {
     shop.loadInventory.mockResolvedValue([WOOD, GOTHIC].map((item) => ({ item_id: item.id, shop_items: item })))
     shop.loadEquipped.mockResolvedValue([{ slot: 'frame', item_id: GOTHIC.id, shop_items: GOTHIC }])
-    show(<Inventory />)
-    expect(await screen.findByRole('button', { name: /Gothic.*In use/ })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Wooden.*Owned/ }))
+    const { container } = show(<Inventory />)
+    expect(await screen.findByRole('button', { name: 'Gothic Frame: in use' })).toBeTruthy()
+    expect(container.querySelector('.inventory-card.rarity-epic.is-equipped .hall-frame--gothic')).toBeTruthy()
+    expect(container.querySelector('.inventory-card.rarity-uncommon .hall-frame--wood')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Use Wooden Frame' }))
     await waitFor(() => expect(shop.equipItem).toHaveBeenCalledWith('frame_wood'))
-    await waitFor(() => expect(screen.getByRole('button', { name: /Legacy/ }).disabled).toBe(false))
-    fireEvent.click(screen.getByRole('button', { name: /Legacy/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /Use Purple/ }).disabled).toBe(false))
+    fireEvent.click(screen.getByRole('button', { name: /Use Purple/ }))
     await waitFor(() => expect(shop.unequipSlot).toHaveBeenCalledWith('frame'))
   })
 
-  it('sells the wooden, gothic, royal, noob and daydream frames and leaves the free one out of the shop', async () => {
+  it('sells the wooden, gothic, royal, noob, apocalyptic and daydream frames and leaves the free one out of the shop', async () => {
     const { container } = show(<ShopPage />)
     expect(await screen.findByRole('button', { name: '500 coins' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '150 coins' })).toBeTruthy()
@@ -85,8 +91,66 @@ describe('profile frames', () => {
     expect(container.querySelector('.hall-frame--gothic')).toBeTruthy()
     expect(container.querySelector('.hall-frame--royal')).toBeTruthy()
     expect(container.querySelector('.hall-frame--noob')).toBeTruthy()
+    expect(container.querySelector('.hall-frame--celestial')).toBeTruthy()
+    expect(container.querySelector('.hall-frame--sakura')).toBeTruthy()
+    expect(container.querySelector('.hall-frame--sea')).toBeTruthy()
+    expect(container.querySelector('.hall-frame--forest')).toBeTruthy()
+    expect(container.querySelector('.hall-frame--frozen')).toBeTruthy()
+    expect(container.querySelector('.hall-frame--apocalyptic')).toBeTruthy()
     expect(container.querySelector('.hall-frame--omori')).toBeTruthy()
     expect(screen.queryByText('Purple Frame (Legacy)')).toBeNull()
+  })
+
+  it('starts the inventory on All and filters it by category', async () => {
+    const own = (id, name, slot, asset) => ({ item_id: id, shop_items: { id, name, slot, price: 100, required_level: 1, rarity: 'rare', asset } })
+    shop.loadInventory.mockResolvedValue([
+      own('hat_crown', 'Crown', 'hat', 'head/crown'),
+      own('aura_flame', 'Flame Aura', 'background', 'aura/flame'),
+      own('aura_frost', 'Frost Aura', 'background', 'aura/frost'),
+    ])
+    const { container } = show(<Inventory />)
+
+    const all = await screen.findByRole('button', { name: 'All' })
+    expect(all.getAttribute('aria-pressed')).toBe('true')
+    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(4)
+    expect(screen.queryByRole('button', { name: 'Face' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Auras' }))
+    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(2)
+    expect(container.querySelector('.inventory-grid').textContent).not.toContain('Crown')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hats' }))
+    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(1)
+    expect(container.querySelector('.inventory-grid').textContent).toContain('Crown')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Frames' }))
+    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(1)
+
+    fireEvent.click(all)
+    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(4)
+  })
+
+  it('starts on All and filters the shop by category', async () => {
+    const wings = { id: 'back_angel', name: 'Angel Wings', slot: 'back', price: 400, required_level: 4, rarity: 'epic', asset: 'back/angel-wings' }
+    const aura = { id: 'aura_flame', name: 'Flame Aura', slot: 'background', price: 750, required_level: 6, rarity: 'legendary', asset: 'aura/flame' }
+    shop.loadShopItems.mockResolvedValue([wings, aura, GOTHIC, ROYAL])
+    const { container } = show(<ShopPage />)
+    const names = () => [...container.querySelectorAll('.shop-card h2')].map((heading) => heading.textContent)
+
+    const all = await screen.findByRole('button', { name: 'All' })
+    expect(all.getAttribute('aria-pressed')).toBe('true')
+    expect(names()).toEqual(['Angel Wings', 'Flame Aura', 'Gothic Frame', 'Royal Frame'])
+    expect(screen.queryByRole('button', { name: 'Hats' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Auras' }))
+    expect(names()).toEqual(['Flame Aura'])
+    expect(all.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Frames' }))
+    expect(names()).toEqual(['Gothic Frame', 'Royal Frame'])
+
+    fireEvent.click(all)
+    expect(names()).toHaveLength(4)
   })
 
   it('shows only the item for sale on each shop preview, not what the player is wearing', async () => {

@@ -5,7 +5,7 @@ import PixelAvatar from '../PixelAvatar.jsx'
 afterEach(cleanup)
 
 describe('wing cosmetics', () => {
-  it.each(['back/angel-wings', 'back/demon-wings'])('draws %s behind the body', (asset) => {
+  it.each(['back/angel-wings', 'back/demon-wings', 'back/dark-cape', 'back/jetpack'])('draws %s behind the body', (asset) => {
     const { container } = render(<PixelAvatar equipped={{ back: asset }} />)
 
     const layers = [...container.querySelectorAll('svg.avatar > g')]
@@ -14,7 +14,7 @@ describe('wing cosmetics', () => {
     expect(layers.map((layer) => layer.dataset.layer)).toContain('skin')
   })
 
-  it.each(['back/angel-wings', 'back/demon-wings'])('keeps %s mirrored on both sides', (asset) => {
+  it.each(['back/angel-wings', 'back/demon-wings', 'back/dark-cape', 'back/jetpack'])('keeps %s mirrored on both sides', (asset) => {
     const { container } = render(<PixelAvatar equipped={{ back: asset }} />)
 
     const cells = new Set()

@@ -1,0 +1,279 @@
+html[data-frame='celestial'] {
+  --px-bg: #0c0c21;
+  --px-bg-deep: #09091b;
+  --px-surface: #0f102b;
+  --px-surface-raised: #151639;
+  --px-border: #2a2e63;
+  --px-border-bright: #646cab;
+  --px-ink: #dfe1f3;
+  --px-muted: #a1a7d5;
+  --px-shadow: #12122c;
+  --site-muted: #a1a7d5;
+  --title-light: #e0e2f4;
+  --title-dark: #666eac;
+  --title-edge: #34347b;
+  --title-welcome: #cdcefa;
+  --px-gold: #cdcefa;
+  --px-gold-hover: #dedffc;
+  --px-gold-ink: #1d1d46;
+
+  --bg-page: #0c0c21;
+  --bg-surface: #0f102b;
+  --bg-card: rgba(43, 47, 100, 0.2);
+  --bg-card-hover: rgba(43, 47, 100, 0.3);
+  --bg-glass: rgba(43, 47, 100, 0.14);
+  --text-heading: #dddff2;
+  --text-body: #dfe1f3;
+  --purp-main: #4849a4;
+  --purp-highlight: #dfe1f3;
+  --purp-dark: #34347b;
+  --purp-hover: #6466cb;
+  --border-solid: #2a2e63;
+  --border-card: rgba(102, 110, 172, 0.3);
+  --border-soft: rgba(102, 110, 172, 0.25);
+
+  --site-page:
+    linear-gradient(rgba(7, 7, 20, 0.2) 0 0),
+    #0c0c21 url('../assets/profile/celestial/wall.png') 50% 0 / 288px 288px repeat;
+  --site-on: #34347b;
+  --site-on-ink: #dfe1f3;
+  --site-action: #4849a4;
+  --site-action-hover: #595bbe;
+  --site-action-ink: #dfe1f3;
+  --site-btn: url('../assets/theme/celestial/btn.png');
+  --site-panel: url('../assets/theme/celestial/panel.png');
+  --site-panel-fill: #0f102b;
+  --site-nav: url('../assets/theme/celestial/floor.png') 50% 0 / 144px 48px repeat, #09091b;
+  --site-nav-edge: url('../assets/theme/celestial/nav-edge.png');
+  --site-nav-edge-size: 48px 21px;
+}
+
+html[data-frame='celestial'] .sq-nav-brand { text-shadow: 3px 3px 0 #43449d; }
+
+html[data-frame='celestial'] .sq-nav-link.active {
+  --r-fill: #34347b;
+  --r-line: #aeb0f4;
+}
+
+html[data-frame='celestial'] .pixel-btn { text-shadow: 1px 1px 0 #12122c; }
+
+html[data-frame='celestial'] .pixel-btn:hover:not(:disabled) { --r-fill: #1b1d46; }
+
+html[data-frame='celestial'] .pixel-btn--gold {
+  --r-fill: #4849a4;
+  color: #e9ebf8;
+}
+
+html[data-frame='celestial'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #595bbe; }
+
+html[data-frame='celestial'] .pager { gap: 16px; }
+
+html[data-frame='celestial'] .pager .pixel-btn {
+  --way: url('../assets/profile/celestial/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='celestial'] .pager .pixel-btn:first-child { --way: url('../assets/profile/celestial/arrow-prev.png'); }
+
+html[data-frame='celestial'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/celestial/arrow-hover-next.png'); }
+
+html[data-frame='celestial'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/celestial/arrow-hover-prev.png'); }
+
+html[data-frame='celestial'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/celestial/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='celestial'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/celestial/arrow-focus-prev.png'); }
+
+html[data-frame='celestial'] .pager-count {
+  color: #dddff2;
+  text-shadow: 2px 2px 0 #080817;
+}
+
+html[data-frame='celestial'] .profile-page {
+  --profile-fill: #0f102b;
+  --profile-card: #0a0a1e;
+  --profile-line: #2a2e63;
+  --profile-line-bright: #646cab;
+  --profile-drop: #12122c;
+}
+
+html[data-frame='celestial'] .profile-hall { background-image: linear-gradient(180deg, rgba(7, 7, 20, 0.75), rgba(7, 7, 20, 0.15) 120px, rgba(7, 7, 20, 0) 75%, rgba(7, 7, 20, 0.55)), url('../assets/theme/celestial/hall.png'); }
+
+html[data-frame='celestial'] .profile-hall-floor { background-image: url('../assets/theme/celestial/floor.png'); }
+
+html[data-frame='celestial'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #34347b; }
+
+html[data-frame='celestial'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: #34347b;
+  --r-line: #aeb0f4;
+}
+
+html[data-frame='celestial'] .match-board {
+  border-image-source: url('../assets/theme/celestial/match/table-frame.png');
+  background-color: #0f102b;
+  background-image: url('../assets/theme/celestial/match/table.png');
+}
+
+html[data-frame='celestial'] .match-heading { border-image-source: url('../assets/theme/celestial/match/plaque.png'); }
+
+html[data-frame='celestial'] .quiz-swatch.is-answered {
+  border-color: #aeb0f4;
+  background: #34347b;
+}
+
+html[data-frame='celestial'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/celestial/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(31, 31, 75, 0.5) 0 calc(9 * var(--h)), rgba(31, 31, 75, 0.36) 0 calc(13 * var(--h)), rgba(31, 31, 75, 0.24) 0 calc(17 * var(--h)), rgba(31, 31, 75, 0.12) 0 calc(21 * var(--h)), rgba(31, 31, 75, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/celestial/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #0d0e27;
+}
+
+html[data-frame='celestial'] .shop-shelf {
+  background-image: url('../assets/theme/celestial/shop/shelf-a.png');
+}
+
+html[data-frame='celestial'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/celestial/shop/shelf-b.png');
+}
+
+html[data-frame='celestial'] .shop-window {
+  background-image: url('../assets/theme/celestial/shop/window.png');
+}
+
+html[data-frame='celestial'] .shop-counter {
+  background:
+    url('../assets/theme/celestial/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/celestial/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='celestial'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/celestial/shop/scale.png');
+}
+
+html[data-frame='celestial'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/celestial/shop/ledger.png');
+}
+
+html[data-frame='celestial'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/celestial/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='celestial'] .shop-board::before {
+  background:
+    url('../assets/theme/celestial/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/celestial/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/celestial/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/celestial/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/celestial/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/celestial/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/celestial/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/celestial/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='celestial'] .shop-stall {
+  background:
+    url('../assets/theme/celestial/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(31, 31, 75, 0.6) 0 calc(26 * var(--u)), rgba(31, 31, 75, 0.42) 0 calc(31 * var(--u)), rgba(31, 31, 75, 0.26) 0 calc(36 * var(--u)), rgba(31, 31, 75, 0.12) 0 calc(41 * var(--u)), rgba(31, 31, 75, 0) 0 calc(100% - 26 * var(--u)), rgba(31, 31, 75, 0.14) 0 calc(100% - 20 * var(--u)), rgba(31, 31, 75, 0.3) 0 calc(100% - 14 * var(--u)), rgba(31, 31, 75, 0.48) 0),
+    url('../assets/theme/celestial/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #0a0a1e;
+}
+
+html[data-frame='celestial'] .shop-stall::before,
+html[data-frame='celestial'] .shop-stall::after {
+  background: url('../assets/theme/celestial/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='celestial'] .shop-awning {
+  background:
+    url('../assets/theme/celestial/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/celestial/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='celestial'] .shop-card {
+  background: url('../assets/theme/celestial/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #0c0d24;
+}
+
+html[data-frame='celestial'] .shop-card::before {
+  background:
+    url('../assets/theme/celestial/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/celestial/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/celestial/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/celestial/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='celestial'] .shop-card::after {
+  background:
+    url('../assets/theme/celestial/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/celestial/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/celestial/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/celestial/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='celestial'] .shop-card-display::after {
+  background: url('../assets/theme/celestial/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='celestial'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/celestial/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='celestial'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #080817, inset 0 0 0 2px #2a2e63;
+  color: #dddff2;
+}
+
+html[data-frame='celestial'] .app-shell {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(0, 0, 0, 0.45)),
+    var(--site-page);
+  image-rendering: pixelated;
+}
+
+html[data-frame='celestial'] .theme-purp {
+  position: relative;
+  background: none;
+}
+
+html[data-frame='celestial'] .theme-purp::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  height: 132px;
+  background: url('../assets/theme/celestial/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: celestial-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+html[data-frame='celestial'] .theme-purp:has(.profile-hall)::before { display: none; }
+
+@keyframes celestial-smoke {
+  to { background-position-y: -3168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-frame='celestial'] :is(.profile-hall, .theme-purp)::before { animation: none; }
+}

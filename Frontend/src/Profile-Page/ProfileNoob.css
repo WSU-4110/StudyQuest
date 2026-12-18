@@ -242,7 +242,7 @@ html[data-frame='noob'] .profile-hall::before {
   content: '';
   position: absolute;
   right: 0;
-  bottom: calc(16 * var(--u));
+  bottom: 0;
   left: 0;
   height: 132px;
   background: url('../assets/theme/noob/smoke.png') 50% 0 / 576px 3168px repeat-x;
@@ -252,3 +252,5 @@ html[data-frame='noob'] .profile-hall::before {
 
 .profile-hall .profile-layout--noob :is(.profile-stat-label, .profile-xp-total, .profile-xp-text, .profile-join-date) { color: #b6afbd; }
 .profile-hall .profile-layout--noob .profile-information h2 { color: #f4eefa; }
+
+html[data-frame='noob'] .profile-hall-floor { visibility: hidden; }

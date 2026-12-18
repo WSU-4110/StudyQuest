@@ -96,19 +96,19 @@ html[data-frame='gothic'] {
   --site-nav-edge-size: 48px 21px;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .theme-purp {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .theme-purp {
   background: var(--site-page);
   image-rendering: pixelated;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .sq-nav-shell {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .sq-nav-shell {
   border-bottom: 0;
   background: var(--site-nav);
   box-shadow: none;
   image-rendering: pixelated;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .sq-nav-shell::after {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .sq-nav-shell::after {
   content: '';
   position: absolute;
   top: 100%;
@@ -120,7 +120,7 @@ html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-
   pointer-events: none;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .sq-nav-menu { background: transparent; }
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .sq-nav-menu { background: transparent; }
 html[data-frame='gothic'] .sq-nav-brand { text-shadow: 3px 3px 0 #7a1024; }
 
 html[data-frame='gothic'] .sq-nav-link.active {
@@ -128,14 +128,14 @@ html[data-frame='gothic'] .sq-nav-link.active {
   --r-line: #d03a4c;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .pixel-btn {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .pixel-btn {
   border-image: var(--site-btn) 5 / 15px / 3px stretch;
   box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.07), inset 0 -6px 0 rgba(0, 0, 0, 0.18);
   clip-path: none;
   image-rendering: pixelated;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .pixel-btn:focus-visible {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .pixel-btn:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 3px;
 }
@@ -153,7 +153,7 @@ html[data-frame='gothic'] .pixel-btn--gold {
 
 html[data-frame='gothic'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #b0203a; }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) :is(.pixel-panel, .px-round--drop):not(.hall-frame, .shop-hero, .team-hall-banner, .question-card, .battle-textbox, .match-textbox) {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) :is(.pixel-panel, .px-round--drop):not(.hall-frame, .shop-hero, .team-hall-banner, .question-card, .battle-textbox, .match-textbox) {
   --r-fill: var(--site-panel-fill);
   border-image: var(--site-panel) 7 / 21px / 3px stretch;
   box-shadow: 0 6px 0 3px rgba(0, 0, 0, 0.35);
@@ -208,7 +208,7 @@ html[data-frame='gothic'] .profile-page {
   --profile-drop: #050309;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .profile-hall { background-size: auto, calc(52 * var(--u)) calc(24 * var(--u)); }
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .profile-hall { background-size: auto, calc(52 * var(--u)) calc(24 * var(--u)); }
 html[data-frame='wood'] .profile-hall { background-image: linear-gradient(180deg, rgba(10, 5, 2, 0.75), rgba(10, 5, 2, 0.15) 120px, rgba(10, 5, 2, 0) 75%, rgba(10, 5, 2, 0.55)), url('../assets/theme/wood/hall.png'); }
 html[data-frame='gothic'] .profile-hall { background-image: linear-gradient(180deg, rgba(8, 5, 14, 0.75), rgba(8, 5, 14, 0.15) 120px, rgba(8, 5, 14, 0) 75%, rgba(8, 5, 14, 0.55)), url('../assets/theme/gothic/hall.png'); }
 html[data-frame='wood'] .profile-hall-floor { background-image: url('../assets/theme/wood/floor.png'); }
@@ -268,26 +268,26 @@ html[data-frame='gothic'] .quiz-swatch.is-answered {
   background: #4c0a18;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) :is(.home-search, .home-search-mode, .discover-search-input, .study-set-library .search-input) {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) :is(.home-search, .home-search-mode, .discover-search-input, .study-set-library .search-input) {
   border: 3px solid transparent;
   border-image: var(--site-btn) 5 / 15px / 3px stretch;
   clip-path: none;
   image-rendering: pixelated;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .home-search {
   margin-left: 4px;
   background: var(--px-bg-deep);
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-modes { gap: 12px; }
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .home-search-modes { gap: 12px; }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-input {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .home-search-input {
   border: 0;
   background: none;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-button {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .home-search-button {
   border: 0;
   border-left: 3px solid var(--px-border);
   background: var(--site-action);
@@ -295,19 +295,19 @@ html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-
   font-family: var(--font-pixel);
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-button:hover { background: var(--site-action-hover); }
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .home-search-button:hover { background: var(--site-action-hover); }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-button:focus-visible {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .home-search-button:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: -3px;
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) .home-search-mode[aria-pressed='true'] {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) .home-search-mode[aria-pressed='true'] {
   --r-fill: var(--site-on);
   color: var(--site-on-ink);
 }
 
-html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='omori']) :is(.home-search:has(.home-search-input:focus-visible), .home-search-mode:focus-visible, .discover-search-input:focus-visible, .study-set-library .search-input:focus-visible) {
+html:is([data-frame='wood'], [data-frame='gothic'], [data-frame='royal'], [data-frame='noob'], [data-frame='celestial'], [data-frame='sakura'], [data-frame='sea'], [data-frame='forest'], [data-frame='frozen'], [data-frame='apocalyptic'], [data-frame='omori']) :is(.home-search:has(.home-search-input:focus-visible), .home-search-mode:focus-visible, .discover-search-input:focus-visible, .study-set-library .search-input:focus-visible) {
   outline: 3px solid var(--px-gold);
   outline-offset: 3px;
 }

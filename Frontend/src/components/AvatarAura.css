@@ -1,0 +1,164 @@
+.avatar .aura-glow {
+  animation: aura-glow 2.4s steps(4) infinite alternate;
+}
+
+.avatar .aura-wave {
+  animation: aura-rise 2s steps(5) infinite;
+}
+
+.avatar .aura-wave--2 { animation-delay: -0.5s; }
+.avatar .aura-wave--3 { animation-delay: -1s; }
+.avatar .aura-wave--4 { animation-delay: -1.5s; }
+
+.avatar .aura-twinkle {
+  animation: aura-twinkle 1.6s steps(4) infinite;
+}
+
+.avatar .aura-twinkle--2 { animation-delay: -0.4s; }
+.avatar .aura-twinkle--3 { animation-delay: -0.8s; }
+.avatar .aura-twinkle--4 { animation-delay: -1.2s; }
+
+.avatar .aura-zap {
+  animation: aura-zap 1.2s steps(1) infinite;
+}
+
+.avatar .aura-zap--2 { animation-delay: -0.3s; }
+.avatar .aura-zap--3 { animation-delay: -0.6s; }
+.avatar .aura-zap--4 { animation-delay: -0.9s; }
+
+.avatar .aura-fall {
+  animation: aura-fall 2.4s steps(6) infinite;
+}
+
+.avatar .aura-fall--2 { animation-delay: -0.6s; }
+.avatar .aura-fall--3 { animation-delay: -1.2s; }
+.avatar .aura-fall--4 { animation-delay: -1.8s; }
+
+.avatar .jet-flame {
+  animation: jet-flame 0.3s steps(1) infinite;
+}
+
+.avatar .jet-flame--b {
+  animation-delay: -0.15s;
+}
+
+.avatar .bat-flap {
+  animation: jet-flame 0.5s steps(1) infinite;
+}
+
+.avatar .bat-flap--b {
+  animation-delay: -0.25s;
+}
+
+.avatar .aura-fly {
+  animation: aura-buzz-a 1.6s steps(1) infinite;
+}
+
+.avatar .aura-fly--2 {
+  animation-name: aura-buzz-b;
+  animation-duration: 2s;
+}
+
+.avatar .aura-fly--3 {
+  animation-name: aura-buzz-c;
+  animation-duration: 1.8s;
+}
+
+.avatar .aura-fly-wings {
+  animation: aura-flap 0.2s steps(1) infinite;
+}
+
+.avatar .hat-float {
+  animation: hat-float 1.6s steps(1) infinite;
+}
+
+@keyframes hat-float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(1px); }
+}
+
+@keyframes aura-glow {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+@keyframes aura-twinkle {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+@keyframes aura-zap {
+  0%, 100% { opacity: 0; }
+  10% { opacity: 1; }
+  20% { opacity: 0.3; }
+  30% { opacity: 1; }
+  45% { opacity: 0; }
+}
+
+@keyframes aura-fall {
+  0% { transform: translateY(-2px); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.8; }
+  100% { transform: translateY(4px); opacity: 0; }
+}
+
+@keyframes jet-flame {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes aura-rise {
+  0% { transform: translateY(2px); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.7; }
+  100% { transform: translateY(-3px); opacity: 0; }
+}
+
+@keyframes aura-buzz-a {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(2px, -1px); }
+  33% { transform: translate(3px, 1px); }
+  50% { transform: translate(1px, 2px); }
+  67% { transform: translate(-1px, 1px); }
+  83% { transform: translate(-1px, -1px); }
+}
+
+@keyframes aura-buzz-b {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-2px, 1px); }
+  33% { transform: translate(-3px, -1px); }
+  50% { transform: translate(-1px, -3px); }
+  67% { transform: translate(1px, -2px); }
+  83% { transform: translate(1px, 1px); }
+}
+
+@keyframes aura-buzz-c {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-2px, 0); }
+  33% { transform: translate(-4px, 1px); }
+  50% { transform: translate(-3px, 2px); }
+  67% { transform: translate(-1px, 2px); }
+  83% { transform: translate(1px, 1px); }
+}
+
+@keyframes aura-flap {
+  0% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar .jet-flame,
+  .avatar .bat-flap { animation: none; }
+  .avatar .jet-flame--b,
+  .avatar .bat-flap--b { opacity: 0; }
+  .avatar .aura-glow,
+  .avatar .aura-wave,
+  .avatar .aura-twinkle,
+  .avatar .aura-zap,
+  .avatar .aura-fall,
+  .avatar .aura-fly,
+  .avatar .hat-float,
+  .avatar .aura-fly-wings {
+    animation: none;
+  }
+}
