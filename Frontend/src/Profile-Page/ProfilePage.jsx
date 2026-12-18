@@ -33,6 +33,12 @@ import bookEmblem from '../assets/profile/book-emblem.png'
 import skullEmblem from '../assets/profile/gothic/emblem.png'
 import crownEmblem from '../assets/profile/royal/emblem.png'
 import wraithEmblem from '../assets/profile/noob/emblem.png'
+import moonEmblem from '../assets/profile/celestial/emblem.png'
+import blossomEmblem from '../assets/profile/sakura/emblem.png'
+import shellEmblem from '../assets/profile/sea/emblem.png'
+import acornEmblem from '../assets/profile/forest/emblem.png'
+import frostEmblem from '../assets/profile/frozen/emblem.png'
+import hazardEmblem from '../assets/profile/apocalyptic/emblem.png'
 import catEmblem from '../assets/profile/omori/emblem.png'
 import gamesIcon from '../assets/progress/games-played.svg'
 
@@ -41,10 +47,16 @@ import './ProfileFrame.css'
 import './ProfileGothic.css'
 import './ProfileRoyal.css'
 import './ProfileNoob.css'
+import './ProfileCelestial.css'
+import './ProfileSakura.css'
+import './ProfileSea.css'
+import './ProfileForest.css'
+import './ProfileFrozen.css'
+import './ProfileApocalyptic.css'
 import './ProfileOmori.css'
 import ProfileHall, { Alcove, Shelves, Trophies } from './ProfileHall.jsx'
 
-const EMBLEMS = { gothic: skullEmblem, royal: crownEmblem, noob: wraithEmblem, omori: catEmblem }
+const EMBLEMS = { gothic: skullEmblem, royal: crownEmblem, noob: wraithEmblem, celestial: moonEmblem, sakura: blossomEmblem, sea: shellEmblem, forest: acornEmblem, frozen: frostEmblem, apocalyptic: hazardEmblem, omori: catEmblem }
 
 const ACHIEVEMENT_ICONS = {
   first_steps: quizIcon,

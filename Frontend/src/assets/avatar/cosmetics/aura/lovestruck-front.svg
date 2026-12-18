@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <g class="aura-wave aura-wave--3">
+    <g data-tone="heart" fill="#ff5c93">
+      <rect x="3" y="10" width="1" height="1"/>
+      <rect x="5" y="10" width="1" height="1"/>
+      <rect x="3" y="11" width="1" height="1"/>
+      <rect x="4" y="11" width="1" height="1"/>
+      <rect x="5" y="11" width="1" height="1"/>
+      <rect x="4" y="12" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--4">
+    <g data-tone="heart" fill="#ffb3cf">
+      <rect x="26" y="12" width="1" height="1"/>
+      <rect x="28" y="12" width="1" height="1"/>
+      <rect x="26" y="13" width="1" height="1"/>
+      <rect x="27" y="13" width="1" height="1"/>
+      <rect x="28" y="13" width="1" height="1"/>
+      <rect x="27" y="14" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--1">
+    <g data-tone="heart" fill="#ff8ab3">
+      <rect x="14" y="1" width="1" height="1"/>
+      <rect x="16" y="1" width="1" height="1"/>
+      <rect x="14" y="2" width="1" height="1"/>
+      <rect x="15" y="2" width="1" height="1"/>
+      <rect x="16" y="2" width="1" height="1"/>
+      <rect x="15" y="3" width="1" height="1"/>
+    </g>
+  </g>
+</svg>

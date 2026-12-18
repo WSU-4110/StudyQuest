@@ -1,0 +1,256 @@
+.hall-frame--sakura {
+  background:
+    linear-gradient(rgba(17, 8, 13, 0.15) 0 0),
+    #1f0f17 url('../assets/profile/sakura/wall.png') repeat 50% 0 / calc(96 * var(--u)) calc(96 * var(--u));
+  background-clip: padding-box;
+}
+
+.profile-hall .profile-layout--sakura .profile-tabs { gap: 14px 16px; }
+
+.profile-hall .profile-layout--sakura .profile-tab {
+  --tab: url('../assets/profile/sakura/tab.png');
+  position: relative;
+  border: 3px solid transparent;
+  border-image: var(--tab) 8 8 7 fill / calc(8 * var(--u)) calc(8 * var(--u)) calc(7 * var(--u)) / calc(3 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)) stretch;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: #d8bec4;
+  text-shadow: 1px 1px 0 #14090f;
+  image-rendering: pixelated;
+}
+
+.profile-hall .profile-layout--sakura .profile-tab:hover { --tab: url('../assets/profile/sakura/tab-hover.png'); }
+
+.profile-hall .profile-layout--sakura .profile-tab[aria-selected='true'] {
+  --tab: url('../assets/profile/sakura/tab-open.png');
+  color: #f6eaea;
+}
+
+.profile-hall .profile-layout--sakura .profile-tab[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  top: calc(-5 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background: url('../assets/profile/sakura/gem.png') 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.profile-hall .profile-layout--sakura .profile-tab:focus-visible { --tab: url('../assets/profile/sakura/tab-focus.png'); }
+
+.profile-hall .profile-layout--sakura .profile-tab-count { color: #ffc3d7; }
+
+.profile-layout--sakura .profile-alcove { background-image: url('../assets/profile/sakura/alcove.png'); }
+
+.profile-hall .profile-layout--sakura .profile-title { color: #ffc3d7; }
+
+.profile-hall .profile-layout--sakura .profile-level {
+  border-image-source: url('../assets/profile/sakura/nameplate.png');
+  background: #1f1018;
+  background-clip: padding-box;
+  color: #f1e1e2;
+}
+
+.profile-hall .profile-layout--sakura .profile-level::before {
+  background:
+    url('../assets/profile/sakura/nameplate-gem.png') 0 0 / calc(7 * var(--u)) 100% no-repeat,
+    url('../assets/profile/sakura/nameplate-gem.png') 100% 0 / calc(7 * var(--u)) 100% no-repeat;
+}
+
+.profile-layout--sakura .profile-xp-bar,
+.profile-layout--sakura .profile-achievements-bar { --fill: #f0729f; }
+
+.profile-hall .profile-layout--sakura .profile-stat-tile {
+  --r-fill: #1d0e16;
+  --r-line: #482839;
+}
+
+.profile-hall .profile-layout--sakura .profile-stat-value { color: #f1e1e2; }
+
+.profile-hall .profile-layout--sakura .hall-frame .profile-bio,
+.profile-hall .profile-layout--sakura .hall-frame .profile-achievement-card {
+  border-width: calc(6 * var(--u));
+  border-image: url('../assets/profile/sakura/slab.png') 8 / calc(8 * var(--u)) / calc(1 * var(--u)) stretch;
+  background: #25131c;
+  background-clip: padding-box;
+  color: #ead7d9;
+}
+
+.profile-hall .profile-layout--sakura .profile-bio::before { display: none; }
+
+.profile-hall .profile-layout--sakura .profile-achievements-grid { gap: 18px 14px; }
+
+.profile-hall .profile-layout--sakura .profile-achievement-card::before {
+  top: calc(-11 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background-image: url('../assets/profile/sakura/gem.png');
+}
+
+.profile-hall .profile-layout--sakura .profile-achievement-card::after { display: none; }
+
+.profile-hall .profile-layout--sakura .profile-achievement-icon {
+  background: #170b12;
+  box-shadow: inset 0 0 0 3px #694256, inset 0 0 0 6px #301926;
+}
+
+.profile-hall .profile-layout--sakura .profile-achievement-card h3 {
+  padding-right: 0;
+  color: #ffc3d7;
+  text-shadow: 2px 2px 0 #14090f;
+}
+
+.profile-hall .profile-layout--sakura .profile-achievement-description { color: #ead7d9; }
+.profile-hall .profile-layout--sakura .profile-achievement-meta { color: #ba98a2; }
+.profile-hall .profile-layout--sakura .profile-achievement-title { color: #d8bec4; }
+
+.profile-hall .profile-layout--sakura .profile-study-set-card { --book: url('../assets/profile/sakura/book-shade.png'); }
+.profile-hall .profile-layout--sakura .profile-study-set-slot:nth-child(4n + 2) .profile-study-set-card { --book: url('../assets/profile/sakura/book-spirit.png'); }
+.profile-hall .profile-layout--sakura .profile-study-set-slot:nth-child(4n + 3) .profile-study-set-card { --book: url('../assets/profile/sakura/book-slate.png'); }
+.profile-hall .profile-layout--sakura .profile-study-set-slot:nth-child(4n) .profile-study-set-card { --book: url('../assets/profile/sakura/book-ash.png'); }
+
+.profile-hall .profile-layout--sakura .profile-study-set-slot::after { background-image: url('../assets/profile/sakura/beam.png'); }
+
+.profile-hall .profile-layout--sakura .profile-study-set-slot:last-child:nth-child(odd)::before {
+  background-image:
+    url('../assets/profile/sakura/scale.png'),
+    url('../assets/profile/sakura/ledger.png'),
+    url('../assets/profile/sakura/crystal.png');
+}
+
+.profile-hall .profile-layout--sakura .profile-study-set-card h3 { color: #f1e1e2; }
+.profile-hall .profile-layout--sakura .profile-study-set-meta { color: #e0c8cc; }
+.profile-hall .profile-layout--sakura .profile-visibility { color: #ffc3d7; }
+
+.profile-hall .profile-layout--sakura .profile-study-set-tags li {
+  --r-fill: #1a0c14;
+  --r-line: #694256;
+  color: #ead7d9;
+}
+
+.profile-layout--sakura .profile-trophy { background-image: url('../assets/profile/sakura/shield-spirit.png'); }
+.profile-layout--sakura .profile-trophy--green { background-image: url('../assets/profile/sakura/shield-ash.png'); }
+.profile-layout--sakura .profile-trophy--window { background-image: url('../assets/profile/sakura/window.png'); }
+
+.profile-layout--sakura .quiz-result { color: #ead7d9; }
+.profile-layout--sakura .quiz-result::before { border-image-source: url('../assets/profile/sakura/scroll.png'); }
+
+.profile-layout--sakura .quiz-result-icon {
+  background: #170b12;
+  box-shadow: inset 0 0 0 3px #301926, 0 0 0 3px #694256;
+}
+
+.profile-layout--sakura .quiz-result-head h3 {
+  color: #ffc3d7;
+  text-shadow: 2px 2px 0 #14090f;
+}
+
+.profile-layout--sakura .quiz-result-score {
+  background: #82244a;
+  box-shadow: 0 0 0 3px #966f7e, 0 0 0 5px #14090f;
+  color: #f6eaea;
+}
+
+.profile-layout--sakura .quiz-result .quiz-result-meta { color: #cfb1b9; }
+
+.profile-layout--sakura .quiz-result .result-tips {
+  border-top-color: #694256;
+  color: #ead7d9;
+}
+
+.profile-layout--sakura .quiz-result .result-tips h3 { color: #ffc3d7; }
+
+.profile-layout--sakura .quiz-result .result-tips p,
+.profile-layout--sakura .quiz-result .result-tips-note { color: #ead7d9; }
+
+.profile-layout--sakura .inventory-card { --niche: url('../assets/profile/sakura/niche.png'); }
+.profile-layout--sakura .inventory-card.is-equipped { --niche: url('../assets/profile/sakura/niche-spirit.png'); }
+.profile-layout--sakura .inventory-display::after { background-image: url('../assets/profile/sakura/pedestal.png'); }
+
+.profile-layout--sakura .inventory-card h3 {
+  background: #25131c;
+  box-shadow: 0 0 0 2px #694256, 0 0 0 4px #14090f;
+  color: #ead7d9;
+}
+
+.profile-hall .profile-layout--sakura .frame-choice {
+  --plate: url('../assets/profile/sakura/plate-dark.png');
+  border: 3px solid transparent;
+  border-image: var(--plate) 5 fill / calc(5 * var(--u)) / calc(1 * var(--u)) stretch;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: #f1e1e2;
+  text-shadow: 1px 1px 0 #14090f;
+  image-rendering: pixelated;
+}
+
+.profile-layout--sakura .frame-choice:hover:not([aria-pressed='true']) { filter: brightness(1.3); }
+
+.profile-hall .profile-layout--sakura .frame-choice:focus-visible {
+  outline: 3px solid #fbf1f0;
+  outline-offset: 3px;
+}
+
+.profile-hall .profile-layout--sakura .frame-choice {
+  --plate: url('../assets/profile/sakura/plate-dark.png');
+  position: relative;
+  color: #d8bec4;
+}
+
+.profile-hall .profile-layout--sakura .frame-choice[aria-pressed='true'] {
+  --plate: url('../assets/profile/sakura/plate-open.png');
+  color: #f6eaea;
+}
+
+.profile-layout--sakura .frame-choice[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  top: calc(-5 * var(--u));
+  left: calc(50% - 4.5 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background: url('../assets/profile/sakura/gem.png') 0 0 / 100% 100% no-repeat;
+}
+
+.profile-layout--sakura .frame-picker { margin-top: 16px; }
+.profile-layout--sakura .frame-picker-options { gap: 14px; }
+.profile-layout--sakura .frame-choice-status { color: #ba98a2; }
+
+.profile-layout--sakura .frame-choice[aria-pressed='true'] .frame-choice-status,
+.profile-layout--sakura a.frame-choice .frame-choice-status { color: #ffc3d7; }
+
+.profile-hall .profile-layout--sakura .frame-picker h3,
+.profile-hall .profile-layout--sakura .inventory-summary,
+.profile-hall .profile-layout--sakura .profile-achievements-details,
+.profile-hall .profile-layout--sakura .profile-achievements-details span { color: #f1e1e2; }
+
+.profile-layout--sakura { margin-top: 16px; }
+.profile-hall .profile-layout--sakura .profile-achievement-card::before { display: none; }
+
+.profile-layout--sakura .profile-alcove-avatar {
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.9));
+}
+
+html[data-frame='sakura'] :is(.profile-torch, .profile-alcove-flame, .profile-alcove-glow) { filter: hue-rotate(300deg) saturate(0.8); }
+html[data-frame='sakura'] .profile-hall-flag { filter: grayscale(0.7) brightness(0.8); }
+
+html[data-frame='sakura'] .profile-hall::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 132px;
+  background: url('../assets/theme/sakura/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: sakura-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+.profile-hall .profile-layout--sakura :is(.profile-stat-label, .profile-xp-total, .profile-xp-text, .profile-join-date) { color: #cfb1b9; }
+.profile-hall .profile-layout--sakura .profile-information h2 { color: #f6eaea; }
+
+html[data-frame='sakura'] .profile-hall-floor { visibility: hidden; }

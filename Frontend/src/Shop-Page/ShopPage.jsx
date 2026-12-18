@@ -20,6 +20,15 @@ import './ShopPage.css'
 
 const NOTHING_WORN = {}
 
+const CATEGORIES = [
+  { key: 'all', label: 'All' },
+  { key: 'hat', label: 'Hats' },
+  { key: 'face', label: 'Face' },
+  { key: 'back', label: 'Back' },
+  { key: 'background', label: 'Auras' },
+  { key: 'frame', label: 'Frames' },
+]
+
 function Lantern({ side }) {
   return (
     <span className={`shop-lantern shop-lantern--${side}`}>
@@ -42,6 +51,7 @@ export default function ShopPage() {
   const [pending, setPending] = useState(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [category, setCategory] = useState('all')
 
   const refresh = useCallback(async () => {
     const userId = await getUserId(authId)
@@ -63,6 +73,10 @@ export default function ShopPage() {
   }, [authId, refresh])
 
   const equippedIds = new Set(equippedRows.map((row) => row.item_id))
+  const categories = CATEGORIES.filter(
+    ({ key }) => key === 'all' || items.some((item) => item.slot === key),
+  )
+  const shown = category === 'all' ? items : items.filter((item) => item.slot === category)
 
   async function run(action, success) {
     setBusy(true)
@@ -134,8 +148,24 @@ export default function ShopPage() {
           <Lantern side="right" />
         </div>
 
+        {categories.length > 2 && (
+          <div className="shop-filters" role="group" aria-label="Filter cosmetics">
+            {categories.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                className="pixel-btn pixel-btn--ghost shop-filter"
+                aria-pressed={category === key}
+                onClick={() => setCategory(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <ul className="shop-grid">
-          {items.map((item) => {
+          {shown.map((item) => {
             const locked = wallet.level < item.required_level
             const isOwned = owned.has(item.id)
             const isEquipped = equippedIds.has(item.id)

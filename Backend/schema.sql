@@ -828,20 +828,45 @@ insert into public.shop_items (id, name, slot, price, required_level, rarity, as
   ('face_sunglasses',    'Sunglasses',       'face',  60, 1, 'common',    'face/sunglasses'),
   ('face_pixel_shades',  'Pixel Shades',     'face', 120, 2, 'uncommon',  'face/pixel-shades'),
   ('face_hockey_mask',   'Hockey Mask',      'face', 200, 3, 'rare',      'face/hockey-mask'),
+  ('face_blush_stickers', 'Blush Stickers',  'face',  50, 1, 'common',    'face/blush-stickers'),
+  ('face_eye_patch',     'Eye Patch',        'face', 100, 2, 'uncommon',  'face/eye-patch'),
+  ('face_heart_glasses', 'Heart Glasses',    'face', 120, 2, 'uncommon',  'face/heart-glasses'),
+  ('face_flash_mask',    'Crimson Quick',    'face', 800, 7, 'legendary', 'face/flash-mask'),
+  ('face_dark_vigilante', 'Dark Vigilante',  'face', 800, 7, 'legendary', 'face/dark-vigilante'),
   ('hat_headphones',     'Headphones',       'hat',   80, 1, 'uncommon',  'head/headphones'),
   ('hat_graduation_cap', 'Graduation Cap',   'hat',  150, 2, 'uncommon',  'head/graduation-cap'),
   ('hat_helicopter_hat', 'Helicopter Hat',   'hat',  250, 3, 'rare',      'head/helicopter-hat'),
   ('hat_crown',          'Crown',            'hat',  500, 5, 'legendary', 'head/crown'),
   ('hat_angel_halo',     'Angel Halo',       'hat',  450, 5, 'epic',      'head/angel-halo'),
   ('hat_demon_horns',    'Demon Horns',      'hat',  450, 5, 'epic',      'head/demon-horns'),
+  ('hat_cat_ears',       'Cat Ears',         'hat',  150, 2, 'uncommon',  'head/cat-ears'),
+  ('hat_frog',           'Frog Head',        'hat',  300, 3, 'rare',      'head/frog'),
+  ('hat_emerald_shard',  'Emerald Shard',    'hat',  900, 8, 'legendary', 'head/emerald-shard'),
   ('back_cape',          'Hero Cape',        'back', 300, 4, 'epic',      'back/cape'),
+  ('back_dark_cape',     'Dark Cape',        'back', 400, 5, 'epic',      'back/dark-cape'),
+  ('back_jetpack',       'Jetpack',          'back', 500, 5, 'epic',      'back/jetpack'),
   ('back_angel_wings',   'Angel Wings',      'back', 750, 6, 'legendary', 'back/angel-wings'),
   ('back_demon_wings',   'Demon Wings',      'back', 750, 6, 'legendary', 'back/demon-wings'),
+  ('aura_stink',         'Stinky Aura',      'background', 350, 4, 'rare', 'aura/stink'),
+  ('aura_shadow',        'Shadow Aura',      'background', 500, 5, 'epic', 'aura/shadow'),
+  ('aura_flame',         'Flame Aura',       'background', 750, 6, 'legendary', 'aura/flame'),
+  ('aura_holy',          'Holy Aura',        'background', 500, 5, 'epic', 'aura/holy'),
+  ('aura_lovestruck',    'Lovestruck Aura',  'background', 150, 2, 'uncommon', 'aura/lovestruck'),
+  ('aura_lightning',     'Lightning Aura',   'background', 500, 5, 'epic', 'aura/lightning'),
+  ('aura_frost',         'Frost Aura',       'background', 300, 3, 'rare', 'aura/frost'),
+  ('aura_scholar',       'Scholar Aura',     'background', 300, 3, 'rare', 'aura/scholar'),
+  ('aura_bat',           'Bat Aura',         'background', 800, 7, 'legendary', 'aura/bat'),
   ('frame_plain',        'Purple Frame (Legacy)', 'frame', 0, 1, 'common',    'frame/plain'),
   ('frame_wood',         'Wooden Frame',     'frame', 150, 2, 'uncommon', 'frame/wood'),
   ('frame_gothic',       'Gothic Frame',     'frame', 500, 5, 'epic',     'frame/gothic'),
   ('frame_royal',        'Royal Frame',      'frame', 1000, 8, 'legendary', 'frame/royal'),
   ('frame_noob',         'Noob Frame',       'frame', 750, 6, 'legendary', 'frame/noob'),
+  ('frame_celestial', 'Celestial Frame', 'frame', 850, 7, 'legendary', 'frame/celestial'),
+  ('frame_sakura', 'Sakura Frame', 'frame', 600, 5, 'epic', 'frame/sakura'),
+  ('frame_sea', 'Deep Sea Frame', 'frame', 600, 5, 'epic', 'frame/sea'),
+  ('frame_forest', 'Enchanted Forest Frame', 'frame', 550, 5, 'epic', 'frame/forest'),
+  ('frame_frozen', 'Frozen Frame', 'frame', 600, 5, 'epic', 'frame/frozen'),
+  ('frame_apocalyptic',  'Apocalyptic Frame', 'frame', 900, 7, 'legendary', 'frame/apocalyptic'),
   ('frame_omori',        'Daydream Frame',   'frame', 300, 3, 'rare',      'frame/omori')
 on conflict (id) do nothing;
 
@@ -1943,7 +1968,7 @@ left join (
   join public.shop_items as si
     on si.id = eq.item_id
     and si.slot = eq.slot
-  where eq.slot in ('hat', 'face', 'back', 'frame')
+  where eq.slot in ('hat', 'face', 'back', 'frame', 'background')
     and si.asset is not null
     and si.active = true
   group by eq.user_id

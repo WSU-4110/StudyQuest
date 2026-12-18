@@ -10,6 +10,24 @@
 .inventory-message { margin: 0; color: #ffcdd2; font-size: 14px; }
 .inventory-message:not(:empty) { margin-top: 8px; }
 .inventory-empty { margin: 12px 0 0; color: var(--site-muted, #b8a9d1); }
+.inventory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.inventory-filter {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.inventory-filter[aria-pressed='true'] {
+  --r-fill: var(--site-action, var(--px-gold));
+  --r-line: var(--site-action, var(--px-gold));
+  color: var(--site-action-ink, var(--px-gold-ink));
+}
+
 .inventory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -149,4 +167,11 @@
   --rarity-text: #ffd257;
   --gem: url('../assets/shop/gem-legendary.png');
   --glow: url('../assets/shop/glow-legendary.png');
+}
+
+.inventory-display .frame-preview {
+  --u: 1px;
+  width: 96px;
+  height: 64px;
+  margin: 0;
 }

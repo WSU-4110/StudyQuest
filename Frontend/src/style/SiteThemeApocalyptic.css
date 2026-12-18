@@ -1,0 +1,279 @@
+html[data-frame='apocalyptic'] {
+  --px-bg: #17100a;
+  --px-bg-deep: #100b07;
+  --px-surface: #221810;
+  --px-surface-raised: #322318;
+  --px-border: #5f472f;
+  --px-border-bright: #a38357;
+  --px-ink: #f0e2bc;
+  --px-muted: #cdb080;
+  --px-shadow: #110803;
+  --site-muted: #cdb080;
+  --title-light: #f1e3bd;
+  --title-dark: #a48458;
+  --title-edge: #4b240b;
+  --title-welcome: #ffc65c;
+  --px-gold: #ffc65c;
+  --px-gold-hover: #ffd988;
+  --px-gold-ink: #211005;
+
+  --bg-page: #17100a;
+  --bg-surface: #221810;
+  --bg-card: rgba(96, 72, 47, 0.2);
+  --bg-card-hover: rgba(96, 72, 47, 0.3);
+  --bg-glass: rgba(96, 72, 47, 0.14);
+  --text-heading: #efe0b8;
+  --text-body: #f0e2bc;
+  --purp-main: #723810;
+  --purp-highlight: #f0e2bc;
+  --purp-dark: #4b240b;
+  --purp-hover: #a45415;
+  --border-solid: #5f472f;
+  --border-card: rgba(164, 132, 88, 0.3);
+  --border-soft: rgba(164, 132, 88, 0.25);
+
+  --site-page:
+    linear-gradient(rgba(11, 7, 5, 0.2) 0 0),
+    #17100a url('../assets/profile/apocalyptic/wall.png') 50% 0 / 288px 288px repeat;
+  --site-on: #4b240b;
+  --site-on-ink: #f0e2bc;
+  --site-action: #723810;
+  --site-action-hover: #914914;
+  --site-action-ink: #f0e2bc;
+  --site-btn: url('../assets/theme/apocalyptic/btn.png');
+  --site-panel: url('../assets/theme/apocalyptic/panel.png');
+  --site-panel-fill: #221810;
+  --site-nav: url('../assets/theme/apocalyptic/floor.png') 50% 0 / 144px 48px repeat, #100b07;
+  --site-nav-edge: url('../assets/theme/apocalyptic/nav-edge.png');
+  --site-nav-edge-size: 48px 21px;
+}
+
+html[data-frame='apocalyptic'] .sq-nav-brand { text-shadow: 3px 3px 0 #69340f; }
+
+html[data-frame='apocalyptic'] .sq-nav-link.active {
+  --r-fill: #4b240b;
+  --r-line: #f7a12c;
+}
+
+html[data-frame='apocalyptic'] .pixel-btn { text-shadow: 1px 1px 0 #110803; }
+
+html[data-frame='apocalyptic'] .pixel-btn:hover:not(:disabled) { --r-fill: #412f20; }
+
+html[data-frame='apocalyptic'] .pixel-btn--gold {
+  --r-fill: #723810;
+  color: #f6eac9;
+}
+
+html[data-frame='apocalyptic'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #914914; }
+
+html[data-frame='apocalyptic'] .pager { gap: 16px; }
+
+html[data-frame='apocalyptic'] .pager .pixel-btn {
+  --way: url('../assets/profile/apocalyptic/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='apocalyptic'] .pager .pixel-btn:first-child { --way: url('../assets/profile/apocalyptic/arrow-prev.png'); }
+
+html[data-frame='apocalyptic'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/apocalyptic/arrow-hover-next.png'); }
+
+html[data-frame='apocalyptic'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/apocalyptic/arrow-hover-prev.png'); }
+
+html[data-frame='apocalyptic'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/apocalyptic/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='apocalyptic'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/apocalyptic/arrow-focus-prev.png'); }
+
+html[data-frame='apocalyptic'] .pager-count {
+  color: #efe0b8;
+  text-shadow: 2px 2px 0 #0d0906;
+}
+
+html[data-frame='apocalyptic'] .profile-page {
+  --profile-fill: #221810;
+  --profile-card: #130d08;
+  --profile-line: #5f472f;
+  --profile-line-bright: #a38357;
+  --profile-drop: #110803;
+}
+
+html[data-frame='apocalyptic'] .profile-hall { background-image: linear-gradient(180deg, rgba(11, 7, 5, 0.75), rgba(11, 7, 5, 0.15) 120px, rgba(11, 7, 5, 0) 75%, rgba(11, 7, 5, 0.55)), url('../assets/theme/apocalyptic/hall.png'); }
+
+html[data-frame='apocalyptic'] .profile-hall-floor { background-image: url('../assets/theme/apocalyptic/floor.png'); }
+
+html[data-frame='apocalyptic'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #4b240b; }
+
+html[data-frame='apocalyptic'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: #4b240b;
+  --r-line: #f7a12c;
+}
+
+html[data-frame='apocalyptic'] .match-board {
+  border-image-source: url('../assets/theme/apocalyptic/match/table-frame.png');
+  background-color: #221810;
+  background-image: url('../assets/theme/apocalyptic/match/table.png');
+}
+
+html[data-frame='apocalyptic'] .match-heading { border-image-source: url('../assets/theme/apocalyptic/match/plaque.png'); }
+
+html[data-frame='apocalyptic'] .quiz-swatch.is-answered {
+  border-color: #f7a12c;
+  background: #4b240b;
+}
+
+html[data-frame='apocalyptic'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/apocalyptic/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(36, 17, 5, 0.5) 0 calc(9 * var(--h)), rgba(36, 17, 5, 0.36) 0 calc(13 * var(--h)), rgba(36, 17, 5, 0.24) 0 calc(17 * var(--h)), rgba(36, 17, 5, 0.12) 0 calc(21 * var(--h)), rgba(36, 17, 5, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/apocalyptic/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #1d140d;
+}
+
+html[data-frame='apocalyptic'] .shop-shelf {
+  background-image: url('../assets/theme/apocalyptic/shop/shelf-a.png');
+}
+
+html[data-frame='apocalyptic'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/apocalyptic/shop/shelf-b.png');
+}
+
+html[data-frame='apocalyptic'] .shop-window {
+  background-image: url('../assets/theme/apocalyptic/shop/window.png');
+}
+
+html[data-frame='apocalyptic'] .shop-counter {
+  background:
+    url('../assets/theme/apocalyptic/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/apocalyptic/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='apocalyptic'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/apocalyptic/shop/scale.png');
+}
+
+html[data-frame='apocalyptic'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/apocalyptic/shop/ledger.png');
+}
+
+html[data-frame='apocalyptic'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/apocalyptic/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='apocalyptic'] .shop-board::before {
+  background:
+    url('../assets/theme/apocalyptic/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/apocalyptic/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/apocalyptic/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/apocalyptic/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/apocalyptic/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/apocalyptic/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/apocalyptic/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/apocalyptic/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='apocalyptic'] .shop-stall {
+  background:
+    url('../assets/theme/apocalyptic/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(36, 17, 5, 0.6) 0 calc(26 * var(--u)), rgba(36, 17, 5, 0.42) 0 calc(31 * var(--u)), rgba(36, 17, 5, 0.26) 0 calc(36 * var(--u)), rgba(36, 17, 5, 0.12) 0 calc(41 * var(--u)), rgba(36, 17, 5, 0) 0 calc(100% - 26 * var(--u)), rgba(36, 17, 5, 0.14) 0 calc(100% - 20 * var(--u)), rgba(36, 17, 5, 0.3) 0 calc(100% - 14 * var(--u)), rgba(36, 17, 5, 0.48) 0),
+    url('../assets/theme/apocalyptic/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #130d08;
+}
+
+html[data-frame='apocalyptic'] .shop-stall::before,
+html[data-frame='apocalyptic'] .shop-stall::after {
+  background: url('../assets/theme/apocalyptic/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='apocalyptic'] .shop-awning {
+  background:
+    url('../assets/theme/apocalyptic/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/apocalyptic/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='apocalyptic'] .shop-card {
+  background: url('../assets/theme/apocalyptic/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #1a120c;
+}
+
+html[data-frame='apocalyptic'] .shop-card::before {
+  background:
+    url('../assets/theme/apocalyptic/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/apocalyptic/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/apocalyptic/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/apocalyptic/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='apocalyptic'] .shop-card::after {
+  background:
+    url('../assets/theme/apocalyptic/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/apocalyptic/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/apocalyptic/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/apocalyptic/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='apocalyptic'] .shop-card-display::after {
+  background: url('../assets/theme/apocalyptic/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='apocalyptic'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/apocalyptic/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='apocalyptic'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #0d0906, inset 0 0 0 2px #5f472f;
+  color: #efe0b8;
+}
+
+html[data-frame='apocalyptic'] .app-shell {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(0, 0, 0, 0.45)),
+    var(--site-page);
+  image-rendering: pixelated;
+}
+
+html[data-frame='apocalyptic'] .theme-purp {
+  position: relative;
+  background: none;
+}
+
+html[data-frame='apocalyptic'] .theme-purp::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  height: 132px;
+  background: url('../assets/theme/apocalyptic/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: apocalyptic-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+html[data-frame='apocalyptic'] .theme-purp:has(.profile-hall)::before { display: none; }
+
+@keyframes apocalyptic-smoke {
+  to { background-position-y: -3168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-frame='apocalyptic'] :is(.profile-hall, .theme-purp)::before { animation: none; }
+}

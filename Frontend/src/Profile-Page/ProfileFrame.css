@@ -7,6 +7,12 @@
 .hall-frame--gothic,
 .hall-frame--royal,
 .hall-frame--noob,
+.hall-frame--sea,
+.hall-frame--sakura,
+.hall-frame--celestial,
+.hall-frame--forest,
+.hall-frame--frozen,
+.hall-frame--apocalyptic,
 .hall-frame--omori {
   border: calc(10 * var(--u)) solid transparent;
   background:
@@ -69,6 +75,42 @@
   width: calc(23 * var(--u));
   height: calc(19 * var(--u));
   background: url('../assets/profile/noob/keystone.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.hall-frame--forest {
+  border-image: url('../assets/profile/forest/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+}
+
+.hall-frame--frozen {
+  border-image: url('../assets/profile/frozen/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+}
+
+.hall-frame--sea {
+  border-image: url('../assets/profile/sea/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+}
+
+.hall-frame--sakura {
+  border-image: url('../assets/profile/sakura/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+}
+
+.hall-frame--celestial {
+  border-image: url('../assets/profile/celestial/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+}
+
+.hall-frame--apocalyptic {
+  border-image: url('../assets/profile/apocalyptic/frame.png') 16 / calc(16 * var(--u)) / calc(3 * var(--u)) repeat;
+}
+
+.hall-frame--apocalyptic::before {
+  content: '';
+  position: absolute;
+  top: calc(-19 * var(--u));
+  left: round(down, calc(50% - 11.5 * var(--u)), 1px);
+  width: calc(23 * var(--u));
+  height: calc(19 * var(--u));
+  background: url('../assets/profile/apocalyptic/keystone.png') 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
   pointer-events: none;
 }
@@ -332,6 +374,7 @@
 .frame-swatch.hall-frame--gothic::before,
 .frame-swatch.hall-frame--royal::before,
 .frame-swatch.hall-frame--noob::before,
+.frame-swatch.hall-frame--apocalyptic::before,
 .frame-swatch.hall-frame--omori::before { display: none; }
 
 .frame-choice-text {

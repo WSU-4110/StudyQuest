@@ -18,14 +18,14 @@ function layers(equipped) {
 }
 
 describe('halo and horn cosmetics', () => {
-  it.each(['head/angel-halo', 'head/demon-horns'])('draws %s on top of the hair', (asset) => {
+  it.each(['head/angel-halo', 'head/demon-horns', 'head/cat-ears', 'head/frog', 'head/emerald-shard'])('draws %s on top of the hair', (asset) => {
     const { found, order } = layers({ hat: asset })
 
     expect(order.at(-1)).toBe('hat')
     expect(found.hat.querySelectorAll('rect').length).toBeGreaterThan(0)
   })
 
-  it.each(['head/angel-halo', 'head/demon-horns'])('keeps the full hair under %s', (asset) => {
+  it.each(['head/angel-halo', 'head/demon-horns', 'head/cat-ears', 'head/frog', 'head/emerald-shard'])('keeps the full hair under %s', (asset) => {
     const bare = layers({}).hair
     const withItem = layers({ hat: asset }).hair
     const underHat = layers({ hat: 'head/graduation-cap' }).hair
@@ -39,6 +39,15 @@ describe('halo and horn cosmetics', () => {
     const rows = [...found.hat.querySelectorAll('rect')].map((rect) => Number(rect.getAttribute('y')))
 
     expect(Math.min(...rows)).toBeLessThan(0)
+  })
+
+  it('draws the cat ears as two separate black ears with no band between them', () => {
+    const { container } = render(<PixelAvatar avatar={AVATAR} equipped={{ hat: 'head/cat-ears' }} />)
+
+    const columns = [...container.querySelectorAll('[data-layer="hat"] rect')].map((rect) => Number(rect.getAttribute('x')))
+    expect(columns.length).toBeGreaterThan(0)
+    expect(columns.every((x) => x <= 12 || x >= 19)).toBe(true)
+    expect(container.querySelector('[data-layer="hat"]').innerHTML).toContain('#1f1c25')
   })
 
   it('floats the halo ring clear of the hair', () => {

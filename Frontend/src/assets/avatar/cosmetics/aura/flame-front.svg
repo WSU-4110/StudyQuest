@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <g class="aura-wave aura-wave--3">
+    <g data-tone="ember" fill="#ffd23f">
+      <rect x="5" y="24" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--4">
+    <g data-tone="ember" fill="#ffb347">
+      <rect x="26" y="22" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--1">
+    <g data-tone="ember" fill="#ffd23f">
+      <rect x="8" y="13" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--2">
+    <g data-tone="ember" fill="#ffe98a">
+      <rect x="24" y="15" width="1" height="1"/>
+    </g>
+  </g>
+  <g class="aura-wave aura-wave--3">
+    <g data-tone="ember" fill="#ffb347">
+      <rect x="15" y="3" width="1" height="1"/>
+    </g>
+  </g>
+</svg>

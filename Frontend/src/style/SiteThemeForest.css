@@ -1,0 +1,279 @@
+html[data-frame='forest'] {
+  --px-bg: #16120b;
+  --px-bg-deep: #120f09;
+  --px-surface: #1d180e;
+  --px-surface-raised: #272013;
+  --px-border: #4b3d25;
+  --px-border-bright: #907b52;
+  --px-ink: #ebe2c1;
+  --px-muted: #c1b085;
+  --px-shadow: #081b0b;
+  --site-muted: #c1b085;
+  --title-light: #ece3c2;
+  --title-dark: #917d54;
+  --title-edge: #1a5421;
+  --title-welcome: #bce791;
+  --px-gold: #bce791;
+  --px-gold-hover: #d6f1ae;
+  --px-gold-ink: #0e2f13;
+
+  --bg-page: #16120b;
+  --bg-surface: #1d180e;
+  --bg-card: rgba(76, 62, 38, 0.2);
+  --bg-card-hover: rgba(76, 62, 38, 0.3);
+  --bg-glass: rgba(76, 62, 38, 0.14);
+  --text-heading: #eae0be;
+  --text-body: #ebe2c1;
+  --purp-main: #25702c;
+  --purp-highlight: #ebe2c1;
+  --purp-dark: #1a5421;
+  --purp-hover: #35933b;
+  --border-solid: #4b3d25;
+  --border-card: rgba(145, 125, 84, 0.3);
+  --border-soft: rgba(145, 125, 84, 0.25);
+
+  --site-page:
+    linear-gradient(rgba(13, 10, 7, 0.2) 0 0),
+    #16120b url('../assets/profile/forest/wall.png') 50% 0 / 288px 288px repeat;
+  --site-on: #1a5421;
+  --site-on-ink: #ebe2c1;
+  --site-action: #25702c;
+  --site-action-hover: #2f8636;
+  --site-action-ink: #ebe2c1;
+  --site-btn: url('../assets/theme/forest/btn.png');
+  --site-panel: url('../assets/theme/forest/panel.png');
+  --site-panel-fill: #1d180e;
+  --site-nav: url('../assets/theme/forest/floor.png') 50% 0 / 144px 48px repeat, #120f09;
+  --site-nav-edge: url('../assets/theme/forest/nav-edge.png');
+  --site-nav-edge-size: 48px 21px;
+}
+
+html[data-frame='forest'] .sq-nav-brand { text-shadow: 3px 3px 0 #226a29; }
+
+html[data-frame='forest'] .sq-nav-link.active {
+  --r-fill: #1a5421;
+  --r-line: #8bd265;
+}
+
+html[data-frame='forest'] .pixel-btn { text-shadow: 1px 1px 0 #081b0b; }
+
+html[data-frame='forest'] .pixel-btn:hover:not(:disabled) { --r-fill: #332919; }
+
+html[data-frame='forest'] .pixel-btn--gold {
+  --r-fill: #25702c;
+  color: #f1e9cc;
+}
+
+html[data-frame='forest'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #2f8636; }
+
+html[data-frame='forest'] .pager { gap: 16px; }
+
+html[data-frame='forest'] .pager .pixel-btn {
+  --way: url('../assets/profile/forest/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='forest'] .pager .pixel-btn:first-child { --way: url('../assets/profile/forest/arrow-prev.png'); }
+
+html[data-frame='forest'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/forest/arrow-hover-next.png'); }
+
+html[data-frame='forest'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/forest/arrow-hover-prev.png'); }
+
+html[data-frame='forest'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/forest/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='forest'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/forest/arrow-focus-prev.png'); }
+
+html[data-frame='forest'] .pager-count {
+  color: #eae0be;
+  text-shadow: 2px 2px 0 #0f0c08;
+}
+
+html[data-frame='forest'] .profile-page {
+  --profile-fill: #1d180e;
+  --profile-card: #14100a;
+  --profile-line: #4b3d25;
+  --profile-line-bright: #907b52;
+  --profile-drop: #081b0b;
+}
+
+html[data-frame='forest'] .profile-hall { background-image: linear-gradient(180deg, rgba(13, 10, 7, 0.75), rgba(13, 10, 7, 0.15) 120px, rgba(13, 10, 7, 0) 75%, rgba(13, 10, 7, 0.55)), url('../assets/theme/forest/hall.png'); }
+
+html[data-frame='forest'] .profile-hall-floor { background-image: url('../assets/theme/forest/floor.png'); }
+
+html[data-frame='forest'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #1a5421; }
+
+html[data-frame='forest'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: #1a5421;
+  --r-line: #8bd265;
+}
+
+html[data-frame='forest'] .match-board {
+  border-image-source: url('../assets/theme/forest/match/table-frame.png');
+  background-color: #1d180e;
+  background-image: url('../assets/theme/forest/match/table.png');
+}
+
+html[data-frame='forest'] .match-heading { border-image-source: url('../assets/theme/forest/match/plaque.png'); }
+
+html[data-frame='forest'] .quiz-swatch.is-answered {
+  border-color: #8bd265;
+  background: #1a5421;
+}
+
+html[data-frame='forest'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/forest/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(15, 51, 20, 0.5) 0 calc(9 * var(--h)), rgba(15, 51, 20, 0.36) 0 calc(13 * var(--h)), rgba(15, 51, 20, 0.24) 0 calc(17 * var(--h)), rgba(15, 51, 20, 0.12) 0 calc(21 * var(--h)), rgba(15, 51, 20, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/forest/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #1a150d;
+}
+
+html[data-frame='forest'] .shop-shelf {
+  background-image: url('../assets/theme/forest/shop/shelf-a.png');
+}
+
+html[data-frame='forest'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/forest/shop/shelf-b.png');
+}
+
+html[data-frame='forest'] .shop-window {
+  background-image: url('../assets/theme/forest/shop/window.png');
+}
+
+html[data-frame='forest'] .shop-counter {
+  background:
+    url('../assets/theme/forest/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/forest/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='forest'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/forest/shop/scale.png');
+}
+
+html[data-frame='forest'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/forest/shop/ledger.png');
+}
+
+html[data-frame='forest'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/forest/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='forest'] .shop-board::before {
+  background:
+    url('../assets/theme/forest/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/forest/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/forest/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/forest/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/forest/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/forest/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/forest/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/forest/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='forest'] .shop-stall {
+  background:
+    url('../assets/theme/forest/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(15, 51, 20, 0.6) 0 calc(26 * var(--u)), rgba(15, 51, 20, 0.42) 0 calc(31 * var(--u)), rgba(15, 51, 20, 0.26) 0 calc(36 * var(--u)), rgba(15, 51, 20, 0.12) 0 calc(41 * var(--u)), rgba(15, 51, 20, 0) 0 calc(100% - 26 * var(--u)), rgba(15, 51, 20, 0.14) 0 calc(100% - 20 * var(--u)), rgba(15, 51, 20, 0.3) 0 calc(100% - 14 * var(--u)), rgba(15, 51, 20, 0.48) 0),
+    url('../assets/theme/forest/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #14100a;
+}
+
+html[data-frame='forest'] .shop-stall::before,
+html[data-frame='forest'] .shop-stall::after {
+  background: url('../assets/theme/forest/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='forest'] .shop-awning {
+  background:
+    url('../assets/theme/forest/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/forest/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='forest'] .shop-card {
+  background: url('../assets/theme/forest/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #18140c;
+}
+
+html[data-frame='forest'] .shop-card::before {
+  background:
+    url('../assets/theme/forest/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/forest/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/forest/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/forest/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='forest'] .shop-card::after {
+  background:
+    url('../assets/theme/forest/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/forest/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/forest/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/forest/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='forest'] .shop-card-display::after {
+  background: url('../assets/theme/forest/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='forest'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/forest/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='forest'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #0f0c08, inset 0 0 0 2px #4b3d25;
+  color: #eae0be;
+}
+
+html[data-frame='forest'] .app-shell {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(0, 0, 0, 0.45)),
+    var(--site-page);
+  image-rendering: pixelated;
+}
+
+html[data-frame='forest'] .theme-purp {
+  position: relative;
+  background: none;
+}
+
+html[data-frame='forest'] .theme-purp::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  height: 132px;
+  background: url('../assets/theme/forest/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: forest-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+html[data-frame='forest'] .theme-purp:has(.profile-hall)::before { display: none; }
+
+@keyframes forest-smoke {
+  to { background-position-y: -3168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-frame='forest'] :is(.profile-hall, .theme-purp)::before { animation: none; }
+}

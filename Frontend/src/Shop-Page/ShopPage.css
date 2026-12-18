@@ -470,6 +470,21 @@
   animation-delay: -0.8s;
 }
 
+.shop-filters {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 calc(7 * var(--u));
+}
+
+.shop-filter[aria-pressed='true'] {
+  --r-fill: var(--site-action, var(--px-gold));
+  --r-line: var(--site-action, var(--px-gold));
+  color: var(--site-action-ink, var(--px-gold-ink));
+}
+
 .shop-grid {
   position: relative;
   z-index: 2;

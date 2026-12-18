@@ -5,8 +5,8 @@ import PixelAvatar from '../components/PixelAvatar.jsx'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getPage } from '../lib/paging.js'
 import Pager from '../components/Pager.jsx'
-import { getFrameByAsset } from '../lib/profileFrames.js'
-import FramePicker from './FramePicker.jsx'
+import { PROFILE_FRAMES, getFrameByAsset } from '../lib/profileFrames.js'
+import FramePreview from '../components/FramePreview.jsx'
 import {
   equipItem,
   getUserId,
@@ -22,9 +22,23 @@ const SLOT_LABELS = {
   back: 'Back',
   armor: 'Armor',
   weapon: 'Weapon',
-  background: 'Background',
+  background: 'Aura',
   title: 'Title',
+  frame: 'Frame',
 }
+
+const FILTER_LABELS = {
+  hat: 'Hats',
+  face: 'Face',
+  back: 'Back',
+  armor: 'Armor',
+  weapon: 'Weapons',
+  background: 'Auras',
+  title: 'Titles',
+  frame: 'Frames',
+}
+
+const NOTHING_WORN = {}
 
 // The player's owned items, grouped by slot, with equip buttons. Shown in
 // the Inventory tab on their own profile, whose avatar shows what's on.
@@ -39,6 +53,7 @@ export default function Inventory() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [pageIndex, setPageIndex] = useState(0)
+  const [category, setCategory] = useState('all')
 
   const refresh = useCallback(async () => {
     const userId = await getUserId(authId)
@@ -63,13 +78,31 @@ export default function Inventory() {
     if (!bySlot[item.slot]) bySlot[item.slot] = []
     bySlot[item.slot].push(item)
   }
-  const slots = Object.keys(SLOT_LABELS).filter((slot) => bySlot[slot])
-  // In slot order, 8 to a page (two rows), with arrows for the rest.
-  const owned = slots.flatMap((slot) => bySlot[slot].map((item) => ({ item, slot })))
-  const itemPage = getPage(owned, pageIndex, 8)
-  const equippedCount = owned.filter(({ item }) => equippedIds.has(item.id)).length
   const ownedIds = new Set(inventory.map((row) => row.item_id))
   const frameRow = equippedRows.find((row) => row.slot === 'frame')
+  const currentFrame = getFrameByAsset(frameRow?.shop_items?.asset)
+  const frames = PROFILE_FRAMES.filter((frame) => frame.free || ownedIds.has(frame.itemId))
+  const wearable = Object.keys(SLOT_LABELS).filter((slot) => slot !== 'frame' && bySlot[slot])
+  const slots = [...wearable, 'frame']
+  // In slot order, 8 to a page (two rows), with arrows for the rest.
+  const owned = [
+    ...wearable.flatMap((slot) => bySlot[slot].map((item) => ({ item, slot }))),
+    ...frames.map((frame) => ({
+      frame,
+      slot: 'frame',
+      item: (bySlot.frame ?? []).find((item) => item.id === frame.itemId) ?? {
+        id: `frame_${frame.key}`,
+        name: `${frame.name} Frame`,
+        rarity: 'common',
+      },
+    })),
+  ]
+  const filter = slots.includes(category) ? category : 'all'
+  const shown = filter === 'all' ? owned : owned.filter(({ slot }) => slot === filter)
+  const itemPage = getPage(shown, pageIndex, 8)
+  const equippedCount = owned.filter(({ item, frame }) =>
+    frame ? frame.key === currentFrame.key : equippedIds.has(item.id),
+  ).length
 
   async function run(action) {
     setBusy(true)
@@ -101,18 +134,7 @@ export default function Inventory() {
         {message}
       </p>
 
-      {loaded && (
-        <FramePicker
-          current={getFrameByAsset(frameRow?.shop_items?.asset)}
-          ownedIds={ownedIds}
-          busy={busy}
-          onChoose={(frame) =>
-            run(() => (frame.itemId ? equipItem(frame.itemId) : unequipSlot('frame')))
-          }
-        />
-      )}
-
-      {loaded && slots.length === 0 && (
+      {loaded && wearable.length === 0 && (
         <p className="inventory-empty">
           You have nothing to wear yet. Visit the <Link to="/shop">shop</Link> to get your
           first item.
@@ -120,11 +142,30 @@ export default function Inventory() {
       )}
 
       {/* One grid, in slot order, with the slot named on each card. */}
-      {owned.length > 0 && (
+      {loaded && (
         <>
+          {slots.length > 1 && (
+            <div className="inventory-filters" role="group" aria-label="Filter items">
+              {['all', ...slots].map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="pixel-btn pixel-btn--ghost inventory-filter"
+                  aria-pressed={filter === key}
+                  onClick={() => {
+                    setCategory(key)
+                    setPageIndex(0)
+                  }}
+                >
+                  {key === 'all' ? 'All' : FILTER_LABELS[key]}
+                </button>
+              ))}
+            </div>
+          )}
+
           <ul className="inventory-grid">
-            {itemPage.items.map(({ item, slot }) => {
-              const isEquipped = equippedIds.has(item.id)
+            {itemPage.items.map(({ item, slot, frame }) => {
+              const isEquipped = frame ? frame.key === currentFrame.key : equippedIds.has(item.id)
               return (
                 <li
                   key={item.id}
@@ -132,12 +173,21 @@ export default function Inventory() {
                 >
                   <span className="inventory-gem" aria-hidden="true" />
                   <div className="inventory-display">
-                    <PixelAvatar
-                      avatar={avatar}
-                      equipped={item.asset ? { [item.slot]: item.asset } : {}}
-                      size={64}
-                      style={ready ? undefined : HIDDEN}
-                    />
+                    {frame ? (
+                      <FramePreview
+                        frame={frame}
+                        avatar={avatar}
+                        equipped={NOTHING_WORN}
+                        style={ready ? undefined : HIDDEN}
+                      />
+                    ) : (
+                      <PixelAvatar
+                        avatar={avatar}
+                        equipped={item.asset ? { [item.slot]: item.asset } : {}}
+                        size={64}
+                        style={ready ? undefined : HIDDEN}
+                      />
+                    )}
                   </div>
                   <h3>{item.name}</h3>
                   <p className="inventory-rarity">
@@ -145,17 +195,33 @@ export default function Inventory() {
                     {' · '}
                     {item.rarity}
                   </p>
-                  <button
-                    type="button"
-                    className="pixel-btn pixel-btn--ghost"
-                    disabled={busy}
-                    aria-pressed={isEquipped}
-                    onClick={() =>
-                      run(() => (isEquipped ? unequipSlot(item.slot) : equipItem(item.id)))
-                    }
-                  >
-                    {isEquipped ? 'Unequip' : 'Equip'}
-                  </button>
+                  {frame ? (
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn--ghost"
+                      disabled={busy}
+                      aria-pressed={isEquipped}
+                      aria-label={isEquipped ? `${item.name}: in use` : `Use ${item.name}`}
+                      onClick={() =>
+                        !isEquipped &&
+                        run(() => (frame.itemId ? equipItem(frame.itemId) : unequipSlot('frame')))
+                      }
+                    >
+                      {isEquipped ? 'In use' : 'Use'}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn--ghost"
+                      disabled={busy}
+                      aria-pressed={isEquipped}
+                      onClick={() =>
+                        run(() => (isEquipped ? unequipSlot(item.slot) : equipItem(item.id)))
+                      }
+                    >
+                      {isEquipped ? 'Unequip' : 'Equip'}
+                    </button>
+                  )}
                 </li>
               )
             })}

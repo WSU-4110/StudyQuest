@@ -1,0 +1,279 @@
+html[data-frame='sea'] {
+  --px-bg: #061a21;
+  --px-bg-deep: #05141b;
+  --px-surface: #08222b;
+  --px-surface-raised: #0a2c38;
+  --px-border: #175160;
+  --px-border-bright: #48949f;
+  --px-ink: #d8eee9;
+  --px-muted: #8dc4c6;
+  --px-shadow: #2e0e0a;
+  --site-muted: #8dc4c6;
+  --title-light: #d9eeea;
+  --title-dark: #4a96a0;
+  --title-edge: #822a1d;
+  --title-welcome: #ffc5b2;
+  --px-gold: #ffc5b2;
+  --px-gold-hover: #ffd9cc;
+  --px-gold-ink: #4b1711;
+
+  --bg-page: #061a21;
+  --bg-surface: #08222b;
+  --bg-card: rgba(24, 82, 97, 0.2);
+  --bg-card-hover: rgba(24, 82, 97, 0.3);
+  --bg-glass: rgba(24, 82, 97, 0.14);
+  --text-heading: #d5ece8;
+  --text-body: #d8eee9;
+  --purp-main: #ac3b29;
+  --purp-highlight: #d8eee9;
+  --purp-dark: #822a1d;
+  --purp-hover: #db553c;
+  --border-solid: #175160;
+  --border-card: rgba(74, 150, 160, 0.3);
+  --border-soft: rgba(74, 150, 160, 0.25);
+
+  --site-page:
+    linear-gradient(rgba(3, 14, 19, 0.2) 0 0),
+    #061a21 url('../assets/profile/sea/wall.png') 50% 0 / 288px 288px repeat;
+  --site-on: #822a1d;
+  --site-on-ink: #d8eee9;
+  --site-action: #ac3b29;
+  --site-action-hover: #cb4b35;
+  --site-action-ink: #d8eee9;
+  --site-btn: url('../assets/theme/sea/btn.png');
+  --site-panel: url('../assets/theme/sea/panel.png');
+  --site-panel-fill: #08222b;
+  --site-nav: url('../assets/theme/sea/floor.png') 50% 0 / 144px 48px repeat, #05141b;
+  --site-nav-edge: url('../assets/theme/sea/nav-edge.png');
+  --site-nav-edge-size: 48px 21px;
+}
+
+html[data-frame='sea'] .sq-nav-brand { text-shadow: 3px 3px 0 #a33725; }
+
+html[data-frame='sea'] .sq-nav-link.active {
+  --r-fill: #822a1d;
+  --r-line: #ff9f84;
+}
+
+html[data-frame='sea'] .pixel-btn { text-shadow: 1px 1px 0 #2e0e0a; }
+
+html[data-frame='sea'] .pixel-btn:hover:not(:disabled) { --r-fill: #0e3845; }
+
+html[data-frame='sea'] .pixel-btn--gold {
+  --r-fill: #ac3b29;
+  color: #e3f4ef;
+}
+
+html[data-frame='sea'] .pixel-btn--gold:hover:not(:disabled) { --r-fill: #cb4b35; }
+
+html[data-frame='sea'] .pager { gap: 16px; }
+
+html[data-frame='sea'] .pager .pixel-btn {
+  --way: url('../assets/profile/sea/arrow-next.png');
+  width: 63px;
+  min-height: 0;
+  height: 51px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--way) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html[data-frame='sea'] .pager .pixel-btn:first-child { --way: url('../assets/profile/sea/arrow-prev.png'); }
+
+html[data-frame='sea'] .pager .pixel-btn:hover:enabled { --way: url('../assets/profile/sea/arrow-hover-next.png'); }
+
+html[data-frame='sea'] .pager .pixel-btn:first-child:hover:enabled { --way: url('../assets/profile/sea/arrow-hover-prev.png'); }
+
+html[data-frame='sea'] .pager .pixel-btn:focus-visible {
+  --way: url('../assets/profile/sea/arrow-focus-next.png');
+  outline: none;
+}
+
+html[data-frame='sea'] .pager .pixel-btn:first-child:focus-visible { --way: url('../assets/profile/sea/arrow-focus-prev.png'); }
+
+html[data-frame='sea'] .pager-count {
+  color: #d5ece8;
+  text-shadow: 2px 2px 0 #041116;
+}
+
+html[data-frame='sea'] .profile-page {
+  --profile-fill: #08222b;
+  --profile-card: #05171e;
+  --profile-line: #175160;
+  --profile-line-bright: #48949f;
+  --profile-drop: #2e0e0a;
+}
+
+html[data-frame='sea'] .profile-hall { background-image: linear-gradient(180deg, rgba(3, 14, 19, 0.75), rgba(3, 14, 19, 0.15) 120px, rgba(3, 14, 19, 0) 75%, rgba(3, 14, 19, 0.55)), url('../assets/theme/sea/hall.png'); }
+
+html[data-frame='sea'] .profile-hall-floor { background-image: url('../assets/theme/sea/floor.png'); }
+
+html[data-frame='sea'] .dashboard .weekly-leaderboard-entry:has(.weekly-leaderboard-you) { background: #822a1d; }
+
+html[data-frame='sea'] :is(
+  .create-study-set .visibility-option.active,
+  .create-study-set .type-chip.active,
+  .answer-option.selected,
+  .quiz-chip.is-answered,
+  .quiz-choice:has(input:checked),
+  .quiz-filter-btn[aria-pressed='true']
+) {
+  --r-fill: #822a1d;
+  --r-line: #ff9f84;
+}
+
+html[data-frame='sea'] .match-board {
+  border-image-source: url('../assets/theme/sea/match/table-frame.png');
+  background-color: #08222b;
+  background-image: url('../assets/theme/sea/match/table.png');
+}
+
+html[data-frame='sea'] .match-heading { border-image-source: url('../assets/theme/sea/match/plaque.png'); }
+
+html[data-frame='sea'] .quiz-swatch.is-answered {
+  border-color: #ff9f84;
+  background: #822a1d;
+}
+
+html[data-frame='sea'] .shop-hero {
+  --r-fill:
+    url('../assets/theme/sea/shop/beam.png') 0 0 / calc(16 * var(--h)) calc(7 * var(--h)) repeat-x,
+    linear-gradient(180deg, rgba(80, 25, 18, 0.5) 0 calc(9 * var(--h)), rgba(80, 25, 18, 0.36) 0 calc(13 * var(--h)), rgba(80, 25, 18, 0.24) 0 calc(17 * var(--h)), rgba(80, 25, 18, 0.12) 0 calc(21 * var(--h)), rgba(80, 25, 18, 0) 0) 0 0 / 100% 100% no-repeat,
+    url('../assets/theme/sea/shop/interior-wall.png') 0 0 / calc(32 * var(--h)) calc(24 * var(--h)) repeat,
+    #071e27;
+}
+
+html[data-frame='sea'] .shop-shelf {
+  background-image: url('../assets/theme/sea/shop/shelf-a.png');
+}
+
+html[data-frame='sea'] .shop-shelf--bottom {
+  background-image: url('../assets/theme/sea/shop/shelf-b.png');
+}
+
+html[data-frame='sea'] .shop-window {
+  background-image: url('../assets/theme/sea/shop/window.png');
+}
+
+html[data-frame='sea'] .shop-counter {
+  background:
+    url('../assets/theme/sea/shop/counter-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/sea/shop/counter-front.png') 0 calc(5 * var(--h)) / calc(32 * var(--h)) calc(11 * var(--h)) repeat-x;
+}
+
+html[data-frame='sea'] .shop-counter-item--scale {
+  background-image: url('../assets/theme/sea/shop/scale.png');
+}
+
+html[data-frame='sea'] .shop-counter-item--ledger {
+  background-image: url('../assets/theme/sea/shop/ledger.png');
+}
+
+html[data-frame='sea'] .shop-counter-item--crystal {
+  background:
+    url('../assets/theme/sea/shop/crystal.png') 50% 100% / calc(13 * var(--h)) calc(15 * var(--h)) no-repeat,
+    url('../assets/shop/glow-crystal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='sea'] .shop-board::before {
+  background:
+    url('../assets/theme/sea/shop/bracket-tl.png') 0 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sea/shop/bracket-tr.png') 100% 0 / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sea/shop/bracket-bl.png') 0 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sea/shop/bracket-br.png') 100% 100% / calc(8 * var(--h)) calc(8 * var(--h)) no-repeat,
+    url('../assets/theme/sea/shop/crate-left.png') 0 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/sea/shop/crate-right.png') 100% 0 / calc(5 * var(--h)) calc(32 * var(--h)) repeat-y,
+    url('../assets/theme/sea/shop/crate-top.png') 0 0 / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x,
+    url('../assets/theme/sea/shop/crate-bottom.png') 0 100% / calc(32 * var(--h)) calc(5 * var(--h)) repeat-x;
+}
+
+html[data-frame='sea'] .shop-stall {
+  background:
+    url('../assets/theme/sea/shop/beam.png') 0 100% / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    linear-gradient(180deg, rgba(80, 25, 18, 0.6) 0 calc(26 * var(--u)), rgba(80, 25, 18, 0.42) 0 calc(31 * var(--u)), rgba(80, 25, 18, 0.26) 0 calc(36 * var(--u)), rgba(80, 25, 18, 0.12) 0 calc(41 * var(--u)), rgba(80, 25, 18, 0) 0 calc(100% - 26 * var(--u)), rgba(80, 25, 18, 0.14) 0 calc(100% - 20 * var(--u)), rgba(80, 25, 18, 0.3) 0 calc(100% - 14 * var(--u)), rgba(80, 25, 18, 0.48) 0),
+    url('../assets/theme/sea/shop/planks.png') 0 0 / calc(32 * var(--u)) calc(32 * var(--u)) repeat,
+    #05171e;
+}
+
+html[data-frame='sea'] .shop-stall::before,
+html[data-frame='sea'] .shop-stall::after {
+  background: url('../assets/theme/sea/shop/post.png') 0 0 / calc(12 * var(--u)) calc(16 * var(--u)) repeat-y;
+}
+
+html[data-frame='sea'] .shop-awning {
+  background:
+    url('../assets/theme/sea/shop/beam.png') 0 0 / calc(16 * var(--u)) calc(7 * var(--u)) repeat-x,
+    url('../assets/theme/sea/shop/awning.png') 0 calc(7 * var(--u)) / calc(20 * var(--u)) calc(16 * var(--u)) repeat-x;
+}
+
+html[data-frame='sea'] .shop-card {
+  background: url('../assets/theme/sea/shop/velvet.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) repeat, #061c24;
+}
+
+html[data-frame='sea'] .shop-card::before {
+  background:
+    url('../assets/theme/sea/shop/crate-left.png') 0 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/sea/shop/crate-right.png') 100% 0 / calc(5 * var(--u)) calc(32 * var(--u)) repeat-y,
+    url('../assets/theme/sea/shop/crate-top.png') 0 0 / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x,
+    url('../assets/theme/sea/shop/crate-bottom.png') 0 100% / calc(32 * var(--u)) calc(5 * var(--u)) repeat-x;
+}
+
+html[data-frame='sea'] .shop-card::after {
+  background:
+    url('../assets/theme/sea/shop/bracket-tl.png') 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/sea/shop/bracket-tr.png') 100% 0 / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/sea/shop/bracket-bl.png') 0 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat,
+    url('../assets/theme/sea/shop/bracket-br.png') 100% 100% / calc(8 * var(--u)) calc(8 * var(--u)) no-repeat;
+}
+
+html[data-frame='sea'] .shop-card-display::after {
+  background: url('../assets/theme/sea/shop/pedestal.png') 0 0 / 100% 100% no-repeat;
+}
+
+html[data-frame='sea'] .shop-grid .shop-card h2 {
+  background: url('../assets/theme/sea/shop/parchment.png') 0 0 / calc(48 * var(--u)) calc(48 * var(--u));
+}
+
+html[data-frame='sea'] .shop-grid .shop-card h2 {
+  box-shadow: 0 0 0 3px #041116, inset 0 0 0 2px #175160;
+  color: #d5ece8;
+}
+
+html[data-frame='sea'] .app-shell {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(0, 0, 0, 0.45)),
+    var(--site-page);
+  image-rendering: pixelated;
+}
+
+html[data-frame='sea'] .theme-purp {
+  position: relative;
+  background: none;
+}
+
+html[data-frame='sea'] .theme-purp::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  height: 132px;
+  background: url('../assets/theme/sea/smoke.png') 50% 0 / 576px 3168px repeat-x;
+  animation: sea-smoke 5s steps(24) infinite;
+  pointer-events: none;
+}
+
+html[data-frame='sea'] .theme-purp:has(.profile-hall)::before { display: none; }
+
+@keyframes sea-smoke {
+  to { background-position-y: -3168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-frame='sea'] :is(.profile-hall, .theme-purp)::before { animation: none; }
+}
