@@ -112,9 +112,9 @@ function Navbar() {
   }
 
   function renderAccountButton() {
-    if (loading) return null
+    if (loading || !session) return null
 
-    return session ? (
+    return (
       <button
         type="button"
         className="pixel-btn pixel-btn--ghost"
@@ -122,10 +122,6 @@ function Navbar() {
       >
         Sign out
       </button>
-    ) : (
-      <Link className="pixel-btn pixel-btn--gold" to="/login">
-        Log in
-      </Link>
     )
   }
 

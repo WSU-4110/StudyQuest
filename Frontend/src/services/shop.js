@@ -19,7 +19,12 @@ export async function getUserId(authUserId) {
 
 export async function loadShopItems() {
   return unwrap(
-    await db().from('shop_items').select('*').order('required_level').order('price'),
+    await db()
+      .from('shop_items')
+      .select('*')
+      .eq('active', true)
+      .order('required_level')
+      .order('price'),
   )
 }
 

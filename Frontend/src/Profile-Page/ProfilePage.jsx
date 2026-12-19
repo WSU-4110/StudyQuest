@@ -20,6 +20,7 @@ import useMyAvatar from '../lib/useMyAvatar.js'
 import { getPage } from '../lib/paging.js'
 import { frameClass, getFrameByAsset } from '../lib/profileFrames.js'
 import { useVisitedFrame } from '../lib/siteTheme.js'
+import { shownTitle } from '../lib/titleCosmetics.js'
 import Pager from '../components/Pager.jsx'
 import TitledName from '../components/TitledName.jsx'
 import ProfileFriendActions from '../components/ProfileFriendActions.jsx'
@@ -42,6 +43,16 @@ import frostEmblem from '../assets/profile/frozen/emblem.png'
 import hazardEmblem from '../assets/profile/apocalyptic/emblem.png'
 import catEmblem from '../assets/profile/omori/emblem.png'
 import gamesIcon from '../assets/progress/games-played.svg'
+import firstStepsIcon from '../assets/achievements/first_steps.png'
+import quizEnthusiastIcon from '../assets/achievements/quiz_enthusiast.png'
+import quizMasterIcon from '../assets/achievements/quiz_master.png'
+import gameBeginnerIcon from '../assets/achievements/game_beginner.png'
+import gameVeteranIcon from '../assets/achievements/game_veteran.png'
+import onARollIcon from '../assets/achievements/on_a_roll.png'
+import unstoppableIcon from '../assets/achievements/unstoppable.png'
+import risingStarIcon from '../assets/achievements/rising_star.png'
+import studyLegendIcon from '../assets/achievements/study_legend.png'
+import studyCreatorIcon from '../assets/achievements/study_creator.png'
 
 import './ProfilePage.css'
 import './ProfileFrame.css'
@@ -60,16 +71,16 @@ import ProfileHall, { Alcove, Shelves, Trophies } from './ProfileHall.jsx'
 const EMBLEMS = { gothic: skullEmblem, royal: crownEmblem, noob: wraithEmblem, celestial: moonEmblem, sakura: blossomEmblem, sea: shellEmblem, forest: acornEmblem, frozen: frostEmblem, apocalyptic: hazardEmblem, omori: catEmblem }
 
 const ACHIEVEMENT_ICONS = {
-  first_steps: quizIcon,
-  quiz_enthusiast: quizIcon,
-  quiz_master: quizIcon,
-  game_beginner: gamesIcon,
-  game_veteran: gamesIcon,
-  on_a_roll: streakIcon,
-  unstoppable: streakIcon,
-  rising_star: scoreIcon,
-  study_legend: scoreIcon,
-  study_creator: quizIcon,
+  first_steps: firstStepsIcon,
+  quiz_enthusiast: quizEnthusiastIcon,
+  quiz_master: quizMasterIcon,
+  game_beginner: gameBeginnerIcon,
+  game_veteran: gameVeteranIcon,
+  on_a_roll: onARollIcon,
+  unstoppable: unstoppableIcon,
+  rising_star: risingStarIcon,
+  study_legend: studyLegendIcon,
+  study_creator: studyCreatorIcon,
 }
 
 function formatCount(count, singular) {
@@ -107,6 +118,13 @@ export default function ProfilePage() {
 
   // Your own avatar reloads when you equip something in the Inventory tab.
   const myAvatar = useMyAvatar()
+
+  useEffect(() => {
+    if (!isOwnProfile) return undefined
+    const onTitle = (event) => setProfile((current) => current && { ...current, title: event.detail })
+    window.addEventListener('studyquest:title-updated', onTitle)
+    return () => window.removeEventListener('studyquest:title-updated', onTitle)
+  }, [isOwnProfile])
 
   // Study sets show 4 at a time, with arrows for the rest.
   const library = useStudySets()
@@ -356,6 +374,7 @@ export default function ProfilePage() {
     : { avatar: profile.avatar ?? {}, equipped: profile.equipped ?? {} }
 
   const frame = getFrameByAsset(cardAvatar.equipped.frame)
+  const cardTitle = shownTitle(profile.title || DEFAULT_TITLE, cardAvatar.equipped)
   const panelFrame = frameClass(frame)
   const isPlain = frame.key === 'plain'
 
@@ -388,12 +407,12 @@ export default function ProfilePage() {
                 <h2>
                   <TitledName
                     name={profile.username}
-                    title={profile.title || DEFAULT_TITLE}
+                    title={cardTitle}
                   />
                 </h2>
 
                 <p className="profile-title">
-                  {profile.title || DEFAULT_TITLE}
+                  {cardTitle}
                 </p>
 
                 <p className="profile-join-date">
@@ -402,20 +421,12 @@ export default function ProfilePage() {
 
                 
                 {isOwnProfile && (
-                  <>
-                    <Link
-                      to="/profile/edit"
-                      className="pixel-btn pixel-btn--gold profile-edit-link"
-                    >
-                      Edit Profile
-                    </Link>
-                    <Link
-                      to="/avatar"
-                      className="pixel-btn pixel-btn--ghost profile-edit-link"
-                    >
-                      Edit Avatar
-                    </Link>
-                  </>
+                  <Link
+                    to="/profile/edit"
+                    className="pixel-btn pixel-btn--gold profile-edit-link"
+                  >
+                    Edit Profile
+                  </Link>
                 )}
               </div>
             </div>

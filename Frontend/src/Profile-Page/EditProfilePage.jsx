@@ -1,32 +1,22 @@
 import { useEffect, useState } from 'react'
-import TitledName from '../components/TitledName.jsx'
 import { Link, useNavigate } from 'react-router-dom'
+import AvatarEditor from '../Avatar-Page/AvatarEditor.jsx'
+import useAvatarEditor from '../Avatar-Page/useAvatarEditor.js'
 import {
   getMyProfile,
   isUsernameAvailable,
   updateProfile,
 } from '../services/profiles.js'
-import {
-  DEFAULT_TITLE,
-  refreshMyAchievements,
-  getMyEarnedTitles,
-  setProfileTitle,
-} from '../services/achievements.js'
 import './ProfilePage.css'
 
 export default function EditProfilePage() {
   const navigate = useNavigate()
+  const avatarEditor = useAvatarEditor()
 
   const [originalUsername, setOriginalUsername] = useState('')
   const [originalBio, setOriginalBio] = useState('')
   const [username, setUsername] = useState('')
   const [bio, setBio] = useState('')
-
-  const [earnedTitles, setEarnedTitles] = useState([])
-  const [selectedTitle, setSelectedTitle] = useState('')
-  const [originalTitle, setOriginalTitle] = useState('')
-  const [titlesLoading, setTitlesLoading] = useState(true)
-  const [titlesError, setTitlesError] = useState('')
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -47,37 +37,6 @@ export default function EditProfilePage() {
         setUsername(profile.username)
         setBio(profile.bio || '')
         setLoading(false)
-
-        try {
-          // Unlock achievements based on current player statistics.
-          await refreshMyAchievements()
-
-          // Retrieve all titles the player has earned.
-          const titles = await getMyEarnedTitles()
-
-          if (!active) return
-
-          const currentTitle = titles.find(
-            (title) => title.is_selected
-          )
-
-          const currentTitleId =
-            currentTitle?.achievement_id ?? ''
-
-          setEarnedTitles(titles)
-          setSelectedTitle(currentTitleId)
-          setOriginalTitle(currentTitleId)
-        } catch (err) {
-          if (active) {
-            setTitlesError(
-              err.message || 'Failed to load earned titles.'
-            )
-          }
-        } finally {
-          if (active) {
-            setTitlesLoading(false)
-          }
-        }
       } catch (err) {
         if (active) {
           setLoadError(
@@ -120,22 +79,6 @@ export default function EditProfilePage() {
       return
     }
 
-    const titleChanged =
-      !titlesLoading &&
-      !titlesError &&
-      selectedTitle !== originalTitle
-
-    if (
-      titleChanged &&
-      selectedTitle !== '' &&
-      !earnedTitles.some(
-        (title) => title.achievement_id === selectedTitle
-      )
-    ) {
-      setError('You have not earned this title.')
-      return
-    }
-
     setSaving(true)
 
     let profileSaved = false
@@ -170,13 +113,8 @@ export default function EditProfilePage() {
         profileSaved = true
       }
 
-      // Only update the selected title when it has changed.
-      if (titleChanged) {
-        await setProfileTitle(
-          selectedTitle === '' ? null : selectedTitle
-        )
-
-        setOriginalTitle(selectedTitle)
+      if (avatarEditor.dirty) {
+        await avatarEditor.save()
       }
 
       navigate('/profile', { replace: true })
@@ -211,11 +149,6 @@ export default function EditProfilePage() {
       </div>
     )
   }
-
-  const titlePreview =
-    earnedTitles.find(
-      (title) => title.achievement_id === selectedTitle
-    )?.title ?? DEFAULT_TITLE
 
   return (
     <div className="profile-page profile-edit-page">
@@ -275,77 +208,8 @@ export default function EditProfilePage() {
             </div>
 
             <div className="profile-form-group">
-              <div className="profile-form-label-row">
-                <label htmlFor="profile-title">
-                  Player Title
-                </label>
-                {!titlesLoading && !titlesError && (
-                  <small>
-                    {earnedTitles.length}{' '}
-                    {earnedTitles.length === 1
-                      ? 'title'
-                      : 'titles'} earned
-                  </small>
-                )}
-              </div>
-
-              {titlesLoading ? (
-                <p role="status">
-                  Loading earned titles...
-                </p>
-              ) : titlesError ? (
-                <p
-                  className="profile-form-error px-round"
-                  role="alert"
-                >
-                  {titlesError}
-                </p>
-              ) : (
-                <>
-                  <select
-                    id="profile-title"
-                    className="profile-title-select px-round"
-                    value={selectedTitle}
-                    onChange={(event) =>
-                      setSelectedTitle(event.target.value)
-                    }
-                    disabled={saving}
-                    aria-describedby="profile-title-hint"
-                  >
-                    <option value="">
-                      {DEFAULT_TITLE} (Default)
-                    </option>
-
-                    {earnedTitles.map((title) => (
-                      <option
-                        key={title.achievement_id}
-                        value={title.achievement_id}
-                      >
-                        {title.title}
-                      </option>
-                    ))}
-                  </select>
-
-                  {/* How the name and title will look on the profile card. */}
-                  <div className="profile-title-preview px-round px-round--drop">
-                    <span className="sr-only">Title preview: </span>
-                    <span className="profile-title-preview-name">
-                      <TitledName
-                        name={username.trim() || originalUsername}
-                        title={titlePreview}
-                      />
-                    </span>
-
-                    <span className="profile-title-preview-value">
-                      {titlePreview}
-                    </span>
-                  </div>
-
-                  <small id="profile-title-hint">
-                    Earn achievements to unlock more titles.
-                  </small>
-                </>
-              )}
+              <span className="profile-form-label">Avatar</span>
+              <AvatarEditor editor={avatarEditor} compact />
             </div>
 
             {error && (
@@ -358,7 +222,7 @@ export default function EditProfilePage() {
               <button
                 type="submit"
                 className="pixel-btn pixel-btn--gold"
-                disabled={saving || titlesLoading}
+                disabled={saving || avatarEditor.busy}
               >
                 {saving ? 'Saving...' : 'Save Changes'}
               </button>

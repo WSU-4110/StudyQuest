@@ -7,6 +7,14 @@ import { getPage } from '../lib/paging.js'
 import Pager from '../components/Pager.jsx'
 import { PROFILE_FRAMES, getFrameByAsset } from '../lib/profileFrames.js'
 import FramePreview from '../components/FramePreview.jsx'
+import TitlePreview from '../components/TitlePreview.jsx'
+import { cosmeticTitle } from '../lib/titleCosmetics.js'
+import {
+  DEFAULT_TITLE,
+  getMyEarnedTitles,
+  refreshMyAchievements,
+  setProfileTitle,
+} from '../services/achievements.js'
 import {
   equipItem,
   getUserId,
@@ -40,6 +48,21 @@ const FILTER_LABELS = {
 
 const NOTHING_WORN = {}
 
+async function loadEarnedTitles() {
+  try {
+    await refreshMyAchievements()
+    return await getMyEarnedTitles()
+  } catch {
+    return []
+  }
+}
+
+async function applyEarnedTitle(achievementId, title, wearingCosmetic) {
+  if (wearingCosmetic) await unequipSlot('title')
+  await setProfileTitle(achievementId)
+  window.dispatchEvent(new CustomEvent('studyquest:title-updated', { detail: title }))
+}
+
 // The player's owned items, grouped by slot, with equip buttons. Shown in
 // the Inventory tab on their own profile, whose avatar shows what's on.
 export default function Inventory() {
@@ -49,6 +72,7 @@ export default function Inventory() {
 
   const [inventory, setInventory] = useState([])
   const [equippedRows, setEquippedRows] = useState([])
+  const [earnedTitles, setEarnedTitles] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -57,9 +81,14 @@ export default function Inventory() {
 
   const refresh = useCallback(async () => {
     const userId = await getUserId(authId)
-    const [items, rows] = await Promise.all([loadInventory(userId), loadEquipped(userId)])
+    const [items, rows, titles] = await Promise.all([
+      loadInventory(userId),
+      loadEquipped(userId),
+      loadEarnedTitles(),
+    ])
     setInventory(items)
     setEquippedRows(rows)
+    setEarnedTitles(titles)
     setLoaded(true)
   }, [authId])
 
@@ -82,11 +111,38 @@ export default function Inventory() {
   const frameRow = equippedRows.find((row) => row.slot === 'frame')
   const currentFrame = getFrameByAsset(frameRow?.shop_items?.asset)
   const frames = PROFILE_FRAMES.filter((frame) => frame.free || ownedIds.has(frame.itemId))
+  const wearingCosmeticTitle = equippedRows.some((row) => row.slot === 'title')
+  const selectedTitle = earnedTitles.find((title) => title.is_selected)
+  const achievementTitles = [
+    { achievementId: null, title: DEFAULT_TITLE, rarity: 'common' },
+    ...earnedTitles.map((title) => ({
+      achievementId: title.achievement_id,
+      title: title.title,
+      rarity: 'achievement',
+    })),
+  ].map((entry) => ({
+    slot: 'title',
+    achievement: {
+      ...entry,
+      inUse: !wearingCosmeticTitle && (selectedTitle?.achievement_id ?? null) === entry.achievementId,
+    },
+    item: {
+      id: `achievement_${entry.achievementId ?? 'default'}`,
+      name: entry.title,
+      rarity: 'common',
+    },
+  }))
   const wearable = Object.keys(SLOT_LABELS).filter((slot) => slot !== 'frame' && bySlot[slot])
-  const slots = [...wearable, 'frame']
+  const worn = Object.keys(SLOT_LABELS).filter(
+    (slot) => slot !== 'frame' && (slot === 'title' || bySlot[slot]),
+  )
+  const slots = [...worn, 'frame']
   // In slot order, 8 to a page (two rows), with arrows for the rest.
   const owned = [
-    ...wearable.flatMap((slot) => bySlot[slot].map((item) => ({ item, slot }))),
+    ...worn.flatMap((slot) => [
+      ...(slot === 'title' ? achievementTitles : []),
+      ...(bySlot[slot] ?? []).map((item) => ({ item, slot })),
+    ]),
     ...frames.map((frame) => ({
       frame,
       slot: 'frame',
@@ -100,9 +156,11 @@ export default function Inventory() {
   const filter = slots.includes(category) ? category : 'all'
   const shown = filter === 'all' ? owned : owned.filter(({ slot }) => slot === filter)
   const itemPage = getPage(shown, pageIndex, 8)
-  const equippedCount = owned.filter(({ item, frame }) =>
-    frame ? frame.key === currentFrame.key : equippedIds.has(item.id),
-  ).length
+  const isOn = ({ item, frame, achievement }) => {
+    if (achievement) return achievement.inUse
+    return frame ? frame.key === currentFrame.key : equippedIds.has(item.id)
+  }
+  const equippedCount = owned.filter(isOn).length
 
   async function run(action) {
     setBusy(true)
@@ -164,8 +222,9 @@ export default function Inventory() {
           )}
 
           <ul className="inventory-grid">
-            {itemPage.items.map(({ item, slot, frame }) => {
-              const isEquipped = frame ? frame.key === currentFrame.key : equippedIds.has(item.id)
+            {itemPage.items.map((entry) => {
+              const { item, slot, frame, achievement } = entry
+              const isEquipped = isOn(entry)
               return (
                 <li
                   key={item.id}
@@ -173,7 +232,9 @@ export default function Inventory() {
                 >
                   <span className="inventory-gem" aria-hidden="true" />
                   <div className="inventory-display">
-                    {frame ? (
+                    {slot === 'title' ? (
+                      <TitlePreview title={cosmeticTitle(item.asset) ?? item.name} />
+                    ) : frame ? (
                       <FramePreview
                         frame={frame}
                         avatar={avatar}
@@ -193,9 +254,25 @@ export default function Inventory() {
                   <p className="inventory-rarity">
                     <span className="inventory-slot">{SLOT_LABELS[slot]}</span>
                     {' · '}
-                    {item.rarity}
+                    {achievement?.rarity ?? item.rarity}
                   </p>
-                  {frame ? (
+                  {achievement ? (
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn--ghost"
+                      disabled={busy}
+                      aria-pressed={isEquipped}
+                      aria-label={isEquipped ? `${item.name} title: in use` : `Use ${item.name} title`}
+                      onClick={() =>
+                        !isEquipped &&
+                        run(() =>
+                          applyEarnedTitle(achievement.achievementId, achievement.title, wearingCosmeticTitle),
+                        )
+                      }
+                    >
+                      {isEquipped ? 'In use' : 'Use'}
+                    </button>
+                  ) : frame ? (
                     <button
                       type="button"
                       className="pixel-btn pixel-btn--ghost"

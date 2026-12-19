@@ -44,6 +44,7 @@ import './style/SiteThemeForest.css'
 import './style/SiteThemeFrozen.css'
 import './style/SiteThemeApocalyptic.css'
 import './style/SiteThemeOmori.css'
+import './style/SiteCursors.css'
 import { SiteTheme } from './lib/siteTheme.js'
 
 // Most pages load the first time they're opened, which keeps the first

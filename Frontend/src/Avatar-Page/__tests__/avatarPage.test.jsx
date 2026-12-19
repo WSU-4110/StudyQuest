@@ -73,6 +73,25 @@ describe('Avatar page', () => {
   })
 })
 
+describe('Any colour', () => {
+  it('picks any colour for the hair, skin and clothes and saves it', async () => {
+    renderPage()
+    await act(async () => finishLoading(MULLET))
+
+    for (const label of ['Hair colour', 'Skin', 'Shirt', 'Pants', 'Shoes']) {
+      expect(screen.getByLabelText(`${label}: Any colour`)).toBeInTheDocument()
+    }
+
+    const teal = screen.getByRole('button', { name: 'Shirt: Teal' })
+    fireEvent.click(teal)
+    fireEvent.change(screen.getByLabelText('Shirt: Any colour'), { target: { value: '#ff8000' } })
+    expect(teal).toHaveAttribute('aria-pressed', 'false')
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+    expect(saveMyAvatar).toHaveBeenCalledWith(AUTH_ID, expect.objectContaining({ shirt: '#ff8000' }))
+  })
+})
+
 describe('Profile picture background', () => {
   it('picks a preset or any colour and saves it with the avatar', async () => {
     renderPage()
@@ -85,7 +104,7 @@ describe('Profile picture background', () => {
     expect(gold).toHaveAttribute('aria-pressed', 'true')
     expect(preview()).toBe('#ffd23f')
 
-    fireEvent.change(screen.getByLabelText(/Any colour/), { target: { value: '#00aa88' } })
+    fireEvent.change(screen.getByLabelText('Background: Any colour'), { target: { value: '#00aa88' } })
     expect(preview()).toBe('#00aa88')
     expect(gold).toHaveAttribute('aria-pressed', 'false')
 

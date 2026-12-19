@@ -106,7 +106,7 @@ function Homepage() {
 
         <div className="button-container">
           {!authLoading && !session ? (
-          <button className="pixel-btn pixel-btn--gold home-cta" onClick={() => navigate("/login")}>Create Account</button>
+          <button className="pixel-btn pixel-btn--gold home-cta" onClick={() => navigate("/login")}>Get Started</button>
           ): null}
           {session ? (
           <button className="pixel-btn home-cta" onClick={() => navigate("/create")}>Begin a Study Set</button>
