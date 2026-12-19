@@ -100,6 +100,12 @@
   white-space: nowrap;
 }
 
+.friends-list-username,
+.weekly-leaderboard-username {
+  margin: -10px -8px;
+  padding: 10px 8px;
+}
+
 .weekly-leaderboard-you {
   color: #625778;
   font-size: 0.7rem;

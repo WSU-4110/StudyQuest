@@ -24,6 +24,8 @@ import { survival } from './modes/survival.js'
  * @property {(card: object) => boolean} isEligibleCard Whether this mode can use a card.
  * @property {(result: object) => number} calculateXp Raw XP for a finished round.
  *   calculateRewards rounds and caps it.
+ * @property {(result: object) => number} [calculateCoins] Coins for a finished
+ *   round, before the level bonus. Modes without it pay the default amount.
  * @property {{min: number, countPairs: (questions: object[]) => number}} [pairPicker]
  *   Optional. When set, the start screen asks how many pairs to play and
  *   passes the choice to Component as settings.maxPairs.

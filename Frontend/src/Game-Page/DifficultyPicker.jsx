@@ -19,6 +19,7 @@ function DifficultyPicker({ difficulties, value, onChange }) {
             />
             <span className="difficulty-name">{level.name}</span>
             <span className="difficulty-summary">{level.summary}</span>
+            {level.reward ? <span className="difficulty-reward">{level.reward}</span> : null}
           </label>
         ))}
       </div>

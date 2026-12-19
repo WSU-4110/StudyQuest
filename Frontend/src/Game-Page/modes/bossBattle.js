@@ -30,6 +30,7 @@ const EASY = {
   ...CORE,
   difficulty: 'easy',
   difficultyName: 'Easy',
+  arena: 'woods',
   bossName: 'Dire Wolf',
   bossSprite: 'wolf',
   attacks: {
@@ -61,6 +62,7 @@ const MEDIUM = {
   ...CORE,
   difficulty: 'medium',
   difficultyName: 'Medium',
+  arena: 'cave',
   bossName: 'Slime King',
   playerMaxHp: 100,
   bossHpPerCard: 100,
@@ -90,6 +92,7 @@ const HARD = {
   ...MEDIUM,
   difficulty: 'hard',
   difficultyName: 'Hard',
+  arena: 'lava',
   bossName: 'Skull Tyrant',
   bossSprite: 'skull',
   attacks: {
@@ -134,6 +137,7 @@ export const DIFFICULTIES = [
     name: 'Easy',
     summary: 'Learn the ropes',
     xp: { perCorrect: 8, win: 60 },
+    coins: { play: 15, win: 15 },
     settings: EASY,
   },
   {
@@ -141,6 +145,7 @@ export const DIFFICULTIES = [
     name: 'Medium',
     summary: 'Adds new tricks',
     xp: { perCorrect: 10, win: 100 },
+    coins: { play: 15, win: 25 },
     settings: MEDIUM,
   },
   {
@@ -148,11 +153,16 @@ export const DIFFICULTIES = [
     name: 'Hard',
     summary: 'Every mechanic',
     xp: { perCorrect: 12, win: 200 },
+    coins: { play: 15, win: 40 },
     settings: HARD,
   },
-]
+].map((level) => ({
+  ...level,
+  reward: `Win: +${level.xp.win} XP, ${level.coins.win} coins`,
+}))
 
 const XP_BY_DIFFICULTY = Object.fromEntries(DIFFICULTIES.map((level) => [level.id, level.xp]))
+const COINS_BY_DIFFICULTY = Object.fromEntries(DIFFICULTIES.map((level) => [level.id, level.coins]))
 
 /** @type {import('../gameModes.js').GameModeStrategy} */
 export const bossBattle = {
@@ -178,5 +188,9 @@ export const bossBattle = {
   calculateXp: ({ correct = 0, won = false, difficulty = 'medium' }) => {
     const xp = XP_BY_DIFFICULTY[difficulty] ?? XP_BY_DIFFICULTY.medium
     return correct * xp.perCorrect + (won ? xp.win : 0)
+  },
+  calculateCoins: ({ won = false, difficulty = 'medium' }) => {
+    const coins = COINS_BY_DIFFICULTY[difficulty] ?? COINS_BY_DIFFICULTY.medium
+    return won ? coins.win : coins.play
   },
 }

@@ -6,6 +6,7 @@ import MathInput from '../components/MathInput.jsx'
 import MathText from '../components/MathText.jsx'
 import QuestionImage from '../components/QuestionImage.jsx'
 import { fitsAiLimits, gradeAnswersWithAi, MAX_AI_GRADED } from '../lib/gradeAnswers.js'
+import { rewardsEarned } from '../lib/playerStats.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
 import { useStudySet } from '../Study-Set-Page/StudySetContext.jsx'
@@ -414,7 +415,15 @@ function QuizResults({ studySetId, result, saveStatus, signedIn, onRetakeMissed,
         {saveStatus?.saved ? <p className="quiz-note">Result saved.</p> : null}
         {saveStatus?.rewards ? (
           <p className="quiz-note">
-            Rewards earned: {saveStatus.rewards.xp} XP and {saveStatus.rewards.currency} coins.
+            Rewards earned: {saveStatus.rewards.xp} XP
+            {saveStatus.rewards.xpBonus > 0
+              ? ` (includes +${saveStatus.rewards.xpBonus} from your ${saveStatus.rewards.streakDays}-day streak)`
+              : ''}{' '}
+            and {saveStatus.rewards.currency} coins
+            {saveStatus.rewards.coinBonus > 0
+              ? ` (includes +${saveStatus.rewards.coinBonus} from your level bonus)`
+              : ''}
+            .
           </p>
         ) : null}
         {saveStatus?.errors.map((message) => (
@@ -596,8 +605,8 @@ function QuizSession({ studySet, allQuestions }) {
 
       if (scored.score > 0) {
         try {
-          await awardRewards('quiz', {}, completionId)
-          status.rewards = REWARD_AMOUNTS.quiz
+          const totals = await awardRewards('quiz', {}, completionId)
+          status.rewards = rewardsEarned(totals, REWARD_AMOUNTS.quiz)
         } catch (err) {
           status.errors.push(`Could not award rewards: ${err.message}`)
         }

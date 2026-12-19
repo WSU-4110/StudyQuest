@@ -319,6 +319,7 @@
 .player-card-stat-label {
   color: var(--px-muted);
   font-size: 0.8rem;
+  line-height: 1.2;
 }
 
 .player-card-button {
