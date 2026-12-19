@@ -61,6 +61,7 @@ const StudySetPreviewPage = lazy(() => import('./Discover-Page/StudySetPreviewPa
 const PracticeQuizPage = lazy(() => import('./Practice-Quiz-Page/PracticeQuizPage.jsx'))
 const FlashcardsPage = lazy(() => import('./Practice-Page/FlashcardsPage.jsx'))
 const FreePracticePage = lazy(() => import('./Practice-Page/FreePracticePage.jsx'))
+const MasteryPage = lazy(() => import('./Practice-Page/MasteryPage.jsx'))
 const ShopPage = lazy(() => import('./Shop-Page/ShopPage.jsx'))
 const ProfilePage = lazy(() => import('./Profile-Page/ProfilePage.jsx'))
 const EditProfilePage = lazy(() => import('./Profile-Page/EditProfilePage.jsx'))
@@ -138,6 +139,7 @@ function App() {
               <Route path="/studysets/:id/quiz" element={<PracticeQuizPage />} />
               <Route path="/studysets/:id/flashcards" element={<FlashcardsPage />} />
               <Route path="/studysets/:id/practice" element={<FreePracticePage />} />
+              <Route path="/studysets/:id/mastery" element={<MasteryPage />} />
               {/* Results and Inventory are tabs on the profile now; the old
                   addresses still work. */}
               <Route

@@ -52,10 +52,48 @@
 }
 
 .math-palette-tabs,
+.math-palette-templates,
 .math-palette-symbols {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+.math-palette-symbols {
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.math-template {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 2px solid var(--px-border);
+  border-radius: 0;
+  background: var(--px-bg);
+  color: var(--px-ink);
+  font-family: system-ui, sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.math-template:hover:not(:disabled),
+.math-template:focus-visible,
+.math-template[aria-pressed='true'] {
+  border-color: var(--px-gold);
+  outline: none;
+}
+
+.math-template:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.math-template-icon {
+  color: var(--px-gold);
+  font-size: 1rem;
 }
 
 .math-tab {
@@ -131,8 +169,8 @@
   font-size: 0.75rem;
 }
 
-.math-builder-field input {
-  width: 9em;
+.math-builder input[type='text'],
+.math-builder select {
   min-height: 36px;
   padding: 4px 8px;
   border: 2px solid var(--px-border);
@@ -143,9 +181,27 @@
   font-size: 0.95rem;
 }
 
-.math-builder-field input:focus-visible {
+.math-builder-field input[type='text'] {
+  width: 9em;
+}
+
+.math-builder input[type='text']:focus-visible,
+.math-builder select:focus-visible {
   border-color: var(--px-gold);
   outline: none;
+}
+
+.math-builder-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--math-cols), minmax(3.5em, 9em));
+  gap: 4px;
+  width: 100%;
+}
+
+.math-builder-grid input[type='text'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
 }
 
 .math-builder-preview {

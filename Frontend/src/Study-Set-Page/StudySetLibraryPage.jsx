@@ -212,15 +212,6 @@ function StudySetLibraryPage() {
                   </div>
                 </Link>
                 <div className="item-actions">
-                  {set.cards.length > 0 ? (
-                    <Link
-                      className="quiz-btn pixel-btn pixel-btn--ghost"
-                      to={`/studysets/${set.id}/quiz`}
-                      aria-label={`Practice quiz: ${set.title}`}
-                    >
-                      Quiz
-                    </Link>
-                  ) : null}
                   <Link
                     className="edit-btn pixel-btn pixel-btn--ghost"
                     to={`/studysets/${set.id}/edit`}

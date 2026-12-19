@@ -4,6 +4,8 @@ import MathText from '../components/MathText.jsx'
 import freePracticeIcon from '../assets/practice/free-practice.svg'
 import { formatCorrectAnswer, formatResponse, normalizeText } from '../Game-Page/gameEngine.js'
 import QuestionCard from '../Game-Page/QuestionCard.jsx'
+import { AutoNextBar, AutoNextToggle } from './AutoNextControls.jsx'
+import { autoNextDelay, useAutoNext, useAutoNextSetting } from './autoNext.js'
 import PracticeFrame from './PracticeFrame.jsx'
 import { missedQuestions, practiceReducer, startPractice } from './practiceState.js'
 
@@ -100,6 +102,9 @@ function PracticeSummary({ state, studySetId, onRetryMissed, onRestart }) {
 
 function PracticeRun({ studySet, questions }) {
   const [state, dispatch] = useReducer(practiceReducer, questions, startPractice)
+  const [autoNext, toggleAutoNext] = useAutoNextSetting()
+
+  useAutoNext(state.feedback, autoNext, () => dispatch({ type: 'next' }))
 
   if (state.done) {
     return (
@@ -127,6 +132,7 @@ function PracticeRun({ studySet, questions }) {
           Question <strong>{state.position + 1}</strong> of {total}
         </span>
         <span>{right} right so far</span>
+        <AutoNextToggle on={autoNext} onToggle={toggleAutoNext} />
       </div>
       <div className="pixel-progress" aria-hidden="true">
         <span style={{ width: `${(answered / total) * 100}%` }} />
@@ -180,18 +186,21 @@ function PracticeRun({ studySet, questions }) {
             </>
           )}
         </div>
-      </div>
 
-      <p className="practice-note practice-footnote">
-        No timer and nothing is saved. Take as long as you like.
-      </p>
+        {feedback && autoNext ? (
+          <AutoNextBar
+            key={feedback.correct ? 'right' : 'wrong'}
+            delay={autoNextDelay(feedback)}
+          />
+        ) : null}
+      </div>
     </section>
   )
 }
 
 function FreePracticePage() {
   return (
-    <PracticeFrame title="Free Practice" icon={freePracticeIcon}>
+    <PracticeFrame title="Free Practice" icon={freePracticeIcon} focusable>
       {(studySet, questions) => (
         <PracticeRun key={studySet.id} studySet={studySet} questions={questions} />
       )}

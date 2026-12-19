@@ -159,6 +159,12 @@
   --r-line: var(--px-border-bright);
 }
 
+.study-set-item:hover,
+.study-set-item:has(.study-set-main:focus-visible) {
+  filter: brightness(1.2);
+  transform: translate(-2px, -2px);
+}
+
 .study-set-main {
   display: flex;
   flex: 1;

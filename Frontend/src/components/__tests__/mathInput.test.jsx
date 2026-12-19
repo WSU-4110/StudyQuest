@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import MathInput from '../MathInput.jsx'
-import { insertAt } from '../../lib/mathSymbols.js'
+import { SYMBOL_GROUPS, insertAt, symbolParts } from '../../lib/mathSymbols.js'
 
 afterEach(cleanup)
 
@@ -74,6 +74,7 @@ describe('MathInput builders', () => {
     render(<Harness onChange={onChange} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Calculus' }))
     fireEvent.click(screen.getByRole('button', { name: /Summation/ }))
     fireEvent.change(screen.getByLabelText('Top (upper bound)'), { target: { value: 'n' } })
     fireEvent.change(screen.getByLabelText('Bottom (lower bound)'), { target: { value: 'i=1' } })
@@ -89,5 +90,73 @@ describe('MathInput builders', () => {
     fireEvent.click(screen.getByRole('button', { name: /Fraction/ }))
     fireEvent.change(screen.getByLabelText('Top'), { target: { value: '3' } })
     expect(screen.getByRole('button', { name: 'Insert' })).toBeDisabled()
+  })
+
+  it('types symbols into the template box clicked last, from any group', () => {
+    const onChange = vi.fn()
+    render(<Harness onChange={onChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+    fireEvent.click(screen.getByRole('button', { name: /Root/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'π' }))
+    expect(screen.getByLabelText('Under the root')).toHaveValue('π')
+
+    act(() => screen.getByLabelText('Root number (optional)').focus())
+    fireEvent.click(screen.getByRole('button', { name: 'Greek' }))
+    fireEvent.click(screen.getByRole('button', { name: 'θ' }))
+    expect(screen.getByLabelText('Root number (optional)')).toHaveValue('θ')
+    expect(onChange).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(onChange).toHaveBeenLastCalledWith('x\\(\\sqrt[θ]{π}\\)')
+    expect(screen.queryByRole('button', { name: 'Insert' })).toBeNull()
+  })
+
+  it('uses LaTeX function names inside a template and plain ones in the box', () => {
+    const onChange = vi.fn()
+    render(<Harness onChange={onChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Functions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'sin' }))
+    expect(onChange).toHaveBeenLastCalledWith('xsin(')
+
+    fireEvent.click(screen.getByRole('button', { name: /Logarithm/ }))
+    act(() => screen.getByLabelText('Of').focus())
+    fireEvent.click(screen.getByRole('button', { name: 'cos' }))
+    expect(screen.getByLabelText('Of')).toHaveValue('\\cos(')
+  })
+
+  it('builds a matrix from a grid that follows the chosen size', () => {
+    const onChange = vi.fn()
+    render(<Harness onChange={onChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Matrices' }))
+    fireEvent.click(screen.getByRole('button', { name: /Matrix/ }))
+    expect(screen.getAllByLabelText(/^Row \d, column \d$/)).toHaveLength(4)
+
+    fireEvent.change(screen.getByLabelText('Rows'), { target: { value: '1' } })
+    fireEvent.change(screen.getByLabelText('Columns'), { target: { value: '3' } })
+    const cells = screen.getAllByLabelText(/^Row \d, column \d$/)
+    expect(cells).toHaveLength(3)
+    expect(screen.getByRole('button', { name: 'Insert' })).toBeDisabled()
+
+    cells.forEach((cell, index) => fireEvent.change(cell, { target: { value: String(index + 1) } }))
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(onChange).toHaveBeenLastCalledWith('x\\(\\begin{bmatrix} 1 & 2 & 3 \\end{bmatrix}\\)')
+  })
+
+  it('offers every group of symbols', () => {
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: 'Math symbols' }))
+
+    for (const group of SYMBOL_GROUPS) {
+      fireEvent.click(screen.getByRole('button', { name: group.label }))
+      expect(screen.getByRole('button', { name: group.label })).toHaveAttribute('aria-pressed', 'true')
+      for (const symbol of group.symbols) {
+        expect(screen.getByRole('button', { name: symbolParts(symbol).show })).toBeInTheDocument()
+      }
+    }
   })
 })

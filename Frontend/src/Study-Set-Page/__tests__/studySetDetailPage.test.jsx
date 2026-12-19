@@ -121,11 +121,13 @@ describe('Study set detail page', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/studysets/s1/quiz',
       '/studysets/s1/flashcards',
+      '/studysets/s1/mastery',
       '/studysets/s1/practice',
     ])
     expect(links.map((link) => link.textContent)).toEqual([
       'Practice Quiz',
       'Flashcards',
+      'Mastery',
       'Free Practice',
     ])
 

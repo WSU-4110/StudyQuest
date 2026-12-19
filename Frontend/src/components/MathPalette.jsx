@@ -1,75 +1,110 @@
-import { useId, useState } from 'react'
-import { SYMBOL_GROUPS } from '../lib/mathSymbols.js'
-import { fractionMarkup, hasMath, summationMarkup } from '../lib/mathMarkup.js'
+import { useId, useImperativeHandle, useRef, useState } from 'react'
+import { SYMBOL_GROUPS, insertAt, symbolParts } from '../lib/mathSymbols.js'
+import { TEMPLATES, cellKey, startingValues } from '../lib/mathTemplates.js'
+import { hasMath } from '../lib/mathMarkup.js'
 import MathText from './MathText.jsx'
 import './MathInput.css'
 
-const BUILDERS = {
-  fraction: {
-    title: 'Fraction',
-    fields: [
-      { key: 'top', label: 'Top', placeholder: 'e.g. x + 1' },
-      { key: 'bottom', label: 'Bottom', placeholder: 'e.g. 2' },
-    ],
-    ready: ({ top, bottom }) => top.trim() && bottom.trim(),
-    build: ({ top, bottom }) => fractionMarkup(top, bottom),
-  },
-  summation: {
-    title: 'Summation',
-    fields: [
-      { key: 'to', label: 'Top (upper bound)', placeholder: 'e.g. n' },
-      { key: 'from', label: 'Bottom (lower bound)', placeholder: 'e.g. i=1' },
-      { key: 'body', label: 'Expression', placeholder: 'e.g. i^2' },
-    ],
-    ready: ({ body }) => body.trim(),
-    build: ({ from, to, body }) => summationMarkup(from, to, body),
-  },
-}
-
-const emptyValues = (builder) =>
-  Object.fromEntries(builder.fields.map((field) => [field.key, '']))
-
-// Fills in the parts of a fraction or summation, then inserts it.
-// Not a <form>: these inputs sit inside other forms, and Enter must not
-// submit those.
-function Builder({ kind, onInsert, onCancel }) {
-  const builder = BUILDERS[kind]
+function Builder({ kind, onInsert, onCancel, ref }) {
+  const template = TEMPLATES[kind]
   const id = useId()
-  const [values, setValues] = useState(() => emptyValues(builder))
-  const ready = Boolean(builder.ready(values))
+  const [values, setValues] = useState(() => startingValues(template))
+  const inputs = useRef({})
+  const active = useRef(null)
+  const grid = template.grid?.(values)
+  const ready = Boolean(template.ready(values))
+  const built = ready ? template.build(values) : ''
+
+  function set(key, value) {
+    setValues((prev) => ({ ...prev, [key]: value }))
+  }
 
   function insert() {
-    if (ready) onInsert(builder.build(values))
+    if (ready) onInsert(built)
+  }
+
+  useImperativeHandle(ref, () => ({
+    type(text) {
+      const mounted = Object.entries(inputs.current).filter(([, node]) => node)
+      const [key, input] = mounted.find(([name]) => name === active.current) ?? mounted[0] ?? []
+      if (!input) return
+      const next = insertAt(input.value, text, input.selectionStart, input.selectionEnd)
+      set(key, next.value)
+      requestAnimationFrame(() => {
+        input.focus()
+        input.setSelectionRange(next.caret, next.caret)
+      })
+    },
+  }))
+
+  function textBox(key, props) {
+    return (
+      <input
+        key={key}
+        {...props}
+        ref={(node) => {
+          inputs.current[key] = node
+        }}
+        type="text"
+        value={values[key] ?? ''}
+        autoComplete="off"
+        onFocus={() => {
+          active.current = key
+        }}
+        onChange={(event) => set(key, event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            insert()
+          }
+          if (event.key === 'Escape') onCancel()
+        }}
+      />
+    )
   }
 
   return (
-    <div className="math-builder" role="group" aria-label={builder.title}>
-      {builder.fields.map((field, index) => (
+    <div className="math-builder" role="group" aria-label={template.title}>
+      {template.fields.map((field, index) => (
         <label key={field.key} className="math-builder-field" htmlFor={`${id}-${field.key}`}>
           <span>{field.label}</span>
-          <input
-            id={`${id}-${field.key}`}
-            type="text"
-            value={values[field.key]}
-            placeholder={field.placeholder}
-            autoComplete="off"
-            autoFocus={index === 0}
-            onChange={(event) =>
-              setValues((prev) => ({ ...prev, [field.key]: event.target.value }))
-            }
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                insert()
-              }
-              if (event.key === 'Escape') onCancel()
-            }}
-          />
+          {field.options ? (
+            <select
+              id={`${id}-${field.key}`}
+              value={values[field.key]}
+              autoFocus={index === 0}
+              onChange={(event) => set(field.key, event.target.value)}
+            >
+              {field.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            textBox(field.key, {
+              id: `${id}-${field.key}`,
+              placeholder: field.placeholder,
+              autoFocus: index === 0,
+            })
+          )}
         </label>
       ))}
+      {grid ? (
+        <div className="math-builder-grid" style={{ '--math-cols': grid.cols }}>
+          {Array.from({ length: grid.rows * grid.cols }, (_, cell) => {
+            const row = Math.floor(cell / grid.cols)
+            const col = cell % grid.cols
+            return textBox(cellKey(row, col), {
+              'aria-label': grid.label(row, col),
+              placeholder: grid.hint?.(row, col),
+            })
+          })}
+        </div>
+      ) : null}
       {ready ? (
         <p className="math-builder-preview">
-          <MathText text={builder.build(values)} />
+          <MathText text={built} />
         </p>
       ) : null}
       <div className="math-builder-actions">
@@ -86,13 +121,12 @@ function Builder({ kind, onInsert, onCancel }) {
 
 const keepFocus = (event) => event.preventDefault()
 
-// Symbols plus the fraction and summation builders, one group at a time so
-// it stays small. onInsert receives the text to add; where it goes is up to
-// the caller.
 function MathPalette({ id, onInsert, disabled = false, note = null }) {
-  const [group, setGroup] = useState(SYMBOL_GROUPS[0].label)
-  const [builder, setBuilder] = useState(null)
-  const symbols = SYMBOL_GROUPS.find((option) => option.label === group).symbols
+  const [label, setLabel] = useState(SYMBOL_GROUPS[0].label)
+  const [open, setOpen] = useState(null)
+  const builder = useRef(null)
+  const group = SYMBOL_GROUPS.find((option) => option.label === label)
+  const building = Boolean(open) && !disabled
 
   return (
     <div id={id} className="math-palette" role="group" aria-label="Math symbols">
@@ -103,62 +137,63 @@ function MathPalette({ id, onInsert, disabled = false, note = null }) {
             key={option.label}
             type="button"
             className="math-tab"
-            aria-pressed={!builder && group === option.label}
+            aria-pressed={label === option.label}
             onMouseDown={keepFocus}
-            onClick={() => {
-              setGroup(option.label)
-              setBuilder(null)
-            }}
+            onClick={() => setLabel(option.label)}
           >
             {option.label}
           </button>
         ))}
-        {Object.entries(BUILDERS).map(([kind, { title }]) => (
-          <button
-            key={kind}
-            type="button"
-            className="math-tab"
-            aria-pressed={builder === kind}
-            disabled={disabled}
-            onClick={() => setBuilder((prev) => (prev === kind ? null : kind))}
-          >
-            {kind === 'fraction' ? 'a⁄b ' : '∑ '}
-            {title}
-          </button>
-        ))}
       </div>
-      {builder && !disabled ? (
-        <Builder
-          key={builder}
-          kind={builder}
-          onInsert={(text) => {
-            onInsert(text)
-            setBuilder(null)
-          }}
-          onCancel={() => setBuilder(null)}
-        />
-      ) : (
-        <div className="math-palette-symbols">
-          {symbols.map((symbol) => (
+      {group.templates ? (
+        <div className="math-palette-templates">
+          {group.templates.map((kind) => (
             <button
-              key={symbol}
+              key={kind}
               type="button"
-              className="math-symbol"
+              className="math-template"
+              aria-pressed={open === kind}
               disabled={disabled}
-              // Keeps the cursor in the text box while clicking.
-              onMouseDown={keepFocus}
-              onClick={() => onInsert(symbol)}
+              onClick={() => setOpen((prev) => (prev === kind ? null : kind))}
             >
-              {symbol}
+              <span className="math-template-icon" aria-hidden="true">
+                {TEMPLATES[kind].icon}
+              </span>
+              {TEMPLATES[kind].title}
             </button>
           ))}
         </div>
-      )}
+      ) : null}
+      {building ? (
+        <Builder
+          key={open}
+          ref={builder}
+          kind={open}
+          onInsert={(text) => {
+            onInsert(text)
+            setOpen(null)
+          }}
+          onCancel={() => setOpen(null)}
+        />
+      ) : null}
+      <div className="math-palette-symbols">
+        {group.symbols.map(symbolParts).map(({ show, text, tex }) => (
+          <button
+            key={show}
+            type="button"
+            className="math-symbol"
+            disabled={disabled}
+            onMouseDown={keepFocus}
+            onClick={() => (building ? builder.current?.type(tex) : onInsert(text, tex))}
+          >
+            {show}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
 
-// "Shows as:" with the formatted math, under a box whose text contains math.
 export function MathPreview({ text }) {
   if (!hasMath(text)) return null
   return (

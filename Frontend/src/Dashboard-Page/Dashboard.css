@@ -697,7 +697,13 @@
 }
 
 .dashboard .jump-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
   margin: 0;
+  padding-right: 3px;
   font-family: var(--font-pixel);
   font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
   font-weight: 700;
@@ -705,6 +711,17 @@
   color: var(--px-ink);
   text-shadow: 3px 3px 0 var(--px-shadow);
   overflow-wrap: anywhere;
+}
+
+.dashboard .jump-title--medium {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem);
+  line-height: 1.15;
+}
+
+.dashboard .jump-title--small {
+  font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.3125rem);
+  line-height: 1.2;
+  text-shadow: 2px 2px 0 var(--px-shadow);
 }
 
 .dashboard .jump-meta {
@@ -1065,6 +1082,23 @@
 .recent-item:focus-visible {
   --r-line: var(--px-gold);
   outline: none;
+}
+
+.dashboard .recents-grid .recent-item:hover,
+.dashboard .recents-grid .recent-item:focus-visible {
+  --r-fill: var(--px-surface-raised);
+  filter: brightness(1.2);
+  transform: translate(-2px, -2px);
+}
+
+.recent-item:hover .recent-title,
+.recent-item:focus-visible .recent-title {
+  color: var(--px-gold);
+}
+
+.recent-item:hover .recent-icon,
+.recent-item:focus-visible .recent-icon {
+  transform: rotate(-6deg) scale(1.08);
 }
 
 .dashboard .dashboard-alert {

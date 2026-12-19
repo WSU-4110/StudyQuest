@@ -123,6 +123,13 @@ export function getDiscoverUrl(text) {
   return query ? `/discover?${new URLSearchParams({ q: query })}` : '/discover'
 }
 
+export function jumpTitleSize(title) {
+  const length = String(title ?? '').trim().length
+  if (length > 60) return 'small'
+  if (length > 30) return 'medium'
+  return 'large'
+}
+
 export function formatCardCount(count) {
   return `${count} ${count === 1 ? 'card' : 'cards'}`
 }

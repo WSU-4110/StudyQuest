@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 let studySet = null
@@ -10,6 +10,7 @@ vi.mock('../../Study-Set-Page/StudySetContext.jsx', () => ({
 
 import FlashcardsPage from '../FlashcardsPage.jsx'
 import FreePracticePage from '../FreePracticePage.jsx'
+import { AUTO_NEXT_DELAY } from '../autoNext.js'
 
 function renderAt(path, element) {
   return render(
@@ -88,6 +89,11 @@ describe('Flashcards page', () => {
 })
 
 describe('Free practice page', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
   beforeEach(() => {
     studySet = {
       ...studySet,
@@ -106,7 +112,6 @@ describe('Free practice page', () => {
     renderAt('/studysets/s1/practice', <FreePracticePage />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Free Practice' })).toBeInTheDocument()
-    expect(screen.getByText(/No timer/)).toBeInTheDocument()
 
     answer('mitochondria')
     expect(screen.getByText('Correct!')).toBeInTheDocument()
@@ -151,5 +156,50 @@ describe('Free practice page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'See how you did' }))
     expect(screen.getByText('You skipped this one.')).toBeInTheDocument()
+  })
+
+  it('practices only the cards a battle report picked, until asked for every card', () => {
+    studySet = {
+      ...studySet,
+      cards: [
+        { type: 'short_answer', question: 'Powerhouse of the cell?', answer: 'Mitochondria' },
+        { type: 'short_answer', question: 'Where are proteins made?', answer: 'Ribosome' },
+        { type: 'short_answer', question: 'What holds the DNA?', answer: 'Nucleus' },
+      ],
+    }
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/studysets/s1/practice', state: { only: [1] } }]}>
+        <Routes>
+          <Route path="/studysets/:id/:mode" element={<FreePracticePage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText(/Just the 1 card you picked/)).toBeInTheDocument()
+    expect(screen.getByText('Where are proteins made?')).toBeInTheDocument()
+    answer('ribosome')
+    fireEvent.click(screen.getByRole('button', { name: 'See how you did' }))
+    expect(screen.getByText('You got all 1 right. Nice work!')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Use every card' }))
+    expect(screen.queryByText(/you picked/)).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('')
+  })
+
+  it('moves on by itself after an answer unless auto-next is off', () => {
+    vi.useFakeTimers()
+    renderAt('/studysets/s1/practice', <FreePracticePage />)
+
+    answer('mitochondria')
+    act(() => vi.advanceTimersByTime(AUTO_NEXT_DELAY.right - 1))
+    expect(screen.getByText('Correct!')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.getByRole('heading', { name: 'Practice complete' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-next' }))
+    answer('ribosome')
+    act(() => vi.advanceTimersByTime(AUTO_NEXT_DELAY.wrong * 2))
+    expect(screen.getByText('Not quite.')).toBeInTheDocument()
   })
 })

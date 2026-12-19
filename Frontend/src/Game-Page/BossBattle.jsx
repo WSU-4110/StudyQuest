@@ -1,42 +1,139 @@
-import { useEffect, useReducer, useRef } from 'react'
-import bossSprite from '../assets/game-modes/boss-slime.svg'
+import { useEffect, useReducer, useRef, useState } from 'react'
+import skullArmorSheet from '../assets/game-modes/boss/skull-armor.png'
+import skullAttackSheet from '../assets/game-modes/boss/skull-attack.png'
+import skullBindSheet from '../assets/game-modes/boss/skull-bind.png'
+import skullChargeSheet from '../assets/game-modes/boss/skull-charge.png'
+import skullChargingSheet from '../assets/game-modes/boss/skull-charging.png'
+import skullDefeatSheet from '../assets/game-modes/boss/skull-defeat.png'
+import skullDoomSheet from '../assets/game-modes/boss/skull-doom.png'
+import skullEnrageSheet from '../assets/game-modes/boss/skull-enrage.png'
+import skullHealSheet from '../assets/game-modes/boss/skull-heal.png'
+import skullHurtSheet from '../assets/game-modes/boss/skull-hurt.png'
+import skullIdleSheet from '../assets/game-modes/boss/skull-idle.png'
+import skullPlagueSheet from '../assets/game-modes/boss/skull-plague.png'
+import skullThrustSheet from '../assets/game-modes/boss/skull-thrust.png'
+import wolfBiteSheet from '../assets/game-modes/boss/wolf-bite.png'
+import wolfClawSheet from '../assets/game-modes/boss/wolf-claw.png'
+import wolfIdleSheet from '../assets/game-modes/boss/wolf-idle.png'
+import slimeSprite from '../assets/game-modes/boss-slime.svg'
+import potionIcon from '../assets/game-modes/health-potion.svg'
+import fiftyIcon from '../assets/game-modes/perk-fifty.svg'
+import hintIcon from '../assets/game-modes/perk-hint.svg'
+import shieldIcon from '../assets/game-modes/perk-shield.svg'
+import runeIcon from '../assets/game-modes/powerup-double.svg'
+import freezeIcon from '../assets/game-modes/powerup-freeze.svg'
+import swapIcon from '../assets/game-modes/powerup-skip.svg'
 import {
-  BOSS_NAME,
+  applyItem,
+  attackDamage,
+  battleReport,
+  bossName,
   createBattle,
-  getMoveDamage,
+  finisherMove,
+  finisherReady,
+  ITEM_IDS,
+  ITEMS,
+  moveAvailable,
   resolveRound,
+  spendItem,
 } from './bossBattleEngine.js'
+import { loadBest, saveBest } from './personalBests.js'
 import QuestionCard from './QuestionCard.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getBossMaxHp } from './scoring.js'
+import { canUseFifty, canUseHint, getHint, pickEliminated } from './survivalEngine.js'
 import {
   CORRECT_FEEDBACK_MS,
   useGameSession,
   WRONG_FEEDBACK_MS,
 } from './useGameSession.js'
 
+const MODE_ID = 'boss-battle'
 const MESSAGE_MS = 1300
+const BOSS_SPRITES = {
+  slime: { id: 'slime', idle: slimeSprite, attacks: {}, reactions: {} },
+  skull: {
+    id: 'skull',
+    idle: skullIdleSheet,
+    idleSheet: true,
+    charging: skullChargingSheet,
+    attacks: {
+      default: skullAttackSheet,
+      slash: skullAttackSheet,
+      thrust: skullThrustSheet,
+      doom: skullDoomSheet,
+      bind: skullBindSheet,
+      plague: skullPlagueSheet,
+    },
+    reactions: {
+      'boss-hit': skullHurtSheet,
+      'boss-heal': skullHealSheet,
+      'boss-defeated': skullDefeatSheet,
+      'armor-up': skullArmorSheet,
+      charge: skullChargeSheet,
+      enrage: skullEnrageSheet,
+    },
+  },
+  wolf: {
+    id: 'wolf',
+    idle: wolfIdleSheet,
+    idleSheet: true,
+    attacks: { default: wolfBiteSheet, bite: wolfBiteSheet, claw: wolfClawSheet },
+    reactions: {},
+  },
+}
 
-function init({ settings, bossMaxHp }) {
-  const battle = createBattle(settings, bossMaxHp)
+const ITEM_ICONS = {
+  elixir: potionIcon,
+  shield: shieldIcon,
+  freeze: freezeIcon,
+  rune: runeIcon,
+  fifty: fiftyIcon,
+  hint: hintIcon,
+  swap: swapIcon,
+}
+
+const TYPE_TAGS = {
+  short_answer: 'Typed answer: ×1.5 damage',
+  true_false: 'True or false: ×0.75 damage',
+}
+
+function turnsText(count) {
+  return `${count} ${count === 1 ? 'turn' : 'turns'}`
+}
+
+function introMessage(battle, settings) {
   return {
-    phase: 'messages',
+    text: `The ${bossName(settings)} blocks your path!`,
+    snapshot: { playerHp: battle.playerHp, bossHp: battle.bossHp },
+  }
+}
+
+function init({ settings, bossMaxHp, cardIds }) {
+  const battle = createBattle(settings, bossMaxHp, { cardIds })
+  const choosing = (settings.itemSlots ?? 0) > 0
+  return {
+    phase: choosing ? 'loadout' : 'messages',
     battle,
     move: null,
     pending: null,
-    messages: [
-      {
-        text: `The ${BOSS_NAME} blocks your path!`,
-        snapshot: { playerHp: battle.playerHp, bossHp: battle.bossHp },
-      },
-    ],
+    messages: choosing ? [] : [introMessage(battle, settings)],
     messageIndex: 0,
+    help: null,
   }
 }
 
 function reducer(state, action) {
   switch (action.type) {
+    case 'start':
+      return {
+        ...state,
+        phase: 'messages',
+        battle: action.battle,
+        messages: [action.intro],
+        messageIndex: 0,
+      }
     case 'choose-move':
       return state.phase === 'menu'
         ? { ...state, phase: 'question', move: action.move }
@@ -50,6 +147,22 @@ function reducer(state, action) {
         messages: state.pending.messages,
         messageIndex: 0,
       }
+    case 'item-round':
+      if (state.phase !== 'menu' || action.pending.messages.length === 0) return state
+      return {
+        ...state,
+        phase: 'messages',
+        pending: action.pending,
+        messages: action.pending.messages,
+        messageIndex: 0,
+      }
+    case 'question-item':
+      if (state.phase !== 'question') return state
+      return {
+        ...state,
+        battle: spendItem(state.battle, action.item),
+        help: action.help ?? state.help,
+      }
     case 'next-message': {
       if (state.phase !== 'messages') return state
       if (state.messageIndex + 1 < state.messages.length) {
@@ -62,6 +175,7 @@ function reducer(state, action) {
         battle,
         pending: null,
         move: null,
+        help: null,
         phase: battle.over ? 'over' : 'menu',
       }
     }
@@ -83,7 +197,17 @@ function HpBar({ hp, max }) {
   )
 }
 
-function StatusPanel({ name, hp, max, badges }) {
+function EnergyBar({ energy, max }) {
+  return (
+    <div className="energy-bar" aria-label={`Energy ${energy} of ${max}`} role="img">
+      {Array.from({ length: max }, (_, index) => (
+        <span key={index} className={index < energy ? 'is-full' : undefined} />
+      ))}
+    </div>
+  )
+}
+
+function StatusPanel({ name, hp, max, badges, children }) {
   return (
     <div className="battle-status">
       <div className="battle-status-top">
@@ -98,18 +222,66 @@ function StatusPanel({ name, hp, max, badges }) {
       <span className="battle-hp-text">
         {hp} / {max} HP
       </span>
+      {children}
     </div>
   )
 }
 
 function Popup({ message, forAnim }) {
   if (!message?.amount || message.anim !== forAnim) return null
-  const sign = forAnim === 'heal' ? '+' : '-'
+  const sign = forAnim.endsWith('heal') ? '+' : '-'
   return (
     <span className={`damage-popup ${forAnim}`}>
       {sign}
       {message.amount}
     </span>
+  )
+}
+
+function Loadout({ slots, onStart }) {
+  const [picked, setPicked] = useState([])
+
+  function toggle(id) {
+    setPicked((current) => {
+      if (current.includes(id)) return current.filter((item) => item !== id)
+      if (current.length >= slots) return current
+      return [...current, id]
+    })
+  }
+
+  return (
+    <section className="loadout pixel-panel" aria-labelledby="loadout-heading">
+      <h2 id="loadout-heading">Pack your bag</h2>
+      <p className="loadout-note">
+        Pick up to {slots} {slots === 1 ? 'item' : 'items'}. Each works once.
+      </p>
+      <div className="loadout-grid">
+        {ITEM_IDS.map((id) => {
+          const chosen = picked.includes(id)
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`loadout-item px-round${chosen ? ' is-picked' : ''}`}
+              aria-pressed={chosen}
+              disabled={!chosen && picked.length >= slots}
+              onClick={() => toggle(id)}
+            >
+              <img className="pixel-icon" src={ITEM_ICONS[id]} alt="" width={32} height={32} />
+              <span className="loadout-name">{ITEMS[id].name}</span>
+              <span className="loadout-desc">{ITEMS[id].description}</span>
+            </button>
+          )
+        })}
+      </div>
+      <button
+        type="button"
+        className="start-btn pixel-btn pixel-btn--gold"
+        onClick={() => onStart(picked)}
+      >
+        {picked.length === 0 ? 'Fight without items' : 'Enter the lair'}
+      </button>
+    </section>
   )
 }
 
@@ -124,15 +296,97 @@ const SPORES = [
   { x: '90%', y: '36%', delay: '-4.4s', color: '#c08aff' },
 ]
 
-function BossBattle({ questions, settings, onFinish }) {
+function bossStatus(state, flags) {
+  const inRound = state.phase === 'messages' && state.pending !== null
+  const shown = inRound
+    ? state.messages.slice(0, state.messageIndex + 1).map((entry) => entry.anim)
+    : []
+  const since = (flag, start) =>
+    Boolean(flags[flag]) && (!inRound || Boolean(state.battle[flag]) || shown.includes(start))
+  let charging = Boolean(state.battle.charging)
+  for (const anim of shown) {
+    if (anim === 'charge') charging = true
+    else if (anim === 'boss-attack') charging = false
+  }
+  return { charging, enraged: since('enraged', 'enrage'), stunned: since('stunned', 'stun') }
+}
+
+function bossBadges(flags) {
+  const badges = []
+  if (flags.enraged) badges.push({ label: 'Furious', tone: 'danger' })
+  if (flags.frenzy) badges.push({ label: 'Frenzy', tone: 'danger' })
+  if (flags.charging) badges.push({ label: 'Charging', tone: 'warning' })
+  if (flags.armor > 0) badges.push({ label: `Armor ${flags.armor}`, tone: 'info' })
+  if (flags.shards?.length > 0) badges.push({ label: `Shards ${flags.shards.length}`, tone: 'shard' })
+  if (flags.stunned) badges.push({ label: 'Stunned', tone: 'warning' })
+  if (flags.frozen) badges.push({ label: 'Frozen', tone: 'info' })
+  return badges
+}
+
+function playerBadges(flags, streak, settings) {
+  const badges = []
+  if (flags.guarded) badges.push({ label: 'Guard', tone: 'info' })
+  if (flags.parrying) badges.push({ label: 'Parry', tone: 'info' })
+  if (flags.rune) badges.push({ label: 'Rune', tone: 'warning' })
+  if (flags.poison > 0) badges.push({ label: `Poison ${flags.poison}`, tone: 'poison' })
+  if (streak >= settings.critStreak - 1) badges.push({ label: 'Crit ready', tone: 'warning' })
+  return badges
+}
+
+function CardTags({ battle, settings, question }) {
+  if (!question) return null
+  const tags = []
+  if (settings.weakMultiplier && battle.weakPoint === question.id) {
+    tags.push({ text: 'Weak point: attacks deal ×3', tone: 'is-weak' })
+  }
+  if (settings.shards && battle.shards.includes(question.id)) {
+    tags.push({ text: 'Memory shard: get it right to shatter it', tone: 'is-shard' })
+  }
+  if (settings.typeMultipliers && TYPE_TAGS[question.type]) {
+    tags.push({ text: TYPE_TAGS[question.type], tone: 'is-type' })
+  }
+  if (tags.length === 0) return null
+  return (
+    <ul className="battle-card-tags">
+      {tags.map((tag) => (
+        <li key={tag.text} className={`battle-card-tag ${tag.tone}`}>
+          {tag.text}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function BossBattle({ questions, settings, onFinish, recordKey }) {
   const bossMaxHp = getBossMaxHp(settings, questions.length)
+  const name = bossName(settings)
+  const difficulty = settings.difficulty ?? 'medium'
+  const bestKey = recordKey ? `${recordKey}:${difficulty}` : null
   const myAvatar = useMyAvatar()
-  const [state, dispatch] = useReducer(reducer, { settings, bossMaxHp }, init)
-  const { question, turn, stats, submitAnswer } = useGameSession(
+  const [best] = useState(() => loadBest(MODE_ID, bestKey)?.turns ?? null)
+  const [state, dispatch] = useReducer(
+    reducer,
+    { settings, bossMaxHp, cardIds: questions.map((q) => q.id) },
+    init,
+  )
+  const { question, turn, stats, submitAnswer, skip } = useGameSession(
     questions,
-    ({ streak }) => getMoveDamage(settings, state.move, streak).damage,
+    ({ streak, question: asked }) =>
+      attackDamage(state.battle, settings, { move: state.move, streak, question: asked }).damage,
   )
   const finishedRef = useRef(false)
+  const sprite = BOSS_SPRITES[settings.bossSprite] ?? BOSS_SPRITES.slime
+  const preloadRef = useRef(null)
+
+  useEffect(() => {
+    const sheets = [...Object.values(sprite.attacks), ...Object.values(sprite.reactions)]
+    if (sprite.charging) sheets.push(sprite.charging)
+    preloadRef.current = sheets.map((src) => {
+      const preload = new Image()
+      preload.src = src
+      return preload
+    })
+  }, [sprite])
 
   useEffect(() => {
     if (state.phase !== 'feedback') return undefined
@@ -152,22 +406,76 @@ function BossBattle({ questions, settings, onFinish }) {
     return () => clearTimeout(timeout)
   }, [state.phase, state.messageIndex])
 
+  function finish(battle, won) {
+    const levelName = settings.difficultyName ?? difficulty
+    const prompts = Object.fromEntries(questions.map((q) => [q.id, q.prompt]))
+    const raw = battleReport(battle, settings)
+    const report = {
+      ...raw,
+      difficultyName: levelName,
+      bossName: name,
+      costly: raw.costly.map((card) => ({ ...card, prompt: prompts[card.id] ?? '' })),
+    }
+    let record = {}
+    if (won && bestKey) {
+      const newBest = best === null || battle.turns < best
+      if (newBest) saveBest(MODE_ID, bestKey, { turns: battle.turns })
+      record = {
+        newBest,
+        previousBest: best,
+        bestNote:
+          best === null
+            ? `Fastest win on ${levelName}: ${turnsText(battle.turns)}. Beat it next time.`
+            : `New fastest win on ${levelName}! ${turnsText(battle.turns)} (was ${best}).`,
+      }
+    }
+    onFinish({
+      ...stats,
+      score: battle.damageDealt,
+      won,
+      outcome: won ? 'victory' : 'defeat',
+      difficulty,
+      turns: battle.turns,
+      report,
+      ...record,
+    })
+  }
+
   useEffect(() => {
     if (state.phase !== 'over' || finishedRef.current) return
     finishedRef.current = true
-    const { won } = state.battle
-    onFinish({ ...stats, won, outcome: won ? 'victory' : 'defeat' })
-  }, [state.phase, state.battle, stats, onFinish])
+    finish(state.battle, state.battle.won)
+  })
+
+  function handleStart(items) {
+    const battle = createBattle(settings, bossMaxHp, {
+      cardIds: questions.map((q) => q.id),
+      items,
+    })
+    dispatch({ type: 'start', battle, intro: introMessage(battle, settings) })
+  }
 
   function handleAnswer(response) {
     const { move } = state
     const outcome = submitAnswer(response)
     if (!outcome) return
 
-    const { crit } = getMoveDamage(settings, move, outcome.stats.streak)
+    const { damage, crit, bonuses } = attackDamage(state.battle, settings, {
+      move,
+      streak: outcome.stats.streak,
+      question,
+    })
     const round = resolveRound(
       state.battle,
-      { move, correct: outcome.correct, damage: outcome.points, crit },
+      {
+        move,
+        correct: outcome.correct,
+        damage,
+        crit,
+        bonuses,
+        question,
+        streak: outcome.stats.streak,
+      },
       settings,
     )
     dispatch({
@@ -185,9 +493,31 @@ function BossBattle({ questions, settings, onFinish }) {
     })
   }
 
+  function handleMenuItem(item) {
+    dispatch({ type: 'item-round', pending: applyItem(state.battle, item, settings) })
+  }
+
+  function handleQuestionItem(item) {
+    if (item === 'fifty') {
+      dispatch({ type: 'question-item', item, help: { turn, eliminated: pickEliminated(question) } })
+    } else if (item === 'hint') {
+      dispatch({ type: 'question-item', item, help: { turn, hint: getHint(question) } })
+    } else if (item === 'swap' && skip()) {
+      dispatch({ type: 'question-item', item })
+    }
+  }
+
   function handleFlee() {
     finishedRef.current = true
-    onFinish({ ...stats, won: false })
+    finish(state.battle, false)
+  }
+
+  if (state.phase === 'loadout') {
+    return (
+      <section className="game-play battle">
+        <Loadout slots={settings.itemSlots} onStart={handleStart} />
+      </section>
+    )
   }
 
   const message =
@@ -202,31 +532,39 @@ function BossBattle({ questions, settings, onFinish }) {
       ? state.pending.next
       : state.battle
   const anim = message?.anim
+  const { battle } = state
 
-  let bossClass = 'battle-sprite boss-sprite pixel-icon'
-  if (flags.enraged) bossClass += ' enraged'
-  if (anim === 'boss-hit') bossClass += ' hit'
-  if (anim === 'boss-attack') bossClass += ' lunge'
-  if (flags.charging) bossClass += ' charging'
-  if (anim === 'boss-defeated' || (state.phase === 'over' && flags.won)) {
+  const attackSheet =
+    anim === 'boss-attack' ? (sprite.attacks[message.attack] ?? sprite.attacks.default ?? null) : null
+  const reactionSheet = sprite.reactions[anim] ?? null
+  const status = bossStatus(state, flags)
+  const chargingSheet = status.charging ? (sprite.charging ?? null) : null
+  let bossClass = `battle-sprite boss-sprite pixel-icon is-${sprite.id}`
+  if (attackSheet) bossClass += ' sheet-attack'
+  else if (reactionSheet) bossClass += ' sheet-once'
+  else if (chargingSheet) bossClass += ' sheet-loop'
+  else if (sprite.idleSheet) bossClass += ' sheet-idle'
+  if (status.enraged) bossClass += ' enraged'
+  if (anim === 'boss-hit' && !reactionSheet) bossClass += ' hit'
+  if (anim === 'boss-attack' && !attackSheet) bossClass += ' lunge'
+  if (anim === 'boss-heal') bossClass += ' regen'
+  if (status.charging) bossClass += ' charging'
+  if (status.stunned) bossClass += ' stunned'
+  if (flags.frozen) bossClass += ' frozen'
+  if (
+    !reactionSheet &&
+    (anim === 'boss-defeated' || (state.phase === 'over' && flags.won))
+  ) {
     bossClass += ' defeated'
   }
 
   let heroClass = 'battle-sprite hero-sprite pixel-icon'
   if (anim === 'player-hit') heroClass += ' hit'
   if (anim === 'heal') heroClass += ' healing'
-  if (flags.guarded || anim === 'guard') heroClass += ' guarding'
+  if (flags.guarded || flags.parrying || anim === 'guard') heroClass += ' guarding'
+  if (flags.poison > 0) heroClass += ' poisoned'
   if (anim === 'player-defeated' || (state.phase === 'over' && !flags.won)) {
     heroClass += ' defeated'
-  }
-
-  const bossBadges = []
-  if (flags.enraged) bossBadges.push({ label: 'Furious', tone: 'danger' })
-  if (flags.charging) bossBadges.push({ label: 'Charging', tone: 'warning' })
-  const playerBadges = []
-  if (flags.guarded) playerBadges.push({ label: 'Guard', tone: 'info' })
-  if (stats.streak >= settings.critStreak - 1) {
-    playerBadges.push({ label: 'Crit ready', tone: 'warning' })
   }
 
   let textboxText = 'Choose your move.'
@@ -238,6 +576,19 @@ function BossBattle({ questions, settings, onFinish }) {
   const cardQuestion =
     state.phase === 'feedback' ? state.pending.question : question
   const cardKey = state.phase === 'feedback' ? state.pending.turn : turn
+  const finisher = finisherReady(battle, settings, stats.streak) ? finisherMove(settings) : null
+  const moves = finisher ? [...settings.moves, finisher] : settings.moves
+  const help = state.help?.turn === turn ? state.help : null
+  const owned = (id) => battle.items[id] ?? 0
+  const menuItems = ITEM_IDS.filter((id) => ITEMS[id].use === 'menu' && owned(id) > 0)
+  const questionItems = ITEM_IDS.filter((id) => ITEMS[id].use === 'question' && owned(id) > 0)
+
+  function questionItemUsable(id) {
+    if (state.phase !== 'question' || !question) return false
+    if (id === 'fifty') return !help?.eliminated && canUseFifty(question)
+    if (id === 'hint') return !help?.hint && canUseHint(question)
+    return questions.length > 1
+  }
 
   return (
     <section className="game-play battle">
@@ -273,17 +624,18 @@ function BossBattle({ questions, settings, onFinish }) {
         </div>
         <div className="battle-row enemy-row">
           <StatusPanel
-            name={BOSS_NAME}
+            name={name}
             hp={hp.bossHp}
-            max={state.battle.bossMaxHp}
-            badges={bossBadges}
+            max={battle.bossMaxHp}
+            badges={bossBadges(flags)}
           />
           <div className="sprite-spot">
             <img
               key={`boss-${state.messageIndex}-${anim}`}
               className={bossClass}
-              src={bossSprite}
-              alt={BOSS_NAME}
+              src={attackSheet ?? reactionSheet ?? chargingSheet ?? sprite.idle}
+              decoding="sync"
+              alt={name}
               width={128}
               height={128}
             />
@@ -292,13 +644,17 @@ function BossBattle({ questions, settings, onFinish }) {
               message={message}
               forAnim="boss-hit"
             />
+            <Popup
+              key={`boss-heal-${state.messageIndex}`}
+              message={message}
+              forAnim="boss-heal"
+            />
             <span className="platform" aria-hidden="true" />
           </div>
         </div>
 
         <div className="battle-row player-row">
           <div className="sprite-spot">
-            {/* The player's own avatar, with their equipped cosmetics. */}
             <PixelAvatar
               key={`hero-${state.messageIndex}-${anim}`}
               className={heroClass}
@@ -323,9 +679,13 @@ function BossBattle({ questions, settings, onFinish }) {
           <StatusPanel
             name="You"
             hp={hp.playerHp}
-            max={state.battle.playerMaxHp}
-            badges={playerBadges}
-          />
+            max={battle.playerMaxHp}
+            badges={playerBadges(flags, stats.streak, settings)}
+          >
+            {settings.energy ? (
+              <EnergyBar energy={flags.energy} max={settings.energy.max} />
+            ) : null}
+          </StatusPanel>
         </div>
       </div>
 
@@ -345,36 +705,79 @@ function BossBattle({ questions, settings, onFinish }) {
       </button>
 
       {state.phase === 'menu' ? (
-        <div className="move-menu">
-          {settings.moves.map((move) => {
-            const usesLeft = state.battle.uses[move.id]
-            return (
-              <button
-                key={move.id}
-                type="button"
-                className={`move-btn px-round px-round--raise ${move.kind}`}
-                disabled={usesLeft === 0}
-                onClick={() => dispatch({ type: 'choose-move', move })}
-              >
-                <span className="move-name">{move.name}</span>
-                <span className="move-desc">{move.description}</span>
-                <span className="move-uses">
-                  {usesLeft == null ? 'Unlimited' : `${usesLeft} left`}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+        <>
+          <div className="move-menu">
+            {moves.map((move) => {
+              const usesLeft = battle.uses[move.id]
+              const stuck = battle.locked === move.id
+              let note = usesLeft == null ? 'Unlimited' : `${usesLeft} left`
+              if (settings.energy) note = move.cost ? `${move.cost} energy` : 'Free'
+              if (move.id === 'finisher') note = 'Ready!'
+              if (stuck) note = 'Stuck'
+              return (
+                <button
+                  key={move.id}
+                  type="button"
+                  className={`move-btn px-round px-round--raise ${move.kind}${move.id === 'finisher' ? ' finisher' : ''}`}
+                  disabled={!moveAvailable(battle, settings, move)}
+                  onClick={() => dispatch({ type: 'choose-move', move })}
+                >
+                  <span className="move-name">{move.name}</span>
+                  <span className="move-desc">{move.description}</span>
+                  <span className="move-uses">{note}</span>
+                </button>
+              )
+            })}
+          </div>
+          {menuItems.length > 0 ? (
+            <div className="battle-items" aria-label="Items">
+              {menuItems.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="item-btn pixel-btn pixel-btn--ghost"
+                  title={ITEMS[id].description}
+                  onClick={() => handleMenuItem(id)}
+                >
+                  <img className="pixel-icon" src={ITEM_ICONS[id]} alt="" />
+                  {ITEMS[id].name} ×{owned(id)}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </>
       ) : null}
 
       {(state.phase === 'question' || state.phase === 'feedback') &&
       cardQuestion ? (
-        <QuestionCard
-          key={cardKey}
-          question={cardQuestion}
-          feedback={state.phase === 'feedback' ? state.pending.feedback : null}
-          onSubmit={handleAnswer}
-        />
+        <>
+          <CardTags battle={battle} settings={settings} question={cardQuestion} />
+          {state.phase === 'question' && questionItems.length > 0 ? (
+            <div className="battle-items" aria-label="Items">
+              {questionItems.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="item-btn pixel-btn pixel-btn--ghost"
+                  title={ITEMS[id].description}
+                  disabled={!questionItemUsable(id)}
+                  onClick={() => handleQuestionItem(id)}
+                >
+                  <img className="pixel-icon" src={ITEM_ICONS[id]} alt="" />
+                  {ITEMS[id].name} ×{owned(id)}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <QuestionCard
+            key={cardKey}
+            question={cardQuestion}
+            feedback={state.phase === 'feedback' ? state.pending.feedback : null}
+            onSubmit={handleAnswer}
+            eliminated={help?.eliminated ?? []}
+            hint={help?.hint ?? null}
+          />
+        </>
       ) : null}
 
       {state.phase !== 'over' ? (

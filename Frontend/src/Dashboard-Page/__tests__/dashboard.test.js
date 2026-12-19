@@ -7,6 +7,7 @@ import {
   getDisplayName,
   getSetTimestamp,
   JUMP_SCENES,
+  jumpTitleSize,
   pickJumpScenes,
   summarizeAttempts,
 } from '../dashboard.js'
@@ -155,6 +156,27 @@ describe('summarizeAttempts', () => {
   it('has no average when nothing has been played', () => {
     expect(summarizeAttempts([])).toEqual({ played: 0, averageScore: null })
     expect(summarizeAttempts(null)).toEqual({ played: 0, averageScore: null })
+  })
+})
+
+describe('jumpTitleSize', () => {
+  it('keeps short titles large', () => {
+    expect(jumpTitleSize('Biology')).toBe('large')
+    expect(jumpTitleSize('World History Unit 4 Review')).toBe('large')
+  })
+
+  it('steps the size down as the title gets longer', () => {
+    expect(jumpTitleSize('Introduction to Organic Chemistry: Alkanes and Alkenes')).toBe('medium')
+    expect(
+      jumpTitleSize(
+        'CSC 3110 - Algorithm Analysis, Summations, Recurrences, Brute Force, DFS & BFS',
+      ),
+    ).toBe('small')
+  })
+
+  it('ignores padding spaces and copes with a missing title', () => {
+    expect(jumpTitleSize(`  Biology${' '.repeat(80)}`)).toBe('large')
+    expect(jumpTitleSize(undefined)).toBe('large')
   })
 })
 
