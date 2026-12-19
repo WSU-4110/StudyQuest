@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import TitledName from '../components/TitledName.jsx'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   getMyProfile,
@@ -329,7 +330,10 @@ export default function EditProfilePage() {
                   <div className="profile-title-preview px-round px-round--drop">
                     <span className="sr-only">Title preview: </span>
                     <span className="profile-title-preview-name">
-                      {username.trim() || originalUsername}
+                      <TitledName
+                        name={username.trim() || originalUsername}
+                        title={titlePreview}
+                      />
                     </span>
 
                     <span className="profile-title-preview-value">

@@ -4,6 +4,8 @@ import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import useProfilePictures from '../lib/useProfilePictures.js'
 import ProfilePicture from '../components/ProfilePicture.jsx'
+import PlayerLink from '../components/PlayerLink.jsx'
+import TitledName from '../components/TitledName.jsx'
 import './FriendsPanels.css'
 
 function formatLastStudied(value) {
@@ -90,7 +92,14 @@ function FriendsList({ className = '' }) {
                 name={friend.username}
               />
               <span className="friends-list-details">
-                <span className="friends-list-username">@{friend.username}</span>
+                <span className="friends-list-username">
+                  <PlayerLink username={friend.username}>
+                    <TitledName
+                      name={`@${friend.username}`}
+                      title={pictures[friend.other_userdata_id]?.title}
+                    />
+                  </PlayerLink>
+                </span>
                 <span className="friends-list-last-studied">
                   {formatLastStudied(friend.last_studied_at)}
                 </span>

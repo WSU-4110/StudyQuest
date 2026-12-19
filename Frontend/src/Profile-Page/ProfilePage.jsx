@@ -21,6 +21,7 @@ import { getPage } from '../lib/paging.js'
 import { frameClass, getFrameByAsset } from '../lib/profileFrames.js'
 import { useVisitedFrame } from '../lib/siteTheme.js'
 import Pager from '../components/Pager.jsx'
+import TitledName from '../components/TitledName.jsx'
 import ProfileFriendActions from '../components/ProfileFriendActions.jsx'
 import QuizResults from '../QuizResults-Page/results.jsx'
 import Inventory from '../Inventory-Page/InventoryPage.jsx'
@@ -384,7 +385,12 @@ export default function ProfilePage() {
               <Alcove avatar={cardAvatar.avatar} equipped={cardAvatar.equipped} />
 
               <div className="profile-information">
-                <h2>{profile.username}</h2>
+                <h2>
+                  <TitledName
+                    name={profile.username}
+                    title={profile.title || DEFAULT_TITLE}
+                  />
+                </h2>
 
                 <p className="profile-title">
                   {profile.title || DEFAULT_TITLE}

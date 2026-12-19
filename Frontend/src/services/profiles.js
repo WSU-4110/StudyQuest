@@ -150,7 +150,7 @@ export async function getProfilePictures(userdataIds) {
 
   const { data, error } = await supabase
     .from('public_profiles')
-    .select('userdata_id, avatar, equipped')
+    .select('userdata_id, avatar, equipped, title')
     .in('userdata_id', ids)
 
   if (error) {
@@ -160,7 +160,11 @@ export async function getProfilePictures(userdataIds) {
   return Object.fromEntries(
     (data ?? []).map((row) => [
       row.userdata_id,
-      { avatar: row.avatar ?? {}, equipped: row.equipped ?? {} },
+      {
+        avatar: row.avatar ?? {},
+        equipped: row.equipped ?? {},
+        title: row.title ?? null,
+      },
     ]),
   )
 }

@@ -1,3 +1,4 @@
+import PlayerLink from './PlayerLink.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
@@ -187,7 +188,11 @@ function FriendNotifications() {
               {requests.map((request) => (
                 <li className="nav-notification-request" key={request.friendship_id}>
                   <span>
-                    <strong>@{request.username}</strong> sent you a friend request
+                    <strong>
+                      <PlayerLink username={request.username}>
+                        @{request.username}
+                      </PlayerLink>
+                    </strong> sent you a friend request
                   </span>
                   <div className="nav-notification-actions">
                     <button

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import TitledName from '../components/TitledName.jsx'
 import { getLevelProgress } from '../lib/levelProgress.js'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { DEFAULT_TITLE } from '../services/achievements.js'
@@ -53,7 +54,9 @@ function PlayerCard({ userId, name, rewards, dayStreak, loading }) {
         </div>
 
         <div className="player-card-name">
-          <p className="player-card-username">{name}</p>
+          <p className="player-card-username">
+            <TitledName name={name} title={title} />
+          </p>
           <p className="player-card-title">{title}</p>
         </div>
       </div>

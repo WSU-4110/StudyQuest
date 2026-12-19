@@ -1,3 +1,4 @@
+import PlayerLink from './PlayerLink.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import { ensureUserProfile } from '../lib/userProfile.js'
@@ -215,7 +216,9 @@ function FriendsSearch({ search, onClose }) {
         <span className="player-search-initial px-round" aria-hidden="true">
           {username.charAt(0).toUpperCase()}
         </span>
-        <span className="player-search-name">@{username}</span>
+        <span className="player-search-name">
+          <PlayerLink username={username}>@{username}</PlayerLink>
+        </span>
         <span className="player-search-actions">{renderAction(user, username)}</span>
       </li>
     )

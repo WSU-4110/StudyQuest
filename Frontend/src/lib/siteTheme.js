@@ -12,6 +12,8 @@ function applyFrame() {
   const frame = visitedFrame ?? ownFrame
   if (frame) document.documentElement.dataset.frame = frame
   else delete document.documentElement.dataset.frame
+  if (ownFrame) document.documentElement.dataset.nav = ownFrame
+  else delete document.documentElement.dataset.nav
 }
 
 function readSavedFrame() {

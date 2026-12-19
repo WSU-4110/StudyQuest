@@ -4,6 +4,8 @@ import { useStudySets } from '../Study-Set-Page/StudySetContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import useProfilePictures from '../lib/useProfilePictures.js'
 import ProfilePicture from '../components/ProfilePicture.jsx'
+import PlayerLink from '../components/PlayerLink.jsx'
+import TitledName from '../components/TitledName.jsx'
 import './FriendsPanels.css'
 
 function WeeklyXpLeaderboard({ className = '' }) {
@@ -81,7 +83,12 @@ function WeeklyXpLeaderboard({ className = '' }) {
                 />
                 <span className="weekly-leaderboard-details">
                   <span className="weekly-leaderboard-username">
-                    @{entry.username}
+                    <PlayerLink username={entry.username} self={entry.is_self}>
+                      <TitledName
+                        name={`@${entry.username}`}
+                        title={pictures[entry.userdata_id]?.title}
+                      />
+                    </PlayerLink>
                     {entry.is_self && <span className="weekly-leaderboard-you">You</span>}
                   </span>
                   <span className="weekly-leaderboard-level">Level {entry.level}</span>
