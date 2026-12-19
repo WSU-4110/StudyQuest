@@ -63,7 +63,7 @@ async function extractPdf(file) {
   for (let i = 1; i <= pageCount; i++) {
     const page = await pdf.getPage(i)
     const content = await page.getTextContent()
-    text += content.items.map((item) => item.str).join(' ') + '\n'
+    text += pageText(content.items) + '\n\n'
   }
 
   if (text.replace(/\s/g, '').length >= MIN_TEXT_CHARS_PER_PAGE * pageCount) {
@@ -82,6 +82,46 @@ async function extractPdf(file) {
     images.push(canvasToImage(canvas, 0.75))
   }
   return { kind: 'images', images }
+}
+
+export function pageText(items) {
+  const lines = []
+  let line = ''
+  let last = null
+
+  for (const item of items) {
+    if (typeof item?.str !== 'string') continue
+    const x = item.transform?.[4] ?? 0
+    const y = item.transform?.[5] ?? 0
+    const size = Math.max(item.height || 0, last?.size || 0, 1)
+    const wideSpace = /^\s+$/.test(item.str) && (item.width || 0) > size * 1.5
+
+    if (last && item.str) {
+      const drop = Math.abs(y - last.y)
+      if (last.hasEOL || drop > size * 0.5) {
+        lines.push(line)
+        if (drop > size * 1.8) lines.push('')
+        line = ''
+      } else if (line && !/\s$/.test(line) && !/^\s/.test(item.str)) {
+        const gap = x - last.end
+        if (gap > size * 1.5) line += '   '
+        else if (gap > size * 0.1) line += ' '
+      }
+    }
+
+    line += wideSpace ? '   ' : item.str
+    if (item.str) {
+      last = { y, end: x + (item.width || 0), size: item.height || last?.size || 0, hasEOL: false }
+    }
+    if (item.hasEOL && last) last.hasEOL = true
+  }
+  lines.push(line)
+
+  return lines
+    .map((text) => text.replace(/\s+$/, ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }
 
 // Downscale photos so the request body stays small.

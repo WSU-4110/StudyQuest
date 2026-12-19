@@ -72,37 +72,70 @@ type Card =
 
 // Converts the model's output into the exact card shape the React app stores.
 // Anything malformed is dropped rather than shown to the user.
+const OPTION_LABEL = /^\s*\(?([A-Za-z])[.):]\s+(\S[\s\S]*)$/
+const LONE_LETTER = /^\(?([A-Za-z])[.)]?$/
+
+export function stripOptionLabels(options: string[]): string[] {
+  const labels = options.map((option) => OPTION_LABEL.exec(option))
+  const lettered = labels.every(
+    (match, i) => match && match[1].toUpperCase() === String.fromCharCode(65 + i),
+  )
+  return lettered ? labels.map((match) => match![2].trim()) : options
+}
+
+const looseText = (text: string) =>
+  text.toLowerCase().replace(/\s+/g, ' ').replace(/\.+$/, '').trim()
+
+export function optionIndex(options: string[], wanted: unknown): number {
+  const text = String(wanted ?? '').trim()
+  if (!text) return -1
+
+  const exact = options.indexOf(text)
+  if (exact >= 0) return exact
+  const loose = options.findIndex((option) => looseText(option) === looseText(text))
+  if (loose >= 0) return loose
+
+  const labeled = OPTION_LABEL.exec(text)
+  if (labeled) {
+    const byText = optionIndex(options, labeled[2])
+    if (byText >= 0) return byText
+  }
+  const letter = (labeled?.[1] ?? LONE_LETTER.exec(text)?.[1])?.toUpperCase()
+  if (!letter) return -1
+  const index = letter.charCodeAt(0) - 65
+  return index < options.length ? index : -1
+}
+
+function correctIndexesOf(options: string[], wanted: unknown[]): number[] {
+  return [
+    ...new Set(wanted.map((w) => optionIndex(options, w)).filter((i) => i >= 0)),
+  ].sort((a, b) => a - b)
+}
+
 export function normalizeQuestion(q: any): Card | null {
   const question = typeof q?.question === 'string' ? q.question.trim() : ''
   if (!question) return null
 
   if (q.type === 'multiple_choice') {
-    const options: string[] = []
-    for (const o of Array.isArray(q.options) ? q.options : []) {
-      const text = typeof o === 'string' ? o.trim() : ''
-      if (text && !options.includes(text)) options.push(text)
-    }
+    const written = (Array.isArray(q.options) ? q.options : [])
+      .map((o: unknown) => (typeof o === 'string' ? o.trim() : ''))
+      .filter(Boolean)
+    const options = [...new Set(stripOptionLabels(written))]
     if (options.length < 2) return null
-    const wanted = Array.isArray(q.correctOptions)
-      ? q.correctOptions
-      : typeof q.answer === 'string'
-        ? [q.answer]
-        : []
-    const correctIndexes = [
-      ...new Set(
-        wanted
-          .map((w: unknown) => options.indexOf(String(w).trim()))
-          .filter((i: number) => i >= 0),
-      ),
-    ].sort((a, b) => a - b)
+    let correctIndexes = correctIndexesOf(
+      options,
+      Array.isArray(q.correctOptions) ? q.correctOptions : [],
+    )
+    if (correctIndexes.length === 0) correctIndexes = correctIndexesOf(options, [q.answer])
     if (correctIndexes.length === 0) return null
     return { type: 'multiple_choice', question, options, correctIndexes }
   }
 
   if (q.type === 'true_false') {
-    const a = String(q.answer ?? '').trim().toLowerCase()
-    if (a !== 'true' && a !== 'false') return null
-    return { type: 'true_false', question, answer: a === 'true' }
+    const a = String(q.answer ?? '').trim().toLowerCase().replace(/\.$/, '')
+    if (['true', 't'].includes(a)) return { type: 'true_false', question, answer: true }
+    if (['false', 'f'].includes(a)) return { type: 'true_false', question, answer: false }
+    return null
   }
 
   if (q.type === 'short_answer') {
@@ -174,11 +207,14 @@ Deno.serve(async (req) => {
   }
 
   const instructions = `You write practice questions for students from the study material provided.
-Write ${count} questions that mix these three types:
+Write ${count} questions. Each question is one of these types:
 - short_answer: set "answer" to a concise correct answer. Do not set options.
-- multiple_choice: set "options" to 4 distinct choices and "correctOptions" to the exact text of each correct choice (usually one). Do not set "answer".
+- multiple_choice: set "options" to the choices and "correctOptions" to the exact text of each correct choice (usually one). Do not set "answer".
 - true_false: set "answer" to exactly "True" or "False". Do not set options.
-Rules: use only facts found in the material; cover different parts of it; no duplicate questions; questions must make sense without seeing the material.
+If the material already has questions written out, such as numbered questions with lettered choices and an "Answer:" line or an answer key, use those first. Keep each one's wording, type and choices, and take its correct answer from the material. A question with lettered choices is multiple_choice, and so is one with choices but no letters. If the material gives no answer for one, work out the correct answer yourself.
+Write questions of your own only when the material has fewer than ${count}. Mix the three types in those, give your own multiple_choice questions 4 distinct choices, and use only facts found in the material.
+In "options", leave out the letter or number in front of each choice: write "Paris", not "B. Paris". Copy each correct choice into "correctOptions" exactly as it appears in "options".
+Rules: cover different parts of the material; no duplicate questions; questions must make sense without seeing the material.
 Write math with plain Unicode symbols such as x², x₁, √, π, θ, ≤, ≥, ×, ÷ and ±, matching the app's symbol buttons.
 For a fraction, or a sum or integral with limits, use LaTeX between \\( and \\), which the app draws as formatted math: for example \\(\\frac{3}{4}\\), \\(\\frac{x+1}{2}\\), \\(\\sum_{i=1}^{n} i^2\\) or \\(\\int_{0}^{1} x\\,dx\\). Use LaTeX for nothing else, and never use $ signs. Every LaTeX part must be wrapped in \\( and \\).
 Your reply is JSON, so write every backslash twice inside JSON strings: the text \\(\\frac{1}{2}\\) is written in JSON as "\\\\(\\\\frac{1}{2}\\\\)".
