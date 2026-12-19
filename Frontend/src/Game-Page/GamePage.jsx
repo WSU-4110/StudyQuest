@@ -15,6 +15,7 @@ import ResultsScreen from './ResultsScreen.jsx'
 import { calculateRewards, MAX_XP_PER_GAME, XP_PER_LEVEL } from './rewards.js'
 import './GamePage.css'
 import { supabase } from '../lib/supabaseClient.js'
+import { rewardsEarned } from '../lib/playerStats.js'
 
 function difficultyKey(modeId) {
   return `studyquest:difficulty:${modeId}`
@@ -117,15 +118,16 @@ function GamePage() {
 
     awardRewards('game', earned, completionIdRef.current)
       .then((totals) => {
+        const awarded = rewardsEarned(totals, {
+          xp: earned.xp,
+          currency: earned.currency ?? REWARD_AMOUNTS.game.currency,
+        })
         const previousLevel =
-          1 + Math.floor((totals.xp - earned.xp) / XP_PER_LEVEL)
+          1 + Math.floor((totals.xp - awarded.xp) / XP_PER_LEVEL)
 
         setReward({
           status: 'saved',
-          earned: {
-            xp: earned.xp,
-            currency: REWARD_AMOUNTS.game.currency,
-          },
+          earned: awarded,
           xp: totals.xp,
           level: totals.level,
           currency: totals.currency,

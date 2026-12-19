@@ -94,6 +94,35 @@ describe('Boss Battle difficulties', () => {
     expect(bossBattle.calculateXp({ ...result, difficulty: 'hard' })).toBe(260)
     expect(bossBattle.calculateXp({ ...result, difficulty: 'nope' })).toBe(150)
   })
+
+  it('pays more coins for beating a harder boss', () => {
+    expect(bossBattle.calculateCoins({ won: true, difficulty: 'easy' })).toBe(15)
+    expect(bossBattle.calculateCoins({ won: true, difficulty: 'medium' })).toBe(25)
+    expect(bossBattle.calculateCoins({ won: true, difficulty: 'hard' })).toBe(40)
+    expect(bossBattle.calculateCoins({ won: true, difficulty: 'nope' })).toBe(25)
+  })
+
+  it('pays the usual coins for a lost battle on any difficulty', () => {
+    for (const difficulty of ['easy', 'medium', 'hard']) {
+      expect(bossBattle.calculateCoins({ won: false, difficulty })).toBe(15)
+    }
+  })
+
+  it('sends the battle coins with the XP, and leaves other modes on the default', () => {
+    expect(calculateRewards(bossBattle, { correct: 5, won: true, difficulty: 'hard' })).toEqual({
+      xp: 260,
+      currency: 40,
+    })
+    expect(calculateRewards(survival, { correct: 2 })).toEqual({ xp: 30 })
+  })
+
+  it('tells the player what a win pays on each difficulty', () => {
+    expect(DIFFICULTIES.map((level) => level.reward)).toEqual([
+      'Win: +60 XP, 15 coins',
+      'Win: +100 XP, 25 coins',
+      'Win: +200 XP, 40 coins',
+    ])
+  })
 })
 
 describe('Survival calculateXp', () => {

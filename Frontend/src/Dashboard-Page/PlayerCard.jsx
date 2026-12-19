@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import TitledName from '../components/TitledName.jsx'
 import { getLevelProgress } from '../lib/levelProgress.js'
+import { coinBonusPercent, xpBonusPercent } from '../lib/playerStats.js'
 import { shownTitle } from '../lib/titleCosmetics.js'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { DEFAULT_TITLE } from '../services/achievements.js'
 import { getMyProfile } from '../services/profiles.js'
 import coinIcon from '../assets/game-modes/coin.svg'
+import coinBonusIcon from '../assets/game-modes/coin-bonus.svg'
 import flameIcon from '../assets/game-modes/rule-flame.svg'
+import starIcon from '../assets/progress/star.svg'
 
 const PLACEHOLDER = '–'
 
@@ -91,6 +94,20 @@ function PlayerCard({ userId, name, rewards, dayStreak, loading }) {
           <img className="pixel-art" src={coinIcon} alt="" />
           <span className="player-card-stat-value">{show(rewards?.currency)}</span>
           <span className="player-card-stat-label">Coins</span>
+        </li>
+        <li title="Extra XP from your day streak">
+          <img className="pixel-art" src={starIcon} alt="" />
+          <span className="player-card-stat-value">
+            {show(dayStreak == null ? null : `+${xpBonusPercent(dayStreak)}%`)}
+          </span>
+          <span className="player-card-stat-label">XP bonus</span>
+        </li>
+        <li title="Extra coins from your level">
+          <img className="pixel-art" src={coinBonusIcon} alt="" />
+          <span className="player-card-stat-value">
+            {show(rewards ? `+${coinBonusPercent(rewards.level)}%` : null)}
+          </span>
+          <span className="player-card-stat-label">Coin bonus</span>
         </li>
       </ul>
 

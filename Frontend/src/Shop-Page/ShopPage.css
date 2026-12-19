@@ -218,13 +218,22 @@
   width: fit-content;
   max-width: 100%;
   margin: 0 0 10px;
-  padding-bottom: calc(4 * var(--h));
-  background: url('../assets/shop/chalk-line.png') 0 100% / calc(8 * var(--h)) calc(3 * var(--h)) repeat-x;
   color: #f2f5ee;
   font-family: var(--font-pixel);
   font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
+  font-size: round(clamp(1.25rem, 1rem + 1vw, 1.6rem), 1px);
   line-height: 1.2;
   text-shadow: 2px 2px 0 rgba(10, 15, 13, 0.6);
+}
+
+.shop-board .shop-title::after {
+  content: '';
+  display: block;
+  width: 100%;
+  width: round(down, 100%, calc(8 * var(--h)));
+  height: calc(3 * var(--h));
+  margin-top: var(--h);
+  background: url('../assets/shop/chalk-line.png') 0 0 / calc(8 * var(--h)) 100% repeat-x;
   image-rendering: pixelated;
 }
 

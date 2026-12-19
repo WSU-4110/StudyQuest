@@ -286,15 +286,20 @@ function Loadout({ slots, onStart }) {
 }
 
 const SPORES = [
-  { x: '9%', y: '34%', delay: '0s', color: '#6ae8ff' },
-  { x: '21%', y: '22%', delay: '-2.6s', color: '#c08aff' },
-  { x: '33%', y: '40%', delay: '-5.1s', color: '#8af0b0' },
-  { x: '44%', y: '18%', delay: '-1.3s', color: '#6ae8ff' },
-  { x: '56%', y: '30%', delay: '-3.9s', color: '#c08aff' },
-  { x: '67%', y: '44%', delay: '-6.2s', color: '#6ae8ff' },
-  { x: '78%', y: '24%', delay: '-0.7s', color: '#8af0b0' },
-  { x: '90%', y: '36%', delay: '-4.4s', color: '#c08aff' },
+  { x: '9%', y: '34%', delay: '0s', tone: 0 },
+  { x: '21%', y: '22%', delay: '-2.6s', tone: 1 },
+  { x: '33%', y: '40%', delay: '-5.1s', tone: 2 },
+  { x: '44%', y: '18%', delay: '-1.3s', tone: 0 },
+  { x: '56%', y: '30%', delay: '-3.9s', tone: 1 },
+  { x: '67%', y: '44%', delay: '-6.2s', tone: 0 },
+  { x: '78%', y: '24%', delay: '-0.7s', tone: 2 },
+  { x: '90%', y: '36%', delay: '-4.4s', tone: 1 },
 ]
+const SPORE_TONES = {
+  cave: ['#6ae8ff', '#c08aff', '#8af0b0'],
+  woods: ['#f6e58a', '#c8f08a', '#fff6c0'],
+  lava: ['#ff8a2a', '#ffd24a', '#ff5a1a'],
+}
 
 function bossStatus(state, flags) {
   const inRound = state.phase === 'messages' && state.pending !== null
@@ -361,6 +366,7 @@ function BossBattle({ questions, settings, onFinish, recordKey }) {
   const bossMaxHp = getBossMaxHp(settings, questions.length)
   const name = bossName(settings)
   const difficulty = settings.difficulty ?? 'medium'
+  const arena = Object.hasOwn(SPORE_TONES, settings.arena) ? settings.arena : 'cave'
   const bestKey = recordKey ? `${recordKey}:${difficulty}` : null
   const myAvatar = useMyAvatar()
   const [best] = useState(() => loadBest(MODE_ID, bestKey)?.turns ?? null)
@@ -592,7 +598,7 @@ function BossBattle({ questions, settings, onFinish, recordKey }) {
 
   return (
     <section className="game-play battle">
-      <div className="battle-scene">
+      <div className="battle-scene" data-arena={arena}>
         <div className="battle-room" aria-hidden="true">
           <span className="battle-cave" />
           <span className="battle-floor" />
@@ -617,7 +623,7 @@ function BossBattle({ questions, settings, onFinish, recordKey }) {
                 '--x': spore.x,
                 '--y': spore.y,
                 '--delay': spore.delay,
-                '--spore': spore.color,
+                '--spore': SPORE_TONES[arena][spore.tone],
               }}
             />
           ))}

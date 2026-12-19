@@ -353,6 +353,24 @@ describe('Hard boss sprite', () => {
   })
 })
 
+describe('Battle background', () => {
+  it.each([
+    ['easy', 'woods'],
+    ['medium', 'cave'],
+    ['hard', 'lava'],
+  ])('fights the %s boss in the %s', (level, arena) => {
+    renderBattle(level, { itemSlots: 0 })
+
+    expect(document.querySelector('.battle-scene')).toHaveAttribute('data-arena', arena)
+  })
+
+  it('falls back to the cave for an unknown background', () => {
+    renderBattle('medium', { arena: 'moon', itemSlots: 0 })
+
+    expect(document.querySelector('.battle-scene')).toHaveAttribute('data-arena', 'cave')
+  })
+})
+
 describe('Difficulty picker', () => {
   it('shows one short line per difficulty and reports the pick', () => {
     const onChange = vi.fn()

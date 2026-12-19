@@ -54,6 +54,17 @@ function RewardPanel({ reward }) {
         </span>
       </div>
 
+      {reward.earned.xpBonus > 0 && (
+        <p className="reward-bonus">
+          Includes +{reward.earned.xpBonus} XP from your {reward.earned.streakDays}-day streak
+        </p>
+      )}
+      {reward.earned.coinBonus > 0 && (
+        <p className="reward-bonus">
+          Includes +{reward.earned.coinBonus} coins from your level bonus
+        </p>
+      )}
+
       <div className="reward-totals">
         <h3>Your Current Stats</h3>
         <p>Total XP: {reward.xp}</p>
