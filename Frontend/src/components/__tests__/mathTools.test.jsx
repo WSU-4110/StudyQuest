@@ -99,6 +99,24 @@ describe('Shared math button', () => {
     expect(screen.getByText('Shows as:')).toBeInTheDocument()
   })
 
+  it('puts a template inside math that is already there', () => {
+    render(<Page />)
+
+    clickIn(box(1))
+    openTools()
+    fireEvent.click(screen.getByRole('button', { name: /Fraction/ }))
+    fireEvent.change(screen.getByLabelText('Top'), { target: { value: 'a' } })
+    fireEvent.change(screen.getByLabelText('Bottom'), { target: { value: '4' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(box(1)).toHaveValue('x\\(\\frac{a}{4}\\)')
+
+    box(1).setSelectionRange(10, 10)
+    fireEvent.click(screen.getByRole('button', { name: /Root/ }))
+    fireEvent.change(screen.getByLabelText('Under the root'), { target: { value: '2' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(box(1)).toHaveValue('x\\(\\frac{a\\sqrt{2}}{4}\\)')
+  })
+
   it('forgets a box that is removed', () => {
     render(<Page />)
 

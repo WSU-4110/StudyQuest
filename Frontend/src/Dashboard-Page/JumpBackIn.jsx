@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatCardCount, pickJumpScenes } from './dashboard.js'
+import { formatCardCount, jumpTitleSize, pickJumpScenes } from './dashboard.js'
 import torchSprite from '../assets/game-modes/dungeon-torch.svg'
 import slimeSprite from '../assets/game-modes/boss-slime.svg'
 import ghostSprite from '../assets/game-modes/dungeon-ghost.svg'
@@ -91,7 +91,9 @@ function JumpCard({ item, position, count, active, scene }) {
         )}
 
         <p className="jump-kicker">Study set</p>
-        <h3 className="jump-title">{set.title}</h3>
+        <h3 className={`jump-title jump-title--${jumpTitleSize(set.title)}`} title={set.title}>
+          {set.title}
+        </h3>
         <p className="jump-meta">
           {formatCardCount(cardCount)} ·{' '}
           {played ? `Last score ${lastScore}%` : 'Not played yet'}

@@ -13,6 +13,16 @@ const multipleChoice = (fields) => fn.normalizeQuestion({
   ...fields,
 })
 
+describe('responseSchema', () => {
+  it('makes Gemini fill in every field, so multiple choice answers are not left out', () => {
+    const item = fn.responseSchema.properties.questions.items
+    expect(item.required).toEqual(
+      expect.arrayContaining(['type', 'question', 'options', 'correctLetters', 'answer']),
+    )
+    expect(Object.keys(item.properties)).toEqual(item.required)
+  })
+})
+
 describe('stripOptionLabels', () => {
   it('drops A–D labels in any common style', () => {
     expect(fn.stripOptionLabels(['A. O(n)', 'B. O(log n)'])).toEqual(['O(n)', 'O(log n)'])
@@ -59,7 +69,51 @@ describe('optionIndex', () => {
   })
 })
 
+describe('letterIndex', () => {
+  const options = ['n³', 'n log n', '2ⁿ', 'n²']
+
+  it('reads a letter by its place in the choices', () => {
+    expect(fn.letterIndex(options, 'A')).toBe(0)
+    expect(fn.letterIndex(options, 'c')).toBe(2)
+    expect(fn.letterIndex(options, '(D)')).toBe(3)
+    expect(fn.letterIndex(options, 'C. 2^n Exponential growth exceeds polynomial growth.')).toBe(2)
+  })
+
+  it('ignores text that is not a letter', () => {
+    expect(fn.letterIndex(options, '2^n')).toBe(-1)
+    expect(fn.letterIndex(options, 'C(n)=C(n-1)+1')).toBe(-1)
+    expect(fn.letterIndex(options, 'E')).toBe(-1)
+  })
+})
+
 describe('normalizeQuestion', () => {
+  it('finds the correct choice by letter even when the math was rewritten', () => {
+    expect(
+      fn.normalizeQuestion({
+        type: 'multiple_choice',
+        question: 'What is the tight asymptotic bound of f(n) = 4n³ + 2n² + 10n + 8?',
+        options: ['Θ(n)', 'Θ(n²)', 'Θ(n³)', 'Θ(n⁴)'],
+        correctLetters: ['C'],
+        correctOptions: ['Theta(n^3)'],
+      }),
+    ).toMatchObject({ options: ['Θ(n)', 'Θ(n²)', 'Θ(n³)', 'Θ(n⁴)'], correctIndexes: [2] })
+  })
+
+  it('uses the answer text when the letters are empty', () => {
+    expect(
+      multipleChoice({ options: ['n^3', 'n log n', '2^n', 'n^2'], correctLetters: [], answer: '2^n' }),
+    ).toMatchObject({ correctIndexes: [2] })
+  })
+
+  it('drops a multiple choice question that came back with choices but no answer', () => {
+    expect(multipleChoice({ options: ['n^3', 'n log n', '2^n', 'n^2'] })).toBeNull()
+  })
+
+  it('matches choice text written in the letters field', () => {
+    expect(multipleChoice({ options: ['O(n)', 'O(log n)'], correctLetters: ['O(log n)'] }))
+      .toMatchObject({ correctIndexes: [1] })
+  })
+
   it('keeps a multiple choice question copied with its letters and a letter answer', () => {
     expect(
       multipleChoice({
@@ -92,11 +146,14 @@ describe('normalizeQuestion', () => {
     expect(multipleChoice({ options: ['O(n)'], correctOptions: ['O(n)'] })).toBeNull()
   })
 
-  it('accepts T and F for true / false', () => {
+  it('accepts T, F and an answer with a reason after it for true / false', () => {
     const trueFalse = (answer) =>
       fn.normalizeQuestion({ type: 'true_false', question: 'Merge sort is stable.', answer })
     expect(trueFalse('T')).toMatchObject({ answer: true })
     expect(trueFalse('False.')).toMatchObject({ answer: false })
+    expect(trueFalse('False. It depends on the probability distribution of the inputs.'))
+      .toMatchObject({ answer: false })
     expect(trueFalse('maybe')).toBeNull()
+    expect(trueFalse('Fals')).toBeNull()
   })
 })

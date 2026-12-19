@@ -423,6 +423,12 @@
   --r-line: var(--profile-line-bright);
 }
 
+.profile-study-set-card:hover,
+.profile-study-set-card:focus-visible {
+  filter: brightness(1.2);
+  transform: translate(-2px, -2px);
+}
+
 .profile-study-set-card:focus-visible {
   --r-line: var(--px-gold);
   outline: none;

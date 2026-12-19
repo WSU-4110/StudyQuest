@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { insertAt } from '../lib/mathSymbols.js'
+import { insertMathAt } from '../lib/mathSymbols.js'
 import MathPalette, { MathPreview } from './MathPalette.jsx'
 import './MathInput.css'
 
@@ -45,10 +45,10 @@ export function MathField({
   // Kept as one object for the field's lifetime, so it can be compared with
   // the current target.
   const [field] = useState(() => ({
-    insert(text) {
+    insert(text, tex) {
       const input = inputRef.current
       if (!input || input.disabled || input.readOnly) return
-      const next = insertAt(input.value, text, input.selectionStart, input.selectionEnd)
+      const next = insertMathAt(input.value, text, input.selectionStart, input.selectionEnd, tex)
       onChangeRef.current(next.value)
       requestAnimationFrame(() => {
         input.focus()
@@ -99,7 +99,7 @@ export function MathToolsButton({ className = '', ...buttonProps }) {
       className={className}
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
-      title="Math symbols, fractions and summations"
+      title="Math symbols and templates"
       // Keeps the cursor in the text box.
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => setOpen((prev) => !prev)}
@@ -117,7 +117,7 @@ export function MathToolsPanel({ hint = 'Click in a text box first.' }) {
       id={panelId}
       disabled={!target}
       note={target ? null : hint}
-      onInsert={(text) => target?.insert(text)}
+      onInsert={(text, tex) => target?.insert(text, tex)}
     />
   )
 }

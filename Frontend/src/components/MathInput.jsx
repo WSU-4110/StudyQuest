@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { insertAt } from '../lib/mathSymbols.js'
+import { insertMathAt } from '../lib/mathSymbols.js'
 import MathPalette, { MathPreview } from './MathPalette.jsx'
 import './MathInput.css'
 
@@ -12,9 +12,9 @@ function MathInput({ value, onChange, disabled = false, readOnly = false, ...inp
   const [open, setOpen] = useState(false)
   const locked = disabled || readOnly
 
-  function insert(text) {
+  function insert(text, tex) {
     const input = inputRef.current
-    const next = insertAt(value ?? '', text, input?.selectionStart, input?.selectionEnd)
+    const next = insertMathAt(value ?? '', text, input?.selectionStart, input?.selectionEnd, tex)
     onChange(next.value)
     requestAnimationFrame(() => {
       input?.focus()

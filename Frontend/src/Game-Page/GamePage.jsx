@@ -9,11 +9,27 @@ import {
   toQuestions,
 } from './gameEngine.js'
 import { getEligibleCards, getGameMode } from './gameModes.js'
+import DifficultyPicker from './DifficultyPicker.jsx'
 import PairCountPicker from './PairCountPicker.jsx'
 import ResultsScreen from './ResultsScreen.jsx'
 import { calculateRewards, MAX_XP_PER_GAME, XP_PER_LEVEL } from './rewards.js'
 import './GamePage.css'
 import { supabase } from '../lib/supabaseClient.js'
+
+function difficultyKey(modeId) {
+  return `studyquest:difficulty:${modeId}`
+}
+
+function readDifficulty(mode) {
+  if (!mode?.difficulties) return null
+  try {
+    const saved = localStorage.getItem(difficultyKey(mode.id))
+    if (mode.difficulties.some((level) => level.id === saved)) return saved
+  } catch {
+    return mode.defaultDifficulty
+  }
+  return mode.defaultDifficulty
+}
 
 function GamePage() {
   const { id, modeId } = useParams()
@@ -26,6 +42,7 @@ function GamePage() {
   const [reward, setReward] = useState(null)
   // Match Up's pair count from the start screen. null means the default.
   const [pairChoice, setPairChoice] = useState(null)
+  const [difficultyChoice, setDifficultyChoice] = useState(() => readDifficulty(mode))
   const awardedRoundRef = useRef(0)
   const completionIdRef = useRef(null)
   const [resultSave, setResultSave] = useState(null)
@@ -160,9 +177,21 @@ function GamePage() {
   const pairLimit = choosesPairs ? pairPicker.countPairs(questions) : 0
   const minPairs = choosesPairs ? Math.min(pairPicker.min, pairLimit) : 0
   const pairCount = Math.min(pairLimit, pairChoice ?? mode.settings.maxPairs)
-  const settings = choosesPairs
-    ? { ...mode.settings, maxPairs: pairCount }
-    : mode.settings
+  const difficulty =
+    mode.difficulties?.find((level) => level.id === difficultyChoice) ??
+    mode.difficulties?.find((level) => level.id === mode.defaultDifficulty) ??
+    null
+  let settings = difficulty ? { ...mode.settings, ...difficulty.settings } : mode.settings
+  if (choosesPairs) settings = { ...settings, maxPairs: pairCount }
+
+  function chooseDifficulty(id) {
+    setDifficultyChoice(id)
+    try {
+      localStorage.setItem(difficultyKey(mode.id), id)
+    } catch {
+      return
+    }
+  }
 
   if (phase === 'playing' && ModeComponent) {
     return (
@@ -226,6 +255,14 @@ function GamePage() {
           </ul>
           <p className="start-reward">Earn up to {MAX_XP_PER_GAME} XP</p>
         </div>
+
+        {playable && difficulty ? (
+          <DifficultyPicker
+            difficulties={mode.difficulties}
+            value={difficulty.id}
+            onChange={chooseDifficulty}
+          />
+        ) : null}
 
         {playable && choosesPairs && pairLimit > 0 ? (
           <PairCountPicker

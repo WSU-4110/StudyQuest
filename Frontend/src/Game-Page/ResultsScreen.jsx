@@ -100,6 +100,7 @@ function MissedList({ missed }) {
 }
 
 function ResultsScreen({ result, mode, reward, resultSave, studySetId, onPlayAgain }) {
+  const Report = mode.Report ?? null
   const accuracy = result.answered
     ? Math.round((result.correct / result.answered) * 100)
     : 0
@@ -113,9 +114,10 @@ function ResultsScreen({ result, mode, reward, resultSave, studySetId, onPlayAga
       <p className="summary-score-label">{mode.scoreLabel}</p>
       {result.newBest ? (
         <p className="new-best px-round">
-          {result.previousBest !== null && result.previousBest !== undefined
-            ? `New personal best! Previous: ${result.previousBest} ${mode.scoreLabel}`
-            : 'Personal best set! Beat it next time.'}
+          {result.bestNote ??
+            (result.previousBest !== null && result.previousBest !== undefined
+              ? `New personal best! Previous: ${result.previousBest} ${mode.scoreLabel}`
+              : 'Personal best set! Beat it next time.')}
         </p>
       ) : null}
 
@@ -143,6 +145,8 @@ function ResultsScreen({ result, mode, reward, resultSave, studySetId, onPlayAga
       </dl>
 
       <RewardPanel reward={reward} />
+
+      {Report ? <Report result={result} studySetId={studySetId} /> : null}
 
       {perfect ? (
         <p className="perfect-round">No misses. Perfect round!</p>

@@ -1,13 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  cleanMathText,
-  fractionMarkup,
-  hasMath,
-  latexToPlain,
-  mathToPlain,
-  splitMath,
-  summationMarkup,
-} from '../mathMarkup.js'
+import { cleanMathText, hasMath, latexToPlain, mathToPlain, splitMath } from '../mathMarkup.js'
 
 describe('splitMath', () => {
   it('splits text and \\( \\) math parts in order', () => {
@@ -24,17 +16,6 @@ describe('splitMath', () => {
   })
 })
 
-describe('builders', () => {
-  it('builds a fraction', () => {
-    expect(fractionMarkup(' x + 1 ', '2')).toBe('\\(\\frac{x + 1}{2}\\)')
-  })
-
-  it('builds a summation with or without bounds', () => {
-    expect(summationMarkup('i=1', 'n', 'i^2')).toBe('\\(\\sum_{i=1}^{n} i^2\\)')
-    expect(summationMarkup('', '', 'a_k')).toBe('\\(\\sum a_k\\)')
-  })
-})
-
 describe('latexToPlain', () => {
   it('turns fractions, roots, sums and symbols into readable text', () => {
     expect(latexToPlain('\\frac{1}{2}')).toBe('1/2')
@@ -44,6 +25,33 @@ describe('latexToPlain', () => {
     expect(latexToPlain('\\sum_{i=1}^{n} i^2')).toBe('∑_(i=1)^n i^2')
     expect(latexToPlain('2\\pi r \\cdot \\theta')).toBe('2π r · θ')
     expect(latexToPlain('\\int_{0}^{1} x\\,dx')).toBe('∫_0^1 x dx')
+  })
+
+  it('reads roots with a number, choose and logarithms', () => {
+    expect(latexToPlain('\\sqrt[3]{8}')).toBe('∛8')
+    expect(latexToPlain('\\sqrt[5]{x+1}')).toBe('(x+1)^(1/5)')
+    expect(latexToPlain('\\binom{5}{2}')).toBe('C(5, 2)')
+    expect(latexToPlain('\\log_{2}\\left(8\\right)')).toBe('log_2(8)')
+    expect(latexToPlain('\\lim_{x \\to \\infty} \\frac{1}{x}')).toBe('lim_(x → ∞) 1/x')
+  })
+
+  it('reads brackets, matrices and piecewise functions', () => {
+    expect(latexToPlain('\\left|{x-3}\\right|')).toBe('|x-3|')
+    expect(latexToPlain('\\left\\lfloor{x}\\right\\rfloor')).toBe('⌊x⌋')
+    expect(latexToPlain('\\left\\|{v}\\right\\|')).toBe('‖v‖')
+    expect(latexToPlain('\\left.x^2\\right|_{0}^{1}')).toBe('x^2|_0^1')
+    expect(latexToPlain('\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}')).toBe('[1, 2; 3, 4]')
+    expect(
+      latexToPlain('\\begin{cases} x & \\text{if } x \\ge 0 \\\\ -x & \\text{otherwise} \\end{cases}'),
+    ).toBe('{x, if x ≥ 0; -x, otherwise')
+  })
+
+  it('reads marks above letters, number sets and logic symbols', () => {
+    expect(latexToPlain('\\bar{x}')).toBe('x\u0304')
+    expect(latexToPlain('\\overrightarrow{AB}')).toBe('A\u20d7B\u20d7')
+    expect(latexToPlain('x \\in \\mathbb{R}')).toBe('x ∈ ℝ')
+    expect(latexToPlain('p \\Rightarrow q \\land \\neg r')).toBe('p ⇒ q ∧ ¬ r')
+    expect(latexToPlain('50\\%')).toBe('50%')
   })
 
   it('replaces only the math parts of card text', () => {

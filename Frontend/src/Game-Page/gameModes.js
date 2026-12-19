@@ -27,6 +27,12 @@ import { survival } from './modes/survival.js'
  * @property {{min: number, countPairs: (questions: object[]) => number}} [pairPicker]
  *   Optional. When set, the start screen asks how many pairs to play and
  *   passes the choice to Component as settings.maxPairs.
+ * @property {{id: string, name: string, summary: string, settings: object}[]} [difficulties]
+ *   Optional. When set, the start screen asks for a difficulty and merges its
+ *   settings over the mode's settings.
+ * @property {string} [defaultDifficulty] The difficulty picked the first time.
+ * @property {import('react').ComponentType<{result: object, studySetId: string}>} [Report]
+ *   Optional extra panel on the results screen.
  */
 
 /** @type {GameModeStrategy[]} */

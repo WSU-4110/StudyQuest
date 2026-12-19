@@ -94,16 +94,6 @@ export function hasMath(text) {
   return splitMath(text).some((part) => part.type === 'math')
 }
 
-export function fractionMarkup(top, bottom) {
-  return `\\(\\frac{${top.trim()}}{${bottom.trim()}}\\)`
-}
-
-export function summationMarkup(from, to, body) {
-  const lower = from.trim() ? `_{${from.trim()}}` : ''
-  const upper = to.trim() ? `^{${to.trim()}}` : ''
-  return `\\(\\sum${lower}${upper} ${body.trim()}\\)`
-}
-
 const SYMBOLS = {
   cdot: '·', times: '×', div: '÷', pm: '±', mp: '∓', le: '≤', leq: '≤', ge: '≥',
   geq: '≥', ne: '≠', neq: '≠', approx: '≈', infty: '∞', to: '→', rightarrow: '→',
@@ -112,9 +102,45 @@ const SYMBOLS = {
   alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', theta: 'θ',
   lambda: 'λ', mu: 'μ', pi: 'π', sigma: 'σ', phi: 'φ', omega: 'ω',
   Delta: 'Δ', Sigma: 'Σ', Omega: 'Ω', Theta: 'Θ', Pi: 'Π',
+  zeta: 'ζ', eta: 'η', iota: 'ι', kappa: 'κ', nu: 'ν', xi: 'ξ', rho: 'ρ', tau: 'τ',
+  upsilon: 'υ', chi: 'χ', psi: 'ψ', varepsilon: 'ε', vartheta: 'ϑ', varphi: 'φ',
+  varsigma: 'ς', Gamma: 'Γ', Lambda: 'Λ', Xi: 'Ξ', Upsilon: 'Υ', Phi: 'Φ', Psi: 'Ψ',
+  leftarrow: '←', gets: '←', leftrightarrow: '↔', uparrow: '↑', downarrow: '↓',
+  Rightarrow: '⇒', implies: '⇒', Leftarrow: '⇐', Leftrightarrow: '⇔', iff: '⇔',
+  mapsto: '↦', longrightarrow: '⟶', rightleftharpoons: '⇌',
+  equiv: '≡', cong: '≅', sim: '∼', simeq: '≃', propto: '∝', ll: '≪', gg: '≫',
+  lt: '<', gt: '>', ast: '∗', star: '⋆', bullet: '•', oplus: '⊕', otimes: '⊗',
+  forall: '∀', exists: '∃', nexists: '∄', neg: '¬', lnot: '¬', land: '∧', wedge: '∧',
+  lor: '∨', vee: '∨', therefore: '∴', because: '∵', top: '⊤', bot: '⊥', vdash: '⊢',
+  models: '⊨', notin: '∉', ni: '∋', subset: '⊂', supset: '⊃', subseteq: '⊆',
+  supseteq: '⊇', setminus: '∖', emptyset: '∅', varnothing: '∅', mid: '∣', nmid: '∤',
+  nabla: '∇', iint: '∬', iiint: '∭', oint: '∮', prime: '′', ell: 'ℓ', hbar: 'ℏ',
+  triangle: '△', square: '□', nparallel: '∦', measuredangle: '∡',
+  vert: '|', lvert: '|', rvert: '|', Vert: '‖', lVert: '‖', rVert: '‖',
+  lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', langle: '⟨', rangle: '⟩',
+  lbrace: '{', rbrace: '}', ldots: '…', dots: '…', cdots: '⋯', vdots: '⋮', ddots: '⋱',
 }
 // Commands that only change spacing or size and can be dropped.
-const IGNORED = new Set(['left', 'right', 'displaystyle', 'limits', 'quad', 'qquad'])
+const IGNORED = new Set([
+  'left', 'right', 'displaystyle', 'textstyle', 'limits', 'nolimits', 'quad', 'qquad',
+  'big', 'Big', 'bigg', 'Bigg',
+])
+const WORDS = new Set([
+  'text', 'textbf', 'textit', 'mathrm', 'mathbf', 'mathit', 'mathsf', 'operatorname',
+  'boldsymbol',
+])
+const STACKED = new Set(['overset', 'underset', 'stackrel'])
+const MARKS = {
+  bar: '̄', overline: '̅', vec: '⃗', overrightarrow: '⃗',
+  hat: '̂', widehat: '̂', tilde: '̃', widetilde: '̃',
+  dot: '̇', ddot: '̈', overleftrightarrow: '⃡', overgroup: '̑',
+}
+const DOUBLE_STRUCK = { N: 'ℕ', Z: 'ℤ', Q: 'ℚ', R: 'ℝ', C: 'ℂ', P: 'ℙ' }
+const ENVIRONMENTS = {
+  matrix: ['[', ']'], bmatrix: ['[', ']'], pmatrix: ['(', ')'], Bmatrix: ['{', '}'],
+  vmatrix: ['|', '|'], Vmatrix: ['‖', '‖'], cases: ['{', ''],
+}
+const ESCAPED = { '|': '‖', '\\': '; ' }
 
 const isSimple = (text) => /^[\p{L}\p{N}.]+$/u.test(text)
 const wrap = (text) => (isSimple(text) ? text : `(${text})`)
@@ -131,6 +157,13 @@ function readArgument(source, i) {
   return [source.slice(i + 1), source.length]
 }
 
+function rootToPlain(index, inside) {
+  if (index === '3') return `∛${inside}`
+  if (index === '4') return `∜${inside}`
+  if (index && index !== '2') return `${inside}^(1/${index})`
+  return `√${inside}`
+}
+
 // LaTeX -> readable plain text: \frac{x+1}{2} -> (x+1)/2, \sqrt{2} -> √2,
 // \sum_{i=1}^{n} i -> ∑_(i=1)^n i.
 export function latexToPlain(latex) {
@@ -144,7 +177,7 @@ export function latexToPlain(latex) {
       if (!name) {
         // \, \; \! and similar spacing, or an escaped character like \{.
         const next = source[i + 1] ?? ''
-        out += /[,;:! ]/.test(next) ? ' ' : next
+        out += /[,;:! ]/.test(next) ? ' ' : (ESCAPED[next] ?? next)
         i += 2
         continue
       }
@@ -154,14 +187,53 @@ export function latexToPlain(latex) {
         const [bottom, afterBottom] = readArgument(source, afterTop)
         out += `${wrap(latexToPlain(top))}/${wrap(latexToPlain(bottom))}`
         i = afterBottom
+      } else if (name === 'binom' || name === 'dbinom' || name === 'tbinom') {
+        const [total, afterTotal] = readArgument(source, i)
+        const [chosen, afterChosen] = readArgument(source, afterTotal)
+        out += `C(${latexToPlain(total)}, ${latexToPlain(chosen)})`
+        i = afterChosen
       } else if (name === 'sqrt') {
-        const [radicand, after] = readArgument(source, i)
-        out += `√${wrap(latexToPlain(radicand))}`
+        const close = source[i] === '[' ? source.indexOf(']', i) : -1
+        const index = close > 0 ? latexToPlain(source.slice(i + 1, close)) : ''
+        const [radicand, after] = readArgument(source, close > 0 ? close + 1 : i)
+        out += rootToPlain(index, wrap(latexToPlain(radicand)))
+        i = after
+      } else if (name === 'begin') {
+        const [environment, afterName] = readArgument(source, i)
+        const end = source.indexOf(`\\end{${environment}}`, afterName)
+        const body = source.slice(afterName, end < 0 ? source.length : end)
+        const [open, close] = ENVIRONMENTS[environment] ?? ['', '']
+        const rows = body
+          .split('\\\\')
+          .map((row) => row.split('&').map(latexToPlain).filter(Boolean).join(', '))
+          .filter(Boolean)
+        out += `${open}${rows.join('; ')}${close}`
+        i = end < 0 ? source.length : end + environment.length + 6
+      } else if (name in MARKS) {
+        const [marked, after] = readArgument(source, i)
+        out += [...latexToPlain(marked)]
+          .map((char) => (char === ' ' ? char : char + MARKS[name]))
+          .join('')
+        i = after
+      } else if (name === 'mathbb') {
+        const [letter, after] = readArgument(source, i)
+        out += DOUBLE_STRUCK[letter] ?? letter
+        i = after
+      } else if (WORDS.has(name)) {
+        const [words, after] = readArgument(source, i)
+        out += words
+        i = after
+      } else if (STACKED.has(name)) {
+        const [, afterTop] = readArgument(source, i)
+        const [base, after] = readArgument(source, afterTop)
+        out += latexToPlain(base)
         i = after
       } else if (name in SYMBOLS) {
         out += SYMBOLS[name]
       } else if (!IGNORED.has(name)) {
         out += name
+      } else if (source[i] === '.' && (name === 'left' || name === 'right')) {
+        i++
       }
     } else if (c === '^' || c === '_') {
       const [argument, after] = readArgument(source, i + 1)

@@ -134,6 +134,12 @@
   --r-line: var(--px-border-bright);
 }
 
+.discover-card:hover,
+.discover-card:focus-visible {
+  filter: brightness(1.2);
+  transform: translate(-2px, -2px);
+}
+
 .discover-card:focus-visible {
   --r-line: var(--px-gold);
   outline: none;

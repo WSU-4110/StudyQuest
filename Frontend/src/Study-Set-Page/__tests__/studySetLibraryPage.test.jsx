@@ -86,16 +86,15 @@ describe('Study set library', () => {
     expect(screen.getByText('3 sets')).toBeInTheDocument()
   })
 
-  it('offers a quiz shortcut only for sets that have cards', () => {
+  it('leaves the quiz to the study set page and keeps only edit and delete on each card', () => {
     renderLibrary()
 
-    expect(screen.getByRole('link', { name: 'Practice quiz: Biology basics' })).toHaveAttribute(
+    expect(screen.queryByRole('link', { name: /Practice quiz/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Edit Biology basics' })).toHaveAttribute(
       'href',
-      '/studysets/a/quiz',
+      '/studysets/a/edit',
     )
-    expect(
-      screen.queryByRole('link', { name: 'Practice quiz: Chemistry draft' }),
-    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Biology basics' })).toBeInTheDocument()
   })
 
   it('filters as you type, across title, subject and tags', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { bossBattle } from '../modes/bossBattle.js'
+import { bossBattle, DIFFICULTIES } from '../modes/bossBattle.js'
 import { survival } from '../modes/survival.js'
 import { memoryFlip } from '../modes/memoryFlip.js'
 import { calculateRewards } from '../rewards.js'
@@ -61,6 +61,38 @@ describe('Boss Battle calculateXp', () => {
       correct: 50,
       won: true,
     })).toBe(600)
+  })
+})
+
+describe('Boss Battle difficulties', () => {
+  const byId = Object.fromEntries(DIFFICULTIES.map((level) => [level.id, level]))
+
+  it('offers easy, medium and hard with medium first picked', () => {
+    expect(DIFFICULTIES.map((level) => level.id)).toEqual(['easy', 'medium', 'hard'])
+    expect(bossBattle.defaultDifficulty).toBe('medium')
+    expect(DIFFICULTIES.map((level) => level.settings.itemSlots)).toEqual([3, 2, 1])
+  })
+
+  it('keeps easy simple and turns on every mechanic in hard', () => {
+    const easy = byId.easy.settings
+    const hard = byId.hard.settings
+    expect(easy.weakMultiplier && easy.stunMultiplier && easy.overdrive).toBeTruthy()
+    expect(easy.typeMultipliers ?? easy.shards ?? easy.phases ?? easy.bossMoves ?? easy.energy).toBeUndefined()
+    expect(hard).toMatchObject({
+      parryMultiplier: 2,
+      bossMoves: ['armor', 'sticky', 'regenerate', 'toxic'],
+    })
+    expect(hard.typeMultipliers && hard.shards && hard.poison && hard.energy).toBeTruthy()
+    expect(hard.phases.frenzy).toBeTruthy()
+    expect(hard.moves.every((move) => move.uses === null && typeof move.cost === 'number')).toBe(true)
+  })
+
+  it('awards more XP on harder difficulties', () => {
+    const result = { correct: 5, won: true }
+    expect(bossBattle.calculateXp({ ...result, difficulty: 'easy' })).toBe(100)
+    expect(bossBattle.calculateXp({ ...result, difficulty: 'medium' })).toBe(150)
+    expect(bossBattle.calculateXp({ ...result, difficulty: 'hard' })).toBe(260)
+    expect(bossBattle.calculateXp({ ...result, difficulty: 'nope' })).toBe(150)
   })
 })
 
