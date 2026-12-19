@@ -40,6 +40,23 @@ describe('Team hall', () => {
     })
   })
 
+  it("links each member's avatar to their profile", () => {
+    renderHall()
+
+    TEAM.forEach((member) => {
+      expect(screen.getByRole('link', { name: `View ${member.name}'s profile` })).toHaveAttribute(
+        'href',
+        `/u/${member.username}`,
+      )
+    })
+  })
+
+  it('leaves the avatar unlinked without a username', () => {
+    renderHall({ team: [{ id: 'guest', name: 'Guest', role: 'Helper' }] })
+
+    expect(screen.queryByRole('link', { name: "View Guest's profile" })).toBeNull()
+  })
+
   it('lists what each member worked on', () => {
     const heroes = heroesIn(renderHall().container)
 

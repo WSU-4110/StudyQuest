@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import FramePreview from '../components/FramePreview.jsx'
 import PixelAvatar from '../components/PixelAvatar.jsx'
+import TitlePreview from '../components/TitlePreview.jsx'
 import { getFrameByAsset } from '../lib/profileFrames.js'
+import { cosmeticTitle } from '../lib/titleCosmetics.js'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { getPlayerRewards } from '../services/rewards.js'
 import {
@@ -27,6 +29,7 @@ const CATEGORIES = [
   { key: 'back', label: 'Back' },
   { key: 'background', label: 'Auras' },
   { key: 'frame', label: 'Frames' },
+  { key: 'title', label: 'Titles' },
 ]
 
 function Lantern({ side }) {
@@ -179,7 +182,9 @@ export default function ShopPage() {
                 <span className="shop-card-gem" aria-hidden="true" />
                 {locked && <span className="shop-card-lock" aria-hidden="true" />}
                 <div className="shop-card-display">
-                  {item.slot === 'frame' ? (
+                  {item.slot === 'title' ? (
+                    <TitlePreview title={cosmeticTitle(item.asset) ?? item.name} />
+                  ) : item.slot === 'frame' ? (
                     <FramePreview
                       frame={getFrameByAsset(item.asset)}
                       avatar={avatar}

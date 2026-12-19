@@ -33,6 +33,13 @@ describe('normalizeAvatar', () => {
     expect(avatar.skin).toBe('light')
     expect(avatar.shirt).toBe('red')
   })
+
+  it('keeps a colour picked by hand as a lowercase code', () => {
+    const avatar = normalizeAvatar({ hairColor: '#12AB9F', skin: '#8fd3ff', shoes: '#12ab9' })
+    expect(avatar.hairColor).toBe('#12ab9f')
+    expect(avatar.skin).toBe('#8fd3ff')
+    expect(avatar.shoes).toBe('cream')
+  })
 })
 
 describe('isAvatarSet', () => {
@@ -121,6 +128,22 @@ describe('getLayerTones', () => {
 
   it('puts the shoe colour on the boots', () => {
     expect(getLayerTones({ shoes: 'red' }).pants.boots).toBe('#c4414b')
+  })
+
+  it('shades a colour picked by hand', () => {
+    const tones = getLayerTones({
+      body: 'male', hairColor: '#40c060', skin: '#8fd3ff', shirt: '#ff8000', pants: '#123456', shoes: '#abcdef',
+    })
+    expect(tones.hair).toEqual({ outline: '#254633', base: '#40c060', shade: '#2e8a45', highlight: '#79d390' })
+    expect(tones.shirt).toEqual({ base: '#ff8000', shade: '#994d00' })
+    expect(tones.pants).toEqual({ base: '#123456', boots: '#abcdef' })
+    expect(tones.skin.base).toBe('#8fd3ff')
+    expect(tones.skin.mouth).toBe('#3a2a30')
+  })
+
+  it('keeps the eyes and mouth visible on any skin colour', () => {
+    expect(getLayerTones({ skin: '#804020' }).eyes.lash).toBe('#170c0f')
+    expect(getLayerTones({ skin: '#000000' }).eyes.lash).toBe('#f3e6d8')
   })
 })
 

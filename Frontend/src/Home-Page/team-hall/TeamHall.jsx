@@ -1,8 +1,47 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import PixelAvatar from '../../components/PixelAvatar.jsx'
+import TitledName from '../../components/TitledName.jsx'
 import { TEAM } from './team.js'
 import './TeamHall.css'
 
 export const TEAM_HALL_ID = 'meet-the-party'
+
+function Nameplate({ id, name }) {
+  const plateRef = useRef(null)
+  const textRef = useRef(null)
+  const [fit, setFit] = useState(1)
+
+  useLayoutEffect(() => {
+    const plate = plateRef.current
+    const text = textRef.current
+    if (!plate || !text || typeof ResizeObserver === 'undefined') return undefined
+
+    function measure() {
+      const style = getComputedStyle(plate)
+      const room = plate.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const width = text.offsetWidth
+      if (room <= 0 || width <= 0) return
+      setFit((current) => Math.min(1, (current * room) / width))
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(plate)
+    observer.observe(text)
+    return () => observer.disconnect()
+  }, [name])
+
+  return (
+    <div className="team-hall-nameplate" ref={plateRef}>
+      <h3 className="team-hall-name" id={id}>
+        <span className="team-hall-name-text" ref={textRef} style={{ '--fit': fit }}>
+          <TitledName name={name} title="Founder" />
+        </span>
+      </h3>
+    </div>
+  )
+}
 
 const WALL_DECOR = [
   { id: 'flag-left', kind: 'flag', x: -95, y: 2 },
@@ -89,6 +128,19 @@ function Torch({ side }) {
   )
 }
 
+function AvatarLink({ member, children }) {
+  if (!member.username) return children
+  return (
+    <Link
+      className="team-hall-avatar-link"
+      to={`/u/${encodeURIComponent(member.username)}`}
+      aria-label={`View ${member.name}'s profile`}
+    >
+      {children}
+    </Link>
+  )
+}
+
 export default function TeamHall({ team = TEAM }) {
   return (
     <section
@@ -106,7 +158,7 @@ export default function TeamHall({ team = TEAM }) {
         <div className="team-hall-sign">
           <span className="team-hall-chain team-hall-chain--left" aria-hidden="true" />
           <span className="team-hall-chain team-hall-chain--right" aria-hidden="true" />
-          <header className="team-hall-banner px-round px-round--drop">
+          <header className="team-hall-banner">
             <h2 id="team-hall-heading">Meet the Party</h2>
             <p>The team who built StudyQuest</p>
           </header>
@@ -120,28 +172,26 @@ export default function TeamHall({ team = TEAM }) {
         <ul className="team-hall-heroes">
           {team.map((member, index) => (
             <li key={member.id} className="team-hall-hero" style={{ '--i': index }}>
-              <div className="team-hall-nameplate">
-                <h3 className="team-hall-name" id={`team-hall-name-${member.id}`}>
-                  {member.name}
-                </h3>
-              </div>
-              <div className="team-hall-alcove" aria-hidden="true">
-                <span className="team-hall-sprite team-hall-wall-glow" />
-                <span className="team-hall-sprite team-hall-alcove-art" />
-                <span className="team-hall-sprite team-hall-candle-glow" />
-                <span className="team-hall-sprite team-hall-candle-flame team-hall-candle-flame--left" />
-                <span className="team-hall-sprite team-hall-candle-flame team-hall-candle-flame--right" />
-                <span className="team-hall-sprite team-hall-avatar">
-                  <PixelAvatar
-                    avatar={member.avatar ?? {}}
-                    equipped={member.equipped ?? {}}
-                    size={96}
-                    label=""
-                  />
-                </span>
-                <span className="team-hall-sprite team-hall-niche-light" />
-              </div>
-              <div className="team-hall-plaque px-round">
+              <Nameplate id={`team-hall-name-${member.id}`} name={member.name} />
+              <AvatarLink member={member}>
+                <div className="team-hall-alcove" aria-hidden="true">
+                  <span className="team-hall-sprite team-hall-wall-glow" />
+                  <span className="team-hall-sprite team-hall-alcove-art" />
+                  <span className="team-hall-sprite team-hall-candle-glow" />
+                  <span className="team-hall-sprite team-hall-candle-flame team-hall-candle-flame--left" />
+                  <span className="team-hall-sprite team-hall-candle-flame team-hall-candle-flame--right" />
+                  <span className="team-hall-sprite team-hall-avatar">
+                    <PixelAvatar
+                      avatar={member.avatar ?? {}}
+                      equipped={member.equipped ?? {}}
+                      size={96}
+                      label=""
+                    />
+                  </span>
+                  <span className="team-hall-sprite team-hall-niche-light" />
+                </div>
+              </AvatarLink>
+              <div className="team-hall-plaque">
                 <p className="team-hall-role">{member.role}</p>
                 {member.workedOn?.length > 0 && (
                   <>

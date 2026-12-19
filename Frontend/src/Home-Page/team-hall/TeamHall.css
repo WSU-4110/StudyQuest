@@ -172,12 +172,16 @@
 }
 
 .team-hall-banner {
-  --r-fill: #2e1a52;
-  --r-line: #c98a12;
-  --r-drop: #07051a;
   position: relative;
   z-index: 1;
-  padding: 0.9rem 1.75rem;
+  padding: 0.25rem 0.2rem;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(9 * var(--u)) calc(15 * var(--u));
+  border-image: url('../../assets/team-hall/sign.png') 12 17 11 15 fill /
+    calc(12 * var(--u)) calc(17 * var(--u)) calc(11 * var(--u)) calc(15 * var(--u)) /
+    calc(3 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) 0 repeat;
+  image-rendering: pixelated;
   text-align: center;
 }
 
@@ -187,6 +191,18 @@
   line-height: 1.2;
   color: var(--px-gold, #ffd23f);
   text-shadow: 2px 2px 0 #07051a;
+}
+
+.team-hall-banner h2::after {
+  content: '';
+  display: block;
+  width: 70%;
+  height: 3px;
+  margin: 0.45rem auto 0;
+  background:
+    linear-gradient(#ffd23f 0 0) center / 9px 3px no-repeat,
+    linear-gradient(90deg, #c98a12 0 calc(50% - 9px), transparent calc(50% - 9px) calc(50% + 9px), #c98a12 calc(50% + 9px));
+  box-shadow: 0 3px 0 #07051a;
 }
 
 .team-hall-banner p {
@@ -261,7 +277,7 @@
   position: relative;
   z-index: 4;
   box-sizing: border-box;
-  max-width: calc(100% - 2 * var(--u));
+  width: 100%;
   padding: 0 0.3rem;
   border-style: solid;
   border-color: transparent;
@@ -276,20 +292,21 @@
   text-align: center;
 }
 
-.team-hall-nameplate::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: calc(-6 * var(--u));
-  bottom: 0;
-  left: calc(-6 * var(--u));
-  height: calc(7 * var(--u));
-  margin: auto 0;
-  background:
-    url('../../assets/team-hall/nameplate-gem.png') 0 0 / calc(7 * var(--u)) calc(8 * var(--u)) no-repeat,
-    url('../../assets/team-hall/nameplate-gem.png') 100% 0 / calc(7 * var(--u)) calc(8 * var(--u)) no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
+.team-hall-avatar-link {
+  display: block;
+  outline: none;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.team-hall-avatar-link:hover,
+.team-hall-avatar-link:focus-visible {
+  filter: brightness(1.18) drop-shadow(0 0 6px rgba(255, 210, 63, 0.45));
+  transform: translateY(-3px);
+}
+
+.team-hall-avatar-link:focus-visible .team-hall-alcove {
+  outline: 3px solid var(--px-gold, #ffd23f);
+  outline-offset: 3px;
 }
 
 .team-hall-alcove {
@@ -388,16 +405,20 @@
 }
 
 .team-hall-plaque {
-  --r-s: 2px;
-  --r-fill: #1b132d;
-  --r-line: #5d3e54;
-  --r-drop: #07051a;
   position: relative;
   z-index: 1;
   flex: 1 0 auto;
   box-sizing: border-box;
   width: 100%;
-  padding: 0.55rem 0.4rem;
+  padding: 0.4rem calc(3 * var(--u) + 0.25rem) 0.45rem;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(17 * var(--u)) 0 calc(9 * var(--u));
+  background:
+    url('../../assets/team-hall/tombstone-top.png') center top / 100% calc(17 * var(--u)) no-repeat border-box,
+    url('../../assets/team-hall/tombstone-base.png') center bottom / 100% calc(9 * var(--u)) no-repeat border-box,
+    url('../../assets/team-hall/tombstone-mid.png') center top / 100% calc(24 * var(--u)) repeat-y padding-box;
+  image-rendering: pixelated;
   text-align: center;
 }
 
@@ -407,6 +428,12 @@
   line-height: calc(7 * var(--u));
   color: var(--px-gold, #ffd23f);
   text-shadow: 2px 2px 0 #07051a;
+}
+
+.team-hall-name-text {
+  display: inline-block;
+  font-size: calc(var(--fit, 1) * 1em);
+  white-space: nowrap;
 }
 
 .team-hall-role {

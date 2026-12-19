@@ -1,0 +1,92 @@
+html {
+  --cursor-arrow: url('../assets/cursors/plain-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/plain-point.png') 2 2, pointer;
+}
+
+html[data-frame='wood'] {
+  --cursor-arrow: url('../assets/cursors/wood-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/wood-point.png') 2 2, pointer;
+}
+
+html[data-frame='gothic'] {
+  --cursor-arrow: url('../assets/cursors/gothic-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/gothic-point.png') 2 2, pointer;
+}
+
+html[data-frame='royal'] {
+  --cursor-arrow: url('../assets/cursors/royal-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/royal-point.png') 2 2, pointer;
+}
+
+html[data-frame='noob'] {
+  --cursor-arrow: url('../assets/cursors/noob-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/noob-point.png') 5 11, pointer;
+}
+
+html[data-frame='celestial'] {
+  --cursor-arrow: url('../assets/cursors/celestial-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/celestial-point.png') 2 2, pointer;
+}
+
+html[data-frame='sakura'] {
+  --cursor-arrow: url('../assets/cursors/sakura-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/sakura-point.png') 2 2, pointer;
+}
+
+html[data-frame='sea'] {
+  --cursor-arrow: url('../assets/cursors/sea-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/sea-point.png') 2 2, pointer;
+}
+
+html[data-frame='forest'] {
+  --cursor-arrow: url('../assets/cursors/forest-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/forest-point.png') 2 2, pointer;
+}
+
+html[data-frame='frozen'] {
+  --cursor-arrow: url('../assets/cursors/frozen-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/frozen-point.png') 2 2, pointer;
+}
+
+html[data-frame='apocalyptic'] {
+  --cursor-arrow: url('../assets/cursors/apocalyptic-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/apocalyptic-point.png') 2 2, pointer;
+}
+
+html[data-frame='omori'] {
+  --cursor-arrow: url('../assets/cursors/omori-arrow.png') 1 1, auto;
+  --cursor-point: url('../assets/cursors/omori-point.png') 2 2, pointer;
+}
+
+html,
+body {
+  cursor: var(--cursor-arrow);
+}
+
+:is(
+  a[href],
+  button,
+  summary,
+  select,
+  label:has(input:is([type='checkbox'], [type='radio'])),
+  input:is([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']),
+  [role='button'],
+  [role='tab'],
+  [role='radio'],
+  [role='checkbox'],
+  [role='option'],
+  .battle-textbox,
+  .choice-row,
+  .avatar-color-picker,
+  .auth-check
+):not(:disabled, [aria-disabled='true']) {
+  cursor: var(--cursor-point) !important;
+}
+
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']), textarea, [contenteditable='true']):not(:disabled) {
+  cursor: text;
+}
+
+.pixel-btn:disabled {
+  cursor: var(--cursor-arrow);
+}

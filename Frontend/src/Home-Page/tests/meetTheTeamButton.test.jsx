@@ -52,7 +52,7 @@ describe('Meet the Team button', () => {
   it('hides Begin a Study Set from signed-out visitors', () => {
     renderHome()
 
-    expect(screen.getByRole('button', { name: 'Create Account' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Get Started' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Begin a Study Set' })).toBeNull()
   })
 

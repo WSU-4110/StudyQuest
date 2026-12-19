@@ -707,7 +707,7 @@ create table public.shop_items (
   required_level integer not null default 1 check (required_level >= 1),
   rarity         text not null default 'common'
                  check (rarity in ('common','uncommon','rare','epic','legendary')),
-  asset          text,                      -- art path under assets/avatar/cosmetics, null for titles
+  asset          text,                      -- art path under assets/avatar/cosmetics, or title/<style> for titles
   active         boolean not null default true
 );
 
@@ -731,7 +731,16 @@ alter table public.inventory  enable row level security;
 alter table public.equipped   enable row level security;
 
 create policy shop_items_read on public.shop_items
-  for select to authenticated using (active);
+  for select to authenticated
+  using (
+    active
+    or id in (
+      select i.item_id
+      from public.inventory i
+      join public.users u on u.user_id = i.user_id
+      where u.auth_user_id = auth.uid()
+    )
+  );
 
 create policy inventory_select_own on public.inventory
   for select to authenticated
@@ -856,6 +865,20 @@ insert into public.shop_items (id, name, slot, price, required_level, rarity, as
   ('aura_frost',         'Frost Aura',       'background', 300, 3, 'rare', 'aura/frost'),
   ('aura_scholar',       'Scholar Aura',     'background', 300, 3, 'rare', 'aura/scholar'),
   ('aura_bat',           'Bat Aura',         'background', 800, 7, 'legendary', 'aura/bat'),
+  ('title_lightning',    'Crimson Quick',    'title', 500, 5, 'epic',      'title/lightning'),
+  ('title_shadow',       'Shadow',           'title', 500, 5, 'epic',      'title/shadow'),
+  ('title_bat',          'Dark Vigilante',   'title', 800, 7, 'legendary', 'title/bat'),
+  ('title_wood',         'Timberheart',      'title', 150, 2, 'uncommon',  'title/wood'),
+  ('title_gothic',       'Gravekeeper',      'title', 500, 5, 'epic',      'title/gothic'),
+  ('title_royal',        'Monarch',          'title', 800, 8, 'legendary', 'title/royal'),
+  ('title_noob',         'Certified Noob',   'title', 800, 6, 'legendary', 'title/noob'),
+  ('title_celestial',    'Stargazer',        'title', 800, 7, 'legendary', 'title/celestial'),
+  ('title_sakura',       'Petal Dancer',     'title', 500, 5, 'epic',      'title/sakura'),
+  ('title_sea',          'Tidecaller',       'title', 500, 5, 'epic',      'title/sea'),
+  ('title_forest',       'Grovekeeper',      'title', 500, 5, 'epic',      'title/forest'),
+  ('title_frozen',       'Frostbound',       'title', 500, 5, 'epic',      'title/frozen'),
+  ('title_apocalyptic',  'Wastelander',      'title', 800, 7, 'legendary', 'title/apocalyptic'),
+  ('title_omori',        'Daydreamer',       'title', 300, 3, 'rare',      'title/omori'),
   ('frame_plain',        'Purple Frame (Legacy)', 'frame', 0, 1, 'common',    'frame/plain'),
   ('frame_wood',         'Wooden Frame',     'frame', 150, 2, 'uncommon', 'frame/wood'),
   ('frame_gothic',       'Gothic Frame',     'frame', 500, 5, 'epic',     'frame/gothic'),
@@ -868,6 +891,10 @@ insert into public.shop_items (id, name, slot, price, required_level, rarity, as
   ('frame_frozen', 'Frozen Frame', 'frame', 600, 5, 'epic', 'frame/frozen'),
   ('frame_apocalyptic',  'Apocalyptic Frame', 'frame', 900, 7, 'legendary', 'frame/apocalyptic'),
   ('frame_omori',        'Daydream Frame',   'frame', 300, 3, 'rare',      'frame/omori')
+on conflict (id) do nothing;
+
+insert into public.shop_items (id, name, slot, price, required_level, rarity, asset, active) values
+  ('title_founder', 'Founder', 'title', 0, 1, 'legendary', 'title/founder', false)
 on conflict (id) do nothing;
 
 
@@ -1968,9 +1995,8 @@ left join (
   join public.shop_items as si
     on si.id = eq.item_id
     and si.slot = eq.slot
-  where eq.slot in ('hat', 'face', 'back', 'frame', 'background')
+  where eq.slot in ('hat', 'face', 'back', 'frame', 'background', 'title')
     and si.asset is not null
-    and si.active = true
   group by eq.user_id
 ) as e
   on e.user_id = u.user_id

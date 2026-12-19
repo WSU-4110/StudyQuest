@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient.js'
+import { shownTitle } from '../lib/titleCosmetics.js'
 
 const PROFILE_FIELDS =
   'user_id, userdata_id, username, bio, xp, level, joined_at, quizzes_taken, games_played, average_score, best_streak, equipped, title, avatar'
@@ -163,7 +164,7 @@ export async function getProfilePictures(userdataIds) {
       {
         avatar: row.avatar ?? {},
         equipped: row.equipped ?? {},
-        title: row.title ?? null,
+        title: shownTitle(row.title ?? null, row.equipped),
       },
     ]),
   )

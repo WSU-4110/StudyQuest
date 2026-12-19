@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Inventory from '../InventoryPage.jsx'
 import ShopPage from '../../Shop-Page/ShopPage.jsx'
 import { frameClass, getFrameByAsset } from '../../lib/profileFrames.js'
+import * as achievements from '../../services/achievements.js'
 import * as shop from '../../services/shop.js'
 
 const SESSION = { user: { id: 'auth-1' } }
@@ -15,6 +16,12 @@ vi.mock('../../lib/useMyAvatar.js', () => ({
 }))
 vi.mock('../../services/rewards.js', () => ({
   getPlayerRewards: vi.fn().mockResolvedValue({ level: 9, currency: 900 }),
+}))
+vi.mock('../../services/achievements.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  refreshMyAchievements: vi.fn().mockResolvedValue(0),
+  getMyEarnedTitles: vi.fn(),
+  setProfileTitle: vi.fn().mockResolvedValue(),
 }))
 vi.mock('../../services/shop.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -48,6 +55,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   shop.loadInventory.mockResolvedValue([])
   shop.loadEquipped.mockResolvedValue([])
+  achievements.getMyEarnedTitles.mockResolvedValue([])
   shop.loadShopItems.mockResolvedValue([PLAIN, WOOD, GOTHIC, ROYAL, NOOB, CELESTIAL, SAKURA, SEA, FOREST, FROZEN, APOCALYPTIC, OMORI])
 })
 
@@ -64,7 +72,7 @@ describe('profile frames', () => {
   it('shows the free purple frame as an inventory card and leaves unowned frames to the shop', async () => {
     const { container } = show(<Inventory />)
     expect(await screen.findByRole('button', { name: /Purple \(Legacy\) Frame: in use/ })).toBeTruthy()
-    expect(container.querySelectorAll('.inventory-card')).toHaveLength(1)
+    expect(container.querySelectorAll('.inventory-card')).toHaveLength(2)
     expect(container.querySelector('.inventory-card .hall-frame--plain')).toBeTruthy()
     expect(screen.queryByText(/Gothic/)).toBeNull()
   })
@@ -112,7 +120,7 @@ describe('profile frames', () => {
 
     const all = await screen.findByRole('button', { name: 'All' })
     expect(all.getAttribute('aria-pressed')).toBe('true')
-    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(4)
+    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(5)
     expect(screen.queryByRole('button', { name: 'Face' })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Auras' }))
@@ -127,7 +135,7 @@ describe('profile frames', () => {
     expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(1)
 
     fireEvent.click(all)
-    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(4)
+    expect(container.querySelectorAll('.inventory-grid > li')).toHaveLength(5)
   })
 
   it('starts on All and filters the shop by category', async () => {
@@ -165,5 +173,45 @@ describe('profile frames', () => {
     const cards = [...container.querySelectorAll('.shop-card')]
     expect(cards).toHaveLength(3)
     expect(cards.map((card) => card.querySelectorAll('[data-layer="back"] rect').length > 0)).toEqual([true, false, false])
+  })
+})
+
+describe('achievement titles in the inventory', () => {
+  const EARNED = [
+    { achievement_id: 'first_steps', title: 'Apprentice', is_selected: true },
+    { achievement_id: 'quiz_master', title: 'Quiz Master', is_selected: false },
+  ]
+  const BAT = { id: 'title_bat', name: 'Dark Vigilante', slot: 'title', price: 800, required_level: 7, rarity: 'legendary', asset: 'title/bat' }
+
+  it('lists the default and earned titles and switches to another one', async () => {
+    achievements.getMyEarnedTitles.mockResolvedValue(EARNED)
+    const { container } = show(<Inventory />)
+
+    expect(await screen.findByRole('button', { name: 'Apprentice title: in use' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Use Novice title' })).toBeTruthy()
+    expect(container.querySelector('.titled-name--quiz-master')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use Quiz Master title' }))
+    await waitFor(() => expect(achievements.setProfileTitle).toHaveBeenCalledWith('quiz_master'))
+    expect(shop.unequipSlot).not.toHaveBeenCalled()
+  })
+
+  it('takes off a shop title so the earned title shows', async () => {
+    achievements.getMyEarnedTitles.mockResolvedValue(EARNED)
+    shop.loadInventory.mockResolvedValue([{ item_id: BAT.id, shop_items: BAT }])
+    shop.loadEquipped.mockResolvedValue([{ slot: 'title', item_id: BAT.id, shop_items: BAT }])
+    show(<Inventory />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Use Apprentice title' }))
+    await waitFor(() => expect(achievements.setProfileTitle).toHaveBeenCalledWith('first_steps'))
+    expect(shop.unequipSlot).toHaveBeenCalledWith('title')
+  })
+
+  it('goes back to the default title', async () => {
+    achievements.getMyEarnedTitles.mockResolvedValue(EARNED)
+    show(<Inventory />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Use Novice title' }))
+    await waitFor(() => expect(achievements.setProfileTitle).toHaveBeenCalledWith(null))
   })
 })

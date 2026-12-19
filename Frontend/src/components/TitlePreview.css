@@ -1,0 +1,32 @@
+.title-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 0 6px;
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.title-preview-text {
+  flex: none;
+  font-size: calc(var(--fit, 1) * 1em);
+  white-space: nowrap;
+}
+
+.inventory-display:has(.title-preview),
+.shop-card-display:has(.title-preview) {
+  align-self: stretch;
+  width: 100%;
+}
+
+.shop-card-display .title-preview {
+  min-height: 96px;
+  font-size: 1.1rem;
+}

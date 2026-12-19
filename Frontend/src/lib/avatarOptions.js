@@ -1,5 +1,6 @@
-// Choices for the avatar editor. users.avatar stores option ids (names), not
-// colour codes, so shades can be tuned later without touching saved avatars.
+// Choices for the avatar editor. users.avatar stores option ids (names), so
+// shades can be tuned later without touching saved avatars. A colour picked by
+// hand is stored as its #rrggbb code and its shades are worked out from it.
 
 export const BODIES = [
   { id: 'female', label: 'Female' },
@@ -94,6 +95,54 @@ const OPTIONS_BY_KEY = Object.fromEntries(COLOR_ROWS.map((row) => [row.key, row.
 
 const findOption = (options, id) => options.find((option) => option.id === id)
 
+const toRgb = (hex) => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16))
+const toHex = (rgb) => `#${rgb.map((value) => Math.round(value).toString(16).padStart(2, '0')).join('')}`
+
+function mix(hex, target, amount) {
+  const to = toRgb(target)
+  return toHex(toRgb(hex).map((value, index) => value + (to[index] - value) * amount))
+}
+
+const darken = (hex, amount) => mix(hex, '#000000', amount)
+const lighten = (hex, amount) => mix(hex, '#ffffff', amount)
+
+function luminance(hex) {
+  const [r, g, b] = toRgb(hex).map((value) => {
+    const part = value / 255
+    return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function skinFeatures(base) {
+  const light = luminance(base)
+  if (light > 0.2) return '#3a2a30'
+  return light > 0.04 ? '#170c0f' : '#f3e6d8'
+}
+
+const CUSTOM_TONES = {
+  hairColor: (base) => ({
+    outline: mix(base, '#1b1622', 0.72),
+    shade: darken(base, 0.28),
+    highlight: lighten(base, 0.3),
+  }),
+  skin: (base) => ({
+    highlight: lighten(base, 0.35),
+    shade: darken(base, 0.18),
+    features: skinFeatures(base),
+  }),
+  shirt: (base) => ({ shadeFemale: darken(base, 0.2), shadeMale: darken(base, 0.4) }),
+  pants: () => ({}),
+  shoes: () => ({}),
+}
+
+// The option for a saved value: a preset by id, or one built from a #rrggbb code.
+export function colorOption(key, value) {
+  if (!isHexColor(value)) return findOption(OPTIONS_BY_KEY[key], value)
+  const base = value.toLowerCase()
+  return { id: base, label: 'Custom', base, ...CUSTOM_TONES[key](base) }
+}
+
 export function getDefaultAvatar(body = 'female') {
   return { ...DEFAULTS[body === 'male' ? 'male' : 'female'] }
 }
@@ -106,6 +155,7 @@ export function normalizeAvatar(raw) {
   if (HAIR_STYLES[avatar.body].includes(value.hair)) avatar.hair = value.hair
   for (const [key, options] of Object.entries(OPTIONS_BY_KEY)) {
     if (findOption(options, value[key])) avatar[key] = value[key]
+    else if (isHexColor(value[key])) avatar[key] = value[key].toLowerCase()
   }
   if (isHexColor(value.background)) avatar.background = value.background.toLowerCase()
   return avatar
@@ -184,11 +234,11 @@ export function randomAvatar(raw, random = Math.random) {
 // drawn in the file (outlines, ground shadow, hair pin).
 export function getLayerTones(raw) {
   const avatar = normalizeAvatar(raw)
-  const hair = findOption(HAIR_COLORS, avatar.hairColor)
-  const skin = findOption(SKIN_TONES, avatar.skin)
-  const shirt = findOption(SHIRT_COLORS, avatar.shirt)
-  const pants = findOption(PANTS_COLORS, avatar.pants)
-  const shoes = findOption(SHOE_COLORS, avatar.shoes)
+  const hair = colorOption('hairColor', avatar.hairColor)
+  const skin = colorOption('skin', avatar.skin)
+  const shirt = colorOption('shirt', avatar.shirt)
+  const pants = colorOption('pants', avatar.pants)
+  const shoes = colorOption('shoes', avatar.shoes)
 
   return {
     skin: { base: skin.base, highlight: skin.highlight, shade: skin.shade, mouth: skin.features },

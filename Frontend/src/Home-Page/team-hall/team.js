@@ -9,6 +9,7 @@
 //             Keep each tag to a few words so the cards stay small.
 //
 // Optional:
+//   username  their StudyQuest username; clicking their avatar opens /u/<username>.
 //   avatar    the same JSON the site saves in users.avatar (body, hair,
 //             hairColor, skin, shirt, pants, shoes). The home page is public,
 //             so it can't load avatars from the database; copy the member's
@@ -18,6 +19,7 @@
 export const TEAM = [
   {
     id: 'jordan',
+    username: 'Luoj244',
     name: 'Jordan Luong',
     role: 'Game modes, UI and pixel art',
     avatar: {
@@ -29,7 +31,7 @@ export const TEAM = [
       pants: 'black',
       shoes: 'black',
     },
-    equipped: { face: 'face/pixel-shades' },
+    equipped: { face: 'face/dark-vigilante', back: 'back/dark-cape', background: 'aura/bat' },
     workedOn: [
       'Game modes and rewards',
       'Study set pages',
@@ -41,6 +43,7 @@ export const TEAM = [
   },
   {
     id: 'justin',
+    username: 'Justin_T',
     name: 'Justin Tran',
     role: 'Backend development and player progression',
     avatar: {
@@ -65,6 +68,7 @@ export const TEAM = [
 
   {
     id: 'salvador',
+    username: 'Salvador_161ff',
     name: 'Salvador Sanchez',
     role: 'API integration and Backend development',
     avatar: {
@@ -86,6 +90,7 @@ export const TEAM = [
   },
   {
     id: 'mason',
+    username: 'Masoooni',
     name: 'Mason Alhakim', //adds Name Block
     role: 'Backend Development and Database Management',
     avatar: {
@@ -109,6 +114,7 @@ export const TEAM = [
   },
   {
     id: 'zlata',
+    username: 'z_5dd94',
     name: 'Zlata Martova', 
     role: 'Frontend Development and UI Design',
     avatar: {
@@ -133,6 +139,7 @@ export const TEAM = [
   
   {
     id: 'alan',
+    username: 'Alnguyen',
     name: 'Alan Nguyen',
     role: 'Practice quizzes, shop, inventory, and avatars',
     avatar: {

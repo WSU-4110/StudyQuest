@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PixelAvatar from '../components/PixelAvatar.jsx'
 import TitledName from '../components/TitledName.jsx'
 import { getLevelProgress } from '../lib/levelProgress.js'
+import { shownTitle } from '../lib/titleCosmetics.js'
 import useMyAvatar, { HIDDEN } from '../lib/useMyAvatar.js'
 import { DEFAULT_TITLE } from '../services/achievements.js'
 import { getMyProfile } from '../services/profiles.js'
@@ -34,7 +35,7 @@ function useMyTitle(userId) {
 // Avatar, name, level and a couple of quick stats, with links to the profile.
 function PlayerCard({ userId, name, rewards, dayStreak, loading }) {
   const { avatar, equipped, ready } = useMyAvatar()
-  const title = useMyTitle(userId)
+  const title = shownTitle(useMyTitle(userId), equipped)
   const xpProgress = getLevelProgress(rewards?.xp ?? 0)
   const show = (value) => (loading || value == null ? PLACEHOLDER : value)
 
