@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from 'react'
 import { Link } from 'react-router-dom'
 import MathText from '../components/MathText.jsx'
-import QuestionImage from '../components/QuestionImage.jsx'
+import QuestionImages from '../components/QuestionImages.jsx'
 import flashcardsIcon from '../assets/practice/flashcards.svg'
 import PracticeFrame from './PracticeFrame.jsx'
 import {
@@ -43,7 +43,7 @@ function Flashcard({ card, flipped, mark, onFlip }) {
             ) : null}
           </span>
           <span className="flashcard-content">
-            <QuestionImage path={card.imagePath} className="flashcard-image" />
+            <QuestionImages item={card} className="flashcard-image" />
             <span className="flashcard-prompt">
               <MathText text={card.prompt} />
             </span>

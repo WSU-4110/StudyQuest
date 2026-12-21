@@ -37,6 +37,23 @@ async function toJpegBlob(file) {
   return blob
 }
 
+const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+
+// Uploads a ready-made JPEG, PNG or WebP into the signed-in user's own folder
+// and resolves to the stored path.
+export async function uploadImageBlob(blob, userId) {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  if (!userId) throw new Error('Log in to add pictures.')
+  const extension = EXTENSIONS[blob?.type]
+  if (!extension) throw new Error('Choose a picture file.')
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`
+  const { error } = await supabase.storage
+    .from(QUESTION_IMAGE_BUCKET)
+    .upload(path, blob, { contentType: blob.type, cacheControl: '31536000' })
+  if (error) throw new Error(`Could not upload the picture: ${error.message}`)
+  return path
+}
+
 // Uploads into the signed-in user's own folder and resolves to the stored path.
 export async function uploadQuestionImage(file, userId) {
   if (!supabase) throw new Error('Supabase is not configured.')
@@ -46,11 +63,5 @@ export async function uploadQuestionImage(file, userId) {
     throw new Error('That picture is too large. Choose one under 15 MB.')
   }
 
-  const blob = await toJpegBlob(file)
-  const path = `${userId}/${crypto.randomUUID()}.jpg`
-  const { error } = await supabase.storage
-    .from(QUESTION_IMAGE_BUCKET)
-    .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
-  if (error) throw new Error(`Could not upload the picture: ${error.message}`)
-  return path
+  return uploadImageBlob(await toJpegBlob(file), userId)
 }

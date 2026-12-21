@@ -1,11 +1,13 @@
 // Helpers for the study set editor's cards ({ type, question, answer,
 // options, correctIndexes, imagePath }).
 
+import { cardImages } from './cardImages.js'
+
 const hasText = (value) => String(value ?? '').trim() !== ''
 
 // A card the user hasn't touched. These are dropped on save without a warning.
 export function isCardBlank(card) {
-  if (hasText(card.question) || card.imagePath) return false
+  if (hasText(card.question) || cardImages(card).length > 0) return false
   if (card.type === 'multiple_choice') return !(card.options ?? []).some(hasText)
   if (card.type === 'true_false') return true
   return !hasText(card.answer)

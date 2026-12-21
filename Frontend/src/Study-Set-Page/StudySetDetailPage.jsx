@@ -4,7 +4,7 @@ import { toQuestions } from '../Game-Page/gameEngine.js'
 import { GAME_MODES, getEligibleCards } from '../Game-Page/gameModes.js'
 import { PRACTICE_MODES } from '../Practice-Page/practiceModes.js'
 import { useStudySet, useStudySets } from './StudySetContext.jsx'
-import QuestionImage from '../components/QuestionImage.jsx'
+import QuestionImages from '../components/QuestionImages.jsx'
 import MathText from '../components/MathText.jsx'
 import { formatCount, visibilityLabel } from '../lib/studySets.js'
 import { cardMatchesSearch, describeCardTypes } from '../lib/studySetBrowse.js'
@@ -253,7 +253,7 @@ function CardList({ cards }) {
               <div className="detail-fields">
                 <div>
                   <h2>Question</h2>
-                  <QuestionImage path={card.imagePath} />
+                  <QuestionImages item={card} />
                   <p>
                     <MathText text={card.question} />
                   </p>

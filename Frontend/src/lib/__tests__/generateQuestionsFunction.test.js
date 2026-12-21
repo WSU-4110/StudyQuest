@@ -157,3 +157,97 @@ describe('normalizeQuestion', () => {
     expect(trueFalse('Fals')).toBeNull()
   })
 })
+
+describe('math repair', () => {
+  it('limits how many items and how much text is sent', () => {
+    const items = fn.repairItems(
+      Array.from({ length: 60 }, () => ({ text: 'x'.repeat(3000), problems: Array(9).fill('p') })),
+    )
+    expect(items).toHaveLength(40)
+    expect(items[0].text).toHaveLength(2000)
+    expect(items[0].problems).toHaveLength(5)
+    expect(fn.repairItems([{}])).toEqual([{ text: '', problems: [] }])
+  })
+
+  it('asks for one fixed string per item without guessing', () => {
+    const prompt = fn.repairPrompt([{ text: 'E = mc^2', problems: ['unclear'] }])
+    expect(prompt).toContain('exactly 1 strings')
+    expect(prompt).toContain('rather than guessing')
+    expect(prompt).toContain('[{"text":"E = mc^2","problems":["unclear"]}]')
+    expect(fn.repairSchema.required).toEqual(['fixed'])
+  })
+
+  it('tells Gemini to write all math as delimited LaTeX', () => {
+    expect(fn.MATH_RULES).toContain('between \\( and \\)')
+    expect(fn.MATH_RULES).toContain('between \\[ and \\]')
+    expect(fn.MATH_RULES).toContain('\\(\\log_{2} n\\)')
+    expect(fn.MATH_RULES).not.toContain('Unicode')
+  })
+})
+
+describe('visuals', () => {
+  const visual = { page: 2, box: [100, 50.4, 400, 950], kind: 'code', text: '  for i in x:\n    print(i)' }
+
+  it('makes Gemini answer for visuals on every question', () => {
+    const item = fn.responseSchema.properties.questions.items
+    expect(item.required).toContain('visuals')
+    expect(item.properties.visuals.items.properties.kind.enum).toEqual(fn.VISUAL_KINDS)
+  })
+
+  it('keeps valid visuals on the card and rounds their boxes', () => {
+    expect(
+      fn.normalizeQuestion({ type: 'short_answer', question: 'What does the code shown print?', answer: '1', visuals: [visual] }),
+    ).toEqual({
+      type: 'short_answer',
+      question: 'What does the code shown print?',
+      answer: '1',
+      visuals: [{ page: 2, box: [100, 50, 400, 950], kind: 'code', text: 'for i in x:\n    print(i)' }],
+    })
+  })
+
+  it('drops bad boxes and pages, labels unknown kinds and leaves plain questions alone', () => {
+    const bad = [
+      { ...visual, page: 0 },
+      { ...visual, box: [100, 50, 50, 950] },
+      { ...visual, box: [0, 0, 1001, 10] },
+      { ...visual, box: [1, 2, 3] },
+    ]
+    expect(fn.normalizeVisuals(bad)).toEqual([])
+    expect(fn.normalizeVisuals([{ ...visual, kind: 'photo', text: '' }])).toEqual([{ page: 2, box: [100, 50, 400, 950], kind: 'figure' }])
+    expect(fn.normalizeVisuals(Array(9).fill(visual))).toHaveLength(4)
+    expect(fn.normalizeQuestion({ type: 'short_answer', question: 'Q?', answer: 'A', visuals: [] })).toEqual({
+      type: 'short_answer',
+      question: 'Q?',
+      answer: 'A',
+    })
+  })
+
+  it('tells Gemini where content goes and to keep answers out of it', () => {
+    expect(fn.VISUAL_RULES).toContain('[ymin, xmin, ymax, xmax]')
+    expect(fn.VISUAL_RULES).toContain('Never box an answer key')
+    expect(fn.NO_VISUALS).toContain('empty list')
+  })
+})
+
+describe('locating visuals', () => {
+  it('limits how many questions and how much text is sent', () => {
+    const questions = fn.locateItems(Array.from({ length: 30 }, () => ' ' + 'q'.repeat(3000)))
+    expect(questions).toHaveLength(20)
+    expect(questions[0]).toHaveLength(2000)
+    expect(fn.locateItems([null])).toEqual([''])
+  })
+
+  it('asks for one list of visuals per question, next to the question and never the answer', () => {
+    const prompt = fn.locatePrompt(['For the following algorithm, count the comparisons.'])
+    expect(prompt).toContain('exactly 1 items')
+    expect(prompt).toContain('[ymin, xmin, ymax, xmax]')
+    expect(prompt).toContain('Never box an answer key')
+    expect(prompt).toContain('right next to where the question appears')
+    expect(prompt).toContain('["For the following algorithm, count the comparisons."]')
+    expect(fn.locateSchema.properties.found.items.properties.visuals.items.properties.kind.enum).toEqual(fn.VISUAL_KINDS)
+  })
+
+  it('tells Gemini to attach code and tables even when their text could be copied', () => {
+    expect(fn.VISUAL_RULES).toContain('even when its text could be copied')
+  })
+})

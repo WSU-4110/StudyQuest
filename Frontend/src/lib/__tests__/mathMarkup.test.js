@@ -66,9 +66,9 @@ describe('cleanMathText', () => {
     )
     expect(fromGemini).toContain('\f')
     expect(cleanMathText(fromGemini)).toBe(
-      'What is the tight complexity of the function C(n) = \\(\\frac{n^2-n}{2}\\)?',
+      'What is the tight complexity of the function C(n) = \\(\\frac{n^{2}-n}{2}\\)?',
     )
-    expect(splitMath(fromGemini)[1]).toEqual({ type: 'math', value: '\\frac{n^2-n}{2}' })
+    expect(splitMath(fromGemini)[1]).toEqual({ type: 'math', value: '\\frac{n^{2}-n}{2}' })
   })
 
   it('repairs other commands that lost their backslash', () => {
@@ -84,7 +84,7 @@ describe('cleanMathText', () => {
   })
 
   it('wraps bare LaTeX up to the next space or punctuation', () => {
-    expect(cleanMathText('It is \\Theta(n^2).')).toBe('It is \\(\\Theta(n^2)\\).')
+    expect(cleanMathText('It is \\Theta(n^2).')).toBe('It is \\(\\Theta(n^{2})\\).')
     expect(cleanMathText('\\sqrt{2} is irrational')).toBe('\\(\\sqrt{2}\\) is irrational')
   })
 

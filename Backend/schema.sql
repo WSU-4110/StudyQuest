@@ -992,8 +992,20 @@ create table if not exists public.study_questions (
   options text[],
   correct_indexes integer[],
   -- Path of the question's picture in the question-images Storage bucket.
+  -- With several pictures, the first one's path.
   image_path text
     check (image_path is null or length(image_path) between 1 and 300),
+  -- Every picture: [{ path, kind?, text?, source?: { path, box, page? } }].
+  -- Null when the card has none.
+  images jsonb
+    constraint study_questions_images_shape check (
+      images is null
+      or (
+        jsonb_typeof(images) = 'array'
+        and jsonb_array_length(images) between 1 and 4
+        and length(images::text) <= 40000
+      )
+    ),
   unique (study_set_id, position),
   constraint study_questions_answer_matches_type check (
     (type = 'short_answer' and jsonb_typeof(answer) = 'string')
@@ -1220,6 +1232,49 @@ create trigger game_attempts_count_play
 -- Saving, cloning and finding sets
 -- ---------------------------------------------------------------------------
 
+-- The pictures on a card from the app, cleaned: at most 4, each with a path
+-- and optionally the kind of content, the text read from it, and the page
+-- image and box it was cropped from. Null when there are none.
+create or replace function public.study_question_images(p_card jsonb)
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when count(*) = 0 then null else jsonb_agg(kept.image order by kept.ord) end
+  from (
+    select x.ord, jsonb_strip_nulls(jsonb_build_object(
+      'path', trim(x.e->>'path'),
+      'kind', left(x.e->>'kind', 40),
+      'text', left(x.e->>'text', 4000),
+      'source', case
+        when jsonb_typeof(x.e->'source') = 'object'
+          and length(trim(coalesce(x.e->'source'->>'path', ''))) between 1 and 300
+          and jsonb_typeof(x.e->'source'->'box') = 'array'
+          and jsonb_array_length(x.e->'source'->'box') = 4
+          and (
+            select bool_and(jsonb_typeof(b) = 'number')
+            from jsonb_array_elements(x.e->'source'->'box') as b
+          )
+        then jsonb_strip_nulls(jsonb_build_object(
+          'path', trim(x.e->'source'->>'path'),
+          'box', x.e->'source'->'box',
+          'page', case
+            when jsonb_typeof(x.e->'source'->'page') = 'number' then x.e->'source'->'page'
+          end
+        ))
+      end
+    )) as image
+    from jsonb_array_elements(
+      case when jsonb_typeof(p_card->'images') = 'array' then p_card->'images' else '[]'::jsonb end
+    ) with ordinality as x(e, ord)
+    where jsonb_typeof(x.e) = 'object'
+      and length(trim(coalesce(x.e->>'path', ''))) between 1 and 300
+    order by x.ord
+    limit 4
+  ) as kept;
+$$;
+
 -- Turns a card from the app ({ type, question, answer, options,
 -- correctIndexes, imagePath }) into a study_questions row for p_set_id.
 create or replace function public.study_question_from_card(
@@ -1240,7 +1295,11 @@ begin
   v_row.position := p_position;
   v_row.type := v_type;
   v_row.question := coalesce(p_card->>'question', '');
-  v_row.image_path := nullif(trim(coalesce(p_card->>'imagePath', '')), '');
+  v_row.images := public.study_question_images(p_card);
+  v_row.image_path := coalesce(
+    v_row.images->0->>'path',
+    nullif(trim(coalesce(p_card->>'imagePath', '')), '')
+  );
 
   if v_type = 'multiple_choice' then
     v_row.options := array(
@@ -1385,10 +1444,10 @@ begin
 
   insert into public.study_questions (
     study_set_id, position, type, question, answer, options, correct_indexes,
-    image_path
+    image_path, images
   )
   select v_new_id, q.position, q.type, q.question, q.answer, q.options,
-         q.correct_indexes, q.image_path
+         q.correct_indexes, q.image_path, q.images
   from public.study_questions as q
   where q.study_set_id = p_id;
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import MathInput from '../components/MathInput.jsx'
 import MathText from '../components/MathText.jsx'
-import QuestionImage from '../components/QuestionImage.jsx'
+import QuestionImages from '../components/QuestionImages.jsx'
 import { formatCorrectAnswer } from './gameEngine.js'
 
 function optionClass(index, { picked, correctIndexes, feedback, selected }) {
@@ -154,7 +154,7 @@ function QuestionCard({
 
   return (
     <div className={cardClass}>
-      <QuestionImage path={question.imagePath} className="question-card-image" />
+      <QuestionImages item={question} className="question-card-image" />
       <h2 className="question-prompt">
         <MathText text={question.prompt} />
       </h2>

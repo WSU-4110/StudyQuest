@@ -8,7 +8,7 @@ import {
 
 // Upload panel for the Create and Edit pages. It only produces cards; the page's own
 // editor handles review/edit/remove and saving.
-function GenerateFromFile({ disabled, editing = false, onGenerated }) {
+function GenerateFromFile({ disabled, editing = false, userId = null, onGenerated }) {
   const inputRef = useRef(null)
   const [file, setFile] = useState(null)
   const [countText, setCountText] = useState('10')
@@ -29,8 +29,11 @@ function GenerateFromFile({ disabled, editing = false, onGenerated }) {
     setIsError(false)
 
     try {
-      const result = await generateCardsFromFile(file, count, (done, total) =>
-        setMessage(`Generating questions… ${done} of ${total} done`),
+      const result = await generateCardsFromFile(
+        file,
+        count,
+        (done, total) => setMessage(`Generating questions… ${done} of ${total} done`),
+        { userId, onStatus: setMessage },
       )
       onGenerated(result)
       const where = editing ? 'to the end of this set' : 'below'

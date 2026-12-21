@@ -1,5 +1,7 @@
 // Turns an uploaded PDF / Word / image file into something the generate-questions
 // function can use: either plain text, or JPEG page images (photos and scanned PDFs).
+// A small PDF also carries the original file, so Gemini can read its equations
+// from the page layout; the text or images are the fallback.
 // pdf.js and mammoth are large, so they are loaded only when a file is actually uploaded.
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -8,6 +10,8 @@ export const ACCEPT = '.pdf,.docx,image/png,image/jpeg,image/webp'
 const MAX_PDF_PAGES = 10
 const MIN_TEXT_CHARS_PER_PAGE = 40 // below this a PDF is treated as scanned
 const MAX_TEXT_CHARS = 60000
+export const MAX_NATIVE_PDF_BYTES = 4 * 1024 * 1024
+export const MAX_NATIVE_PDF_PAGES = 20
 
 export async function extractFromFile(file) {
   if (file.size > MAX_FILE_BYTES) {
@@ -51,12 +55,19 @@ async function extractPdf(file) {
   const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
+  const bytes = await file.arrayBuffer()
+  const original = file.size <= MAX_NATIVE_PDF_BYTES ? toBase64(bytes) : null
+
   let pdf
   try {
-    pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise
+    pdf = await pdfjs.getDocument({ data: bytes.slice(0) }).promise
   } catch {
     throw new Error('Could not read that PDF. It may be corrupted or password protected.')
   }
+  const native =
+    original && pdf.numPages <= MAX_NATIVE_PDF_PAGES
+      ? { pdf: { mimeType: 'application/pdf', data: original } }
+      : {}
 
   const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES)
   let text = ''
@@ -67,7 +78,7 @@ async function extractPdf(file) {
   }
 
   if (text.replace(/\s/g, '').length >= MIN_TEXT_CHARS_PER_PAGE * pageCount) {
-    return { kind: 'text', text: text.trim().slice(0, MAX_TEXT_CHARS) }
+    return { kind: 'text', text: text.trim().slice(0, MAX_TEXT_CHARS), ...native }
   }
 
   // Scanned PDF: render each page to a JPEG for Gemini to read.
@@ -81,7 +92,16 @@ async function extractPdf(file) {
     await page.render({ canvas, viewport }).promise
     images.push(canvasToImage(canvas, 0.75))
   }
-  return { kind: 'images', images }
+  return { kind: 'images', images, ...native }
+}
+
+export function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer)
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  }
+  return btoa(binary)
 }
 
 export function pageText(items) {

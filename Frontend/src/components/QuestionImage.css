@@ -6,3 +6,15 @@
   border: 3px solid var(--px-border);
   background: #fff;
 }
+
+.question-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.question-images .question-image {
+  max-height: 260px;
+  max-width: min(100%, 520px);
+}

@@ -17,11 +17,8 @@ import {
   isCardBlank,
   moveItem,
 } from '../lib/cardEditing.js'
-import QuestionImage from '../components/QuestionImage.jsx'
-import {
-  QUESTION_IMAGE_ACCEPT,
-  uploadQuestionImage,
-} from '../lib/questionImages.js'
+import CardImages from './CardImages.jsx'
+import { cardImages, imageFields } from '../lib/cardImages.js'
 import {
   DEFAULT_VISIBILITY,
   formatTags,
@@ -94,7 +91,7 @@ function snapshotOf({ title, subject, tagsText, visibility, cards }) {
 
 function serializeCard(card) {
   const question = card.question.trim()
-  const image = card.imagePath ? { imagePath: card.imagePath } : {}
+  const image = imageFields(card)
 
   if (card.type === 'multiple_choice') {
     const options = card.options.map((option) => option.trim())
@@ -144,7 +141,11 @@ function hydrateCard(card) {
   const type = card.type ?? 'short_answer'
   const question = cleanMathText(card.question ?? '')
   const id = crypto.randomUUID()
-  const image = card.imagePath ? { imagePath: card.imagePath } : {}
+  const images = cardImages(card)
+  const image = {
+    ...(images.length > 0 ? { images } : {}),
+    ...(card.missingVisuals?.length ? { missingVisuals: card.missingVisuals } : {}),
+  }
 
   if (type === 'multiple_choice') {
     const options =
@@ -284,15 +285,10 @@ function CreateStudySetPage() {
     )
   }
 
-  async function handleImagePick(cardId, file) {
-    if (!file) return
-    setCardFields(cardId, { imageUploading: true, imageError: '' })
-    try {
-      const path = await uploadQuestionImage(file, session?.user?.id)
-      setCardFields(cardId, { imagePath: path, imageUploading: false })
-    } catch (err) {
-      setCardFields(cardId, { imageUploading: false, imageError: err.message })
-    }
+  function updateCardWith(id, change) {
+    setCards((prev) =>
+      prev.map((card) => (card.id === id ? { ...card, ...change(card) } : card)),
+    )
   }
 
   function changeCardType(id, type) {
@@ -302,7 +298,8 @@ function CreateStudySetPage() {
           ? {
               id: card.id,
               question: card.question,
-              imagePath: card.imagePath,
+              images: card.images,
+              missingVisuals: card.missingVisuals,
               type,
               ...fieldsForType(type),
             }
@@ -523,6 +520,7 @@ function CreateStudySetPage() {
       <GenerateFromFile
         disabled={!session}
         editing={isEditing}
+        userId={session?.user?.id ?? null}
         onGenerated={handleGenerated}
       />
 
@@ -660,51 +658,11 @@ function CreateStudySetPage() {
 
                   <div className="card-fields">
                     {session ? (
-                      <div className="card-image">
-                        {card.imagePath ? (
-                          <QuestionImage path={card.imagePath} />
-                        ) : null}
-                        <div className="card-image-actions">
-                          <input
-                            id={`image-${card.id}`}
-                            type="file"
-                            accept={QUESTION_IMAGE_ACCEPT}
-                            hidden
-                            onChange={(e) => {
-                              handleImagePick(card.id, e.target.files?.[0])
-                              e.target.value = ''
-                            }}
-                          />
-                          <button
-                            type="button"
-                            className="pixel-btn pixel-btn--ghost"
-                            disabled={card.imageUploading}
-                            onClick={() =>
-                              document.getElementById(`image-${card.id}`)?.click()
-                            }
-                          >
-                            {card.imageUploading
-                              ? 'Uploading…'
-                              : card.imagePath
-                                ? 'Change picture'
-                                : 'Add picture'}
-                          </button>
-                          {card.imagePath && !card.imageUploading ? (
-                            <button
-                              type="button"
-                              className="pixel-btn pixel-btn--ghost"
-                              onClick={() => updateCard(card.id, 'imagePath', undefined)}
-                            >
-                              Remove picture
-                            </button>
-                          ) : null}
-                        </div>
-                        {card.imageError ? (
-                          <p className="form-error" role="alert">
-                            {card.imageError}
-                          </p>
-                        ) : null}
-                      </div>
+                      <CardImages
+                        card={card}
+                        userId={session.user.id}
+                        onUpdate={(change) => updateCardWith(card.id, change)}
+                      />
                     ) : null}
 
                     <div className="field">

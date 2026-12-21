@@ -4,8 +4,9 @@ import { useAuth } from '../Auth-Page/AuthContext.jsx'
 import practiceQuizIcon from '../assets/practice/practice-quiz.svg'
 import MathInput from '../components/MathInput.jsx'
 import MathText from '../components/MathText.jsx'
-import QuestionImage from '../components/QuestionImage.jsx'
-import { fitsAiLimits, gradeAnswersWithAi, MAX_AI_GRADED } from '../lib/gradeAnswers.js'
+import QuestionImages from '../components/QuestionImages.jsx'
+import { fitsAiLimits, gradeAnswersWithAi, MAX_AI_CONTEXT, MAX_AI_GRADED } from '../lib/gradeAnswers.js'
+import { imagesText } from '../lib/cardImages.js'
 import { rewardsEarned } from '../lib/playerStats.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { awardRewards, REWARD_AMOUNTS } from '../services/rewards.js'
@@ -32,6 +33,11 @@ import {
 } from './quizSession.js'
 import './PracticeQuizPage.css'
 
+function pictureContext(question) {
+  const context = imagesText(question).slice(0, MAX_AI_CONTEXT)
+  return context ? { context } : {}
+}
+
 // Typed answers that missed the local check get a second look from Gemini,
 // which accepts different wording with the same meaning.
 async function recheckWithAi(scored) {
@@ -42,6 +48,7 @@ async function recheckWithAi(scored) {
         question: question.prompt,
         expected: question.answer,
         answer: String(response).trim(),
+        ...pictureContext(question),
       },
     }))
     .filter(({ item }) => fitsAiLimits(item))
@@ -301,7 +308,7 @@ function QuizForm({ attempt, restored, submitting, onAnswer, onClear, onFlag, on
                         </button>
                       </div>
                     </div>
-                    <QuestionImage path={question.imagePath} />
+                    <QuestionImages item={question} />
                     <p className="quiz-prompt">
                       <MathText text={question.prompt} />
                     </p>
@@ -486,7 +493,7 @@ function QuizResults({ studySetId, result, saveStatus, signedIn, onRetakeMissed,
                     {correct ? (acceptedByAi ? 'Correct · accepted by AI' : 'Correct') : 'Missed'}
                   </span>
                 </div>
-                <QuestionImage path={question.imagePath} />
+                <QuestionImages item={question} />
                 <p className="quiz-prompt">
                   <MathText text={question.prompt} />
                 </p>

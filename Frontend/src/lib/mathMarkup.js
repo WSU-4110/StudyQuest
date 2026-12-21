@@ -1,18 +1,21 @@
-// Formatted math lives in card text as LaTeX between \( and \), for example
-// "Simplify \(\frac{6}{8}\)". $ isn't a marker, so prices like "$5" stay text;
-// cleanMathText converts $...$ only when it holds LaTeX.
+import { hasAmbiguousMath, hasDanglingOperator, wrapPlainMath } from './plainMath.js'
 
-const MATH = /\\\((.+?)\\\)/gs
+// Formatted math lives in card text as LaTeX between \( and \), or between
+// \[ and \] for an equation on its own line, for example "Simplify \(\frac{6}{8}\)".
+// $ isn't a marker, so prices like "$5" stay text; cleanMathText converts
+// $...$ and $$...$$ only when they hold LaTeX.
+
+const MATH = /\\\((.+?)\\\)|\\\[(.+?)\\\]/gs
 
 // JSON reads \f, \b, \t, \r and \n as control characters, so a "\frac" that
 // Gemini didn't escape arrives as a form feed followed by "rac". Each entry
 // lists the LaTeX commands that start with that letter.
 const LOST_BACKSLASHES = [
   ['\f', ['frac', 'forall']],
-  ['\b', ['beta', 'binom', 'bar', 'bmod', 'bigcup', 'bigcap', 'boldsymbol']],
-  ['\t', ['theta', 'times', 'tan', 'tau', 'to', 'text', 'tfrac', 'tilde', 'triangle', 'top']],
-  ['\r', ['rho', 'rightarrow', 'right', 'rangle', 'rfloor', 'rceil']],
-  ['\n', ['neq', 'ne', 'nabla', 'nu', 'not', 'neg', 'ni']],
+  ['\b', ['beta', 'binom', 'bar', 'bmod', 'bigcup', 'bigcap', 'boldsymbol', 'big', 'bigl', 'bigr', 'boxed', 'bullet', 'because']],
+  ['\t', ['theta', 'times', 'tan', 'tanh', 'tau', 'to', 'text', 'textbf', 'textit', 'textrm', 'tfrac', 'tilde', 'triangle', 'top', 'therefore']],
+  ['\r', ['rho', 'rightarrow', 'right', 'rangle', 'rfloor', 'rceil', 'rbrace', 'rvert']],
+  ['\n', ['neq', 'ne', 'nabla', 'nu', 'not', 'notin', 'neg', 'ni', 'nmid']],
 ].map(([control, commands]) => {
   const rests = commands
     .map((command) => command.slice(1))
@@ -45,44 +48,87 @@ function wrapBareLatex(text) {
     let j = i + 1 + name.length
     while (j < text.length) {
       const c = text[j]
+      const close = c === '(' ? closingParen(text, j) : -1
       if (c === '{') {
         j = readArgument(text, j)[1]
+      } else if (close > 0) {
+        j = close + 1
+      } else if (c === '(' || c === ')') {
+        break
       } else if (/\s|[?!,;:]/.test(c) || (c === '.' && !/\d/.test(text[j + 1] ?? ''))) {
         break
       } else {
         j++
       }
     }
-    out += `\\(${text.slice(i, j)}\\)`
+    out += `\\(${namedFunctions(braceScripts(text.slice(i, j)))}\\)`
     i = j
   }
   return out
 }
+
+function closingParen(text, open) {
+  let depth = 0
+  for (let k = open; k < text.length && k < open + 80; k++) {
+    if (text[k] === '(') depth++
+    else if (text[k] === ')' && --depth === 0) return k
+    else if (/[.?!;:]/.test(text[k]) && !/\d/.test(text[k + 1] ?? '')) return -1
+  }
+  return -1
+}
+
+const namedFunctions = (latex) =>
+  latex.replace(/(?<![A-Za-z\\{])(log|ln|lg|sin|cos|tan|exp|max|min|gcd|det)(?![A-Za-z])/g, '\\$1')
+
+const braceScripts = (latex) =>
+  latex.replace(/(?<!\\)([\^_])(?![{\s])(\\[A-Za-z]+|[A-Za-z0-9])/g, '$1{$2}')
 
 function splitMarked(source) {
   const parts = []
   let last = 0
   for (const match of source.matchAll(MATH)) {
     if (match.index > last) parts.push({ type: 'text', value: source.slice(last, match.index) })
-    parts.push({ type: 'math', value: match[1] })
+    parts.push(
+      match[1] === undefined
+        ? { type: 'math', value: match[2], display: true }
+        : { type: 'math', value: match[1] },
+    )
     last = match.index + match[0].length
   }
   if (last < source.length) parts.push({ type: 'text', value: source.slice(last) })
   return parts
 }
 
+const marked = (part) => (part.display ? `\\[${part.value}\\]` : `\\(${part.value}\\)`)
+
 // Repairs math Gemini wrote badly: lost backslashes, $...$ instead of \( \),
-// and LaTeX with no markers at all. Text that is already fine is unchanged.
+// LaTeX with no markers, and plain notation such as n^2, x² or log_2 n.
+// Text that is already fine is unchanged.
 export function cleanMathText(text) {
   let source = String(text ?? '')
   for (const [pattern, backslash] of LOST_BACKSLASHES) {
     source = source.replace(pattern, backslash)
   }
   // Only $...$ that holds LaTeX, so "$5 and $10" stays as prices.
+  source = source.replace(/\$\$([^$]*[\\^_{][^$]*)\$\$/g, '\\[$1\\]')
   source = source.replace(/\$([^$\n]*[\\^_{][^$\n]*)\$/g, '\\($1\\)')
   return splitMarked(source)
-    .map((part) => (part.type === 'math' ? `\\(${part.value}\\)` : wrapBareLatex(part.value)))
+    .flatMap((part) => (part.type === 'math' ? [part] : splitMarked(wrapBareLatex(part.value))))
+    .map((part) => (part.type === 'math' ? marked(part) : wrapPlainMath(part.value)))
     .join('')
+}
+
+export function hasUnclearMath(text) {
+  const parts = splitMath(text)
+  return parts.some(
+    (part, index) =>
+      part.type === 'text' &&
+      (hasAmbiguousMath(part.value) ||
+        hasDanglingOperator(part.value, {
+          afterMath: parts[index - 1]?.type === 'math',
+          beforeMath: parts[index + 1]?.type === 'math',
+        })),
+  )
 }
 
 // "a \(x\) b" -> [{ type: 'text', value: 'a ' }, { type: 'math', value: 'x' }, ...]
