@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pageText } from '../extractFile.js'
+import { pageText, toBase64 } from '../extractFile.js'
 
 const piece = (str, x, y, { width = str.length * 6, height = 12, eol = false } = {}) => ({
   str,
@@ -91,5 +91,13 @@ describe('pageText', () => {
     expect(pageText([{ type: 'beginMarkedContent' }, piece('Only line', 72, 700)])).toBe(
       'Only line',
     )
+  })
+})
+
+describe('toBase64', () => {
+  it('encodes bytes, including files larger than one chunk', () => {
+    expect(toBase64(new TextEncoder().encode('%PDF-1.7').buffer)).toBe('JVBERi0xLjc=')
+    const big = new Uint8Array(70_000).map((_, i) => i % 256)
+    expect(atob(toBase64(big.buffer)).length).toBe(70_000)
   })
 })

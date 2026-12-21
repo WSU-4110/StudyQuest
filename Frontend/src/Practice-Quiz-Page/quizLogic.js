@@ -1,6 +1,7 @@
 // Pure quiz helpers: no React, no Supabase. Works on cards from studysets.sets.
 
 import { isCloseMatch } from '../lib/answerMatch.js'
+import { imageFields } from '../lib/cardImages.js'
 
 export function getCardType(card) {
   return card.type ?? 'short_answer'
@@ -22,7 +23,7 @@ export function generateQuiz(studySet, { shuffle = false } = {}) {
     const type = getCardType(card)
     const prompt = String(card.question ?? '').trim()
     if (!prompt) return
-    const image = card.imagePath ? { imagePath: card.imagePath } : {}
+    const image = imageFields(card)
 
     if (type === 'multiple_choice') {
       const options = Array.isArray(card.options) ? card.options : []

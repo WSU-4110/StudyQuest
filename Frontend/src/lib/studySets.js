@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient.js'
+import { imageFields } from './cardImages.js'
 
 // Study sets live in the study_sets table, one row per set, with their cards
 // in study_questions. The app still works with the same set shape as before
@@ -33,8 +34,18 @@ export const DISCOVER_SORTS = [
 export const MAX_TAGS = 10
 export const MAX_TAG_LENGTH = 40
 
-const SET_COLUMNS =
-  'id, owner_id, title, subject, tags, visibility, play_count, cloned_from, created_at, updated_at, study_questions(position, type, question, answer, options, correct_indexes, image_path)'
+const QUESTION_COLUMNS = 'position, type, question, answer, options, correct_indexes, image_path'
+const setColumns = (questionColumns) =>
+  `id, owner_id, title, subject, tags, visibility, play_count, cloned_from, created_at, updated_at, study_questions(${questionColumns})`
+const SET_COLUMNS = setColumns(`${QUESTION_COLUMNS}, images`)
+const SET_COLUMNS_WITHOUT_IMAGES = setColumns(QUESTION_COLUMNS)
+
+// Sets still load before the study_questions.images migration has been run.
+async function selectSets(query) {
+  const result = await query(SET_COLUMNS)
+  if (/images/.test(result.error?.message ?? '')) return query(SET_COLUMNS_WITHOUT_IMAGES)
+  return result
+}
 
 function requireSupabase() {
   if (!supabase) {
@@ -85,10 +96,11 @@ export function formatTags(tags) {
 }
 
 // A study_questions row -> the card shape the games and editor use.
-// imagePath is only present on cards that have a picture.
+// imagePath is only present on cards that have a picture, and images when
+// a picture carries more than its path or there are several.
 export function questionRowToCard(row) {
   const type = row.type ?? 'short_answer'
-  const image = row.image_path ? { imagePath: row.image_path } : {}
+  const image = imageFields({ images: row.images, imagePath: row.image_path })
 
   if (type === 'multiple_choice') {
     return {
@@ -146,7 +158,7 @@ export function toSaveParams(set) {
       ? set.visibility
       : DEFAULT_VISIBILITY,
     p_cards: (set.cards ?? []).map((card) => {
-      const image = card.imagePath ? { imagePath: card.imagePath } : {}
+      const image = imageFields(card)
       if (card.type === 'multiple_choice') {
         return {
           type: card.type,
@@ -198,11 +210,13 @@ export function formatCount(count, singular, plural = `${singular}s`) {
 export async function loadMyStudySets(userId) {
   const client = requireSupabase()
 
-  const { data, error } = await client
-    .from('study_sets')
-    .select(SET_COLUMNS)
-    .eq('owner_id', userId)
-    .order('created_at', { ascending: false })
+  const { data, error } = await selectSets((columns) =>
+    client
+      .from('study_sets')
+      .select(columns)
+      .eq('owner_id', userId)
+      .order('created_at', { ascending: false }),
+  )
 
   if (error) throw new Error(error.message)
   return (data ?? []).map(rowToStudySet)
@@ -214,11 +228,9 @@ export async function fetchStudySet(id) {
   const client = requireSupabase()
   if (!isStudySetId(id)) return null
 
-  const { data, error } = await client
-    .from('study_sets')
-    .select(SET_COLUMNS)
-    .eq('id', id)
-    .maybeSingle()
+  const { data, error } = await selectSets((columns) =>
+    client.from('study_sets').select(columns).eq('id', id).maybeSingle(),
+  )
 
   if (error) throw new Error(error.message)
   return data ? rowToStudySet(data) : null

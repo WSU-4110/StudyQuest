@@ -356,3 +356,34 @@ describe('database calls', () => {
     expect(await getStudySetPreview(SET_ID)).toBeNull()
   })
 })
+
+describe('several pictures', () => {
+  const images = [
+    { path: 'u/crop.png', kind: 'code', text: 'x = 1', source: { path: 'u/page.jpg', box: [1, 2, 3, 4], page: 1 } },
+    { path: 'u/b.jpg' },
+  ]
+
+  it('reads the images column, and image_path when there is none', () => {
+    const row = { position: 0, type: 'short_answer', question: 'Q', answer: 'A', image_path: 'u/crop.png', images }
+    expect(questionRowToCard(row)).toEqual({ type: 'short_answer', question: 'Q', answer: 'A', imagePath: 'u/crop.png', images })
+    expect(questionRowToCard({ ...row, images: null })).toMatchObject({ imagePath: 'u/crop.png' })
+    expect(questionRowToCard({ ...row, images: null })).not.toHaveProperty('images')
+  })
+
+  it('sends the pictures and the first path when saving', () => {
+    const params = toSaveParams({ id: 'x', title: 'T', cards: [{ type: 'short_answer', question: 'Q', answer: 'A', images }] })
+    expect(params.p_cards[0]).toMatchObject({ imagePath: 'u/crop.png', images })
+  })
+
+  it('still loads sets before the images column exists', async () => {
+    const missing = queryResult({ data: null, error: { message: 'column study_questions_1.images does not exist' } })
+    const old = queryResult({ data: [setRow], error: null })
+    supabase.from.mockReturnValueOnce(missing).mockReturnValueOnce(old)
+
+    const sets = await loadMyStudySets(OWNER_ID)
+
+    expect(sets).toHaveLength(1)
+    expect(missing.select.mock.calls[0][0]).toContain('image_path, images)')
+    expect(old.select.mock.calls[0][0]).toContain('image_path)')
+  })
+})

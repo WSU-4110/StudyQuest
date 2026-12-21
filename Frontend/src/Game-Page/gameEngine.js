@@ -1,4 +1,5 @@
 import { isCloseMatch } from '../lib/answerMatch.js'
+import { imageFields } from '../lib/cardImages.js'
 
 function getCorrectIndexes(card) {
   if (Array.isArray(card.correctIndexes)) return card.correctIndexes
@@ -14,7 +15,7 @@ export function toQuestions(cards) {
     const type = card.type ?? 'short_answer'
     const prompt = String(card.question ?? '').trim()
     if (!prompt) return
-    const image = card.imagePath ? { imagePath: card.imagePath } : {}
+    const image = imageFields(card)
 
     if (type === 'multiple_choice') {
       const options = Array.isArray(card.options) ? card.options : []

@@ -1,8 +1,10 @@
 import { supabase } from './supabaseClient.js'
 
 export const MAX_AI_GRADED = 25
+export const MAX_AI_CONTEXT = 2000
 
-// items: [{ question, expected, answer }]. Resolves to one boolean per item,
+// items: [{ question, expected, answer, context? }], where context is the text
+// read from the question's pictures. Resolves to one boolean per item,
 // in order: true when Gemini judged the answer to mean the same thing.
 export async function gradeAnswersWithAi(items) {
   if (!supabase) throw new Error('Supabase is not configured.')
